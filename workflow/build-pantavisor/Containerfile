@@ -18,7 +18,7 @@ RUN go mod init github.com/tdesaules/git-lfs-build \
     && go mod edit -require=github.com/git-lfs/git-lfs/v3@v3.8.1 \
     && go mod download -json github.com/git-lfs/git-lfs/v3@v3.8.1 > /source.json \
     && grep -F '"Sum": "h1:SzfllBjlYuSaswBmhUeDPGgXSA74aIQ3/QHxbZmyyfM="' /source.json \
-    && go mod edit -require=golang.org/x/crypto@v0.56.0 -require=golang.org/x/net@v0.60.0 -require=github.com/klauspost/compress@v1.20.2 \
+    && go mod edit -require=golang.org/x/crypto@v0.56.0 -require=golang.org/x/net@v0.60.0 -require=github.com/klauspost/compress@v1.20.5 \
     && CGO_ENABLED=0 go build -mod=mod -trimpath -ldflags='-s -w' -o /git-lfs github.com/git-lfs/git-lfs/v3 \
     && cp /root/go/pkg/mod/github.com/git-lfs/git-lfs/v3@v3.8.1/LICENSE.md /LICENSE.md
 
