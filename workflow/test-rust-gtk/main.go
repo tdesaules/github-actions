@@ -116,7 +116,9 @@ func qualify(v rustgtk.Inputs) error {
 		if e = rustgtk.Run("", env, "desktop-file-validate", filepath.Join(extracted, "share/applications/io.github.tdesaules.NiriTonicViewer.desktop")); e != nil {
 			return e
 		}
-		if e = rustgtk.Run("", append(env, "GDK_BACKEND=x11", "GSK_RENDERER=cairo"), "dbus-run-session", "--", "xvfb-run", "-a", "cargo", "test", "--locked", "--tests", "--", "--ignored", "--test-threads=1"); e != nil {
+		// Fedora's xvfb-run defaults to 640x480. Pointer tests must reach both
+		// edges of the viewer's 1120x720 window, including the rotated PDF.
+		if e = rustgtk.Run("", append(env, "GDK_BACKEND=x11", "GSK_RENDERER=cairo"), "dbus-run-session", "--", "xvfb-run", "-a", "-s", "-screen 0 1280x900x24", "cargo", "test", "--locked", "--tests", "--", "--ignored", "--test-threads=1"); e != nil {
 			return e
 		}
 	} else {
