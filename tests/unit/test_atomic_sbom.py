@@ -16,7 +16,7 @@ class AtomicSBOMContracts(unittest.TestCase):
         self.assertEqual({row["arch"] for row in owned}, {"amd64", "arm64"})
         self.assertTrue(all(row["rebuild"] for row in owned))
         self.assertTrue(ci.build_dependency(ROOT, "oci/new-atomic-sbom", "oci/new-atomic-sbom/coverage.go"))
-        self.assertFalse(ci.build_dependency(ROOT, "oci/new-atomic-sbom", "oci/new-sbom/main.go"))
+        self.assertFalse(ci.build_dependency(ROOT, "oci/new-atomic-sbom", "security/new-sbom/main.go"))
 
     def test_real_qualification_is_scoped_to_new_row(self):
         text = (ROOT / ".github/workflows/image.yml").read_text()

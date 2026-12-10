@@ -5,8 +5,8 @@ ENV GOTOOLCHAIN=local
 WORKDIR /src
 COPY go.mod ./
 COPY shared/runtime/ ./shared/runtime/
-COPY oci/test-vulnerabilities/main.go ./oci/test-vulnerabilities/main.go
-RUN CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o /entrypoint ./oci/test-vulnerabilities
+COPY security/test-vulnerabilities/main.go ./security/test-vulnerabilities/main.go
+RUN CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o /entrypoint ./security/test-vulnerabilities
 
 FROM entrypoint AS upstream
 RUN sh shared/runtime/compile-grype.sh

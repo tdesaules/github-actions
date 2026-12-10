@@ -35,7 +35,7 @@ func validate(root string) error { return validateSource(root, false) }
 
 func validateSource(root string, allowSource bool) error {
 	owners := map[string]string{}
-	for _, family := range []string{"oci", "check", "lint", "workflow", "maintenance"} {
+	for _, family := range []string{"oci", "security", "check", "lint", "workflow", "maintenance"} {
 		paths, err := filepath.Glob(filepath.Join(root, family, "*", "action.yml"))
 		if err != nil {
 			return err
@@ -60,7 +60,7 @@ func validateSource(root string, allowSource bool) error {
 			if !digest.MatchString(reference) && !(allowSource && (reference == "" || strings.HasSuffix(reference, ":unpublished"))) {
 				return fmt.Errorf("%s: image must be pinned; source bootstrap requires explicit allow-source", path)
 			}
-			if family != "lint" && image != family+"-"+filepath.Base(directory) {
+			if family != "lint" && image != catalog.Owner(family, filepath.Base(directory)) {
 				return fmt.Errorf("%s: image is not owned by this action", path)
 			}
 			if owner, exists := owners[image]; exists {

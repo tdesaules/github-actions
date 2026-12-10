@@ -5,8 +5,8 @@ ENV GOTOOLCHAIN=local
 WORKDIR /src
 COPY go.mod ./
 COPY shared/runtime/ ./shared/runtime/
-COPY oci/new-sbom/main.go ./oci/new-sbom/main.go
-RUN CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o /entrypoint ./oci/new-sbom
+COPY security/new-sbom/main.go ./security/new-sbom/main.go
+RUN CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o /entrypoint ./security/new-sbom
 
 FROM entrypoint AS upstream
 RUN sh shared/runtime/compile-syft.sh

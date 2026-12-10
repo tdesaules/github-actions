@@ -50,7 +50,7 @@ type Image struct{ Name, Directory, Reference string }
 func Discover() ([]Image, error) {
 	images := []Image{}
 	owners := map[string]bool{}
-	for _, family := range []string{"oci", "check", "lint", "workflow", "maintenance"} {
+	for _, family := range []string{"oci", "security", "check", "lint", "workflow", "maintenance"} {
 		paths, err := filepath.Glob(family + "/*/action.yml")
 		if err != nil {
 			return nil, err
@@ -71,7 +71,7 @@ func Discover() ([]Image, error) {
 			if err != nil {
 				return nil, err
 			}
-			if family != "lint" && name != family+"-"+filepath.Base(directory) {
+			if family != "lint" && name != Owner(family, filepath.Base(directory)) {
 				return nil, fmt.Errorf("%s: wrong image owner", path)
 			}
 			if owners[name] {
@@ -128,4 +128,12 @@ func Run(binary string, args ...string) error {
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
 	return cmd.Run()
+}
+
+// Owner keeps the published package IDs when the two scan actions move families.
+func Owner(family, name string) string {
+	if family == "security" && (name == "new-sbom" || name == "test-vulnerabilities") {
+		return "oci-" + name
+	}
+	return family + "-" + name
 }

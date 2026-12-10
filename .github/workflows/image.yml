@@ -1835,13 +1835,13 @@ jobs:
           destination: docker://invalid.example/destination:latest
       - name: Test native SBOM action
         if: matrix.image == 'oci-new-sbom'
-        uses: ./.candidate-actions/oci/new-sbom
+        uses: ./.candidate-actions/security/new-sbom
         with:
           source: dir:.build/fixtures/fixture with spaces
           output: .build/fixtures/reports with spaces/sbom.json
       - name: Test evidence-rich native SBOM format
         if: matrix.image == 'oci-new-sbom'
-        uses: ./.candidate-actions/oci/new-sbom
+        uses: ./.candidate-actions/security/new-sbom
         env:
           SYFT_GOLANG_CAPTURE_SYMBOLS: all
           SYFT_FILE_METADATA_SELECTION: all
@@ -1851,7 +1851,7 @@ jobs:
           output: .build/fixtures/reports with spaces/sbom.syft.json
       - name: Prepare scanner fixture with published Syft action
         if: contains(fromJSON('["oci-test-vulnerabilities","workflow-test-reviewed-vulnerabilities"]'), matrix.image)
-        uses: ./oci/new-sbom
+        uses: ./security/new-sbom
         with:
           source: oci-archive:.build/fixtures/fixture.oci.tar
           format: syft-json
@@ -1872,7 +1872,7 @@ jobs:
         id: security-native-scan
         timeout-minutes: 15
         continue-on-error: true
-        uses: ./.candidate-actions/oci/test-vulnerabilities
+        uses: ./.candidate-actions/security/test-vulnerabilities
         with:
           fail-on: none
           sbom: .build/fixtures/sbom.json
@@ -1903,7 +1903,7 @@ jobs:
         id: security-spdx
         if: matrix.rebuild || matrix.scan
         continue-on-error: true
-        uses: ./oci/new-sbom
+        uses: ./security/new-sbom
         with:
           source: oci-archive:.build/${{ matrix.image }}/${{ matrix.arch }}/${{ matrix.rebuild && 'image' || 'scan' }}.oci.tar
           output: .build/${{ matrix.image }}/${{ matrix.arch }}/sbom.spdx.json
@@ -1912,7 +1912,7 @@ jobs:
         id: security-sbom
         if: matrix.rebuild || matrix.scan
         continue-on-error: true
-        uses: ./oci/new-sbom
+        uses: ./security/new-sbom
         env:
           SYFT_GOLANG_CAPTURE_SYMBOLS: all
           SYFT_FILE_METADATA_SELECTION: all
@@ -2033,7 +2033,7 @@ jobs:
         id: security-sbom
         continue-on-error: true
         timeout-minutes: 15
-        uses: ./oci/new-sbom
+        uses: ./security/new-sbom
         env:
           SYFT_PLATFORM: linux/${{ matrix.arch }}
         with:

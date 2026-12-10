@@ -51,8 +51,8 @@ le nouveau contrat et son état de qualification.
 | [`oci/merge-image-index`](oci/merge-image-index/README.md) | Assemblage Go et Skopeo `copy` | Index AMD64 + ARM64 publié par digest |
 | [`oci/new-image-signature`](oci/new-image-signature/README.md) | Cosign `sign` | Signature par digest |
 | [`oci/test-image-signature`](oci/test-image-signature/README.md) | Cosign `verify` | Rapport JSON |
-| [`oci/new-sbom`](oci/new-sbom/README.md) | Syft `scan` | SPDX JSON ou CycloneDX JSON |
-| [`oci/test-vulnerabilities`](oci/test-vulnerabilities/README.md) | Grype `sbom:` | Rapport JSON ; mode `none` dans le catalogue |
+| [`security/new-sbom`](security/new-sbom/README.md) | Syft `scan` | SPDX JSON ou CycloneDX JSON |
+| [`security/test-vulnerabilities`](security/test-vulnerabilities/README.md) | Grype `sbom:` | Rapport JSON ; mode `none` dans le catalogue |
 
 Chaque `action.yml` documente l'intégralité des inputs et outputs. Les arguments
 sont construits sans shell et sans `eval`. Chaque image exécute une opération

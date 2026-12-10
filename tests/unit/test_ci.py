@@ -150,7 +150,7 @@ class SelectionTests(unittest.TestCase):
                 ci.discover(root)
 
     def test_action_change_does_not_rebuild(self):
-        jobs = ci.select(["oci/new-sbom/action.yml"])["include"]
+        jobs = ci.select(["security/new-sbom/action.yml"])["include"]
         self.assertEqual({j['image'] for j in jobs}, {'oci-new-sbom', 'oci-test-vulnerabilities', 'workflow-test-reviewed-vulnerabilities'})
         self.assertEqual(len(jobs), 6)
         self.assertTrue(all(not j["rebuild"] for j in jobs))
@@ -171,7 +171,7 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(ci.select(["oci/deleted/Containerfile"]), {"include": []})
 
     def test_rename_selects_both_sides(self):
-        jobs = ci.select(["oci/new-sbom/Containerfile", "oci/publish-image/Containerfile"])["include"]
+        jobs = ci.select(["security/new-sbom/Containerfile", "oci/publish-image/Containerfile"])["include"]
         self.assertEqual({j["image"] for j in jobs if j['rebuild']}, {"oci-new-sbom", "oci-publish-image"})
         self.assertEqual({j["image"] for j in jobs}, {"oci-new-sbom", "oci-publish-image", "oci-test-vulnerabilities", "workflow-test-reviewed-vulnerabilities"})
 

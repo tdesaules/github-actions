@@ -185,14 +185,14 @@ jobs:
       - name: Generate image SBOM
         id: security-spdx
         continue-on-error: true
-        uses: tdesaules/github-actions/oci/new-sbom@__CATALOG_TAG__
+        uses: tdesaules/github-actions/security/new-sbom@__CATALOG_TAG__
         with:
           source: oci-archive:dist/image.oci.tar
           output: artifacts/reports/sbom.spdx.json
       - name: Capture scan evidence
         id: security-sbom
         continue-on-error: true
-        uses: tdesaules/github-actions/oci/new-sbom@__CATALOG_TAG__
+        uses: tdesaules/github-actions/security/new-sbom@__CATALOG_TAG__
         env:
           SYFT_GOLANG_CAPTURE_SYMBOLS: all
           SYFT_FILE_METADATA_SELECTION: all
@@ -204,7 +204,7 @@ jobs:
         id: security-scan
         if: steps.security-sbom.outcome == 'success'
         continue-on-error: true
-        uses: tdesaules/github-actions/oci/test-vulnerabilities@__CATALOG_TAG__
+        uses: tdesaules/github-actions/security/test-vulnerabilities@__CATALOG_TAG__
         with:
           fail-on: none
           sbom: artifacts/reports/sbom.syft.json
@@ -430,7 +430,7 @@ jobs:
         id: security-sbom
         continue-on-error: true
         if: ${{ !cancelled() && steps.published.outputs.has-release == 'true' }}
-        uses: tdesaules/github-actions/oci/new-sbom@__CATALOG_TAG__
+        uses: tdesaules/github-actions/security/new-sbom@__CATALOG_TAG__
         env:
           SYFT_GOLANG_CAPTURE_SYMBOLS: all
           SYFT_FILE_METADATA_SELECTION: all
@@ -442,7 +442,7 @@ jobs:
         id: security-scan
         continue-on-error: true
         if: ${{ !cancelled() && steps.published.outputs.has-release == 'true' }}
-        uses: tdesaules/github-actions/oci/test-vulnerabilities@__CATALOG_TAG__
+        uses: tdesaules/github-actions/security/test-vulnerabilities@__CATALOG_TAG__
         with:
           fail-on: none
           sbom: artifacts/maintenance/sbom.syft.json

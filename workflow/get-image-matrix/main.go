@@ -42,7 +42,7 @@ type matrix struct {
 func discover() ([]component, error) {
 	result := []component{}
 	owners := map[string]bool{}
-	for _, family := range []string{"oci", "check", "lint", "workflow", "maintenance"} {
+	for _, family := range []string{"oci", "security", "check", "lint", "workflow", "maintenance"} {
 		paths, err := filepath.Glob(family + "/*/action.yml")
 		if err != nil {
 			return nil, err
@@ -68,7 +68,7 @@ func discover() ([]component, error) {
 				return nil, fmt.Errorf("duplicate image owner: %s", image)
 			}
 			owners[image] = true
-			if family != "lint" && image != family+"-"+filepath.Base(dir) {
+			if family != "lint" && image != catalog.Owner(family, filepath.Base(dir)) {
 				return nil, fmt.Errorf("%s: incorrect image owner", path)
 			}
 			result = append(result, component{dir, image, ref})

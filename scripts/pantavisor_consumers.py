@@ -161,7 +161,7 @@ def system(template):
       - name: Inventory published BSP
         continue-on-error: true
         if: ${{ !cancelled() && steps.published.outputs.has-release == 'true' }}
-        uses: tdesaules/github-actions/oci/new-sbom@__CATALOG_TAG__
+        uses: tdesaules/github-actions/security/new-sbom@__CATALOG_TAG__
         with:
           source: dir:artifacts/maintenance/bsp
           format: syft-json

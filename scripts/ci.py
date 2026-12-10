@@ -39,11 +39,13 @@ def git(*args):
 def discover(root=ROOT):
     actions = {}
     owners = {}
-    for path in sorted([*root.glob("oci/*/action.yml"), *root.glob("check/*/action.yml"), *root.glob("lint/*/action.yml"), *root.glob("workflow/*/action.yml"), *root.glob("maintenance/*/action.yml")]):
+    for path in sorted([*root.glob("oci/*/action.yml"), *root.glob("security/*/action.yml"), *root.glob("check/*/action.yml"), *root.glob("lint/*/action.yml"), *root.glob("workflow/*/action.yml"), *root.glob("maintenance/*/action.yml")]):
         if path.parent.parent.name == 'workflow' and not (path.parent / 'Containerfile').exists():
             continue
         image, reference = image_reference(path)
         expected = path.parent.parent.name+'-'+path.parent.name
+        if (path.parent.parent.name == 'security' and path.parent.name in ('new-sbom', 'test-vulnerabilities')):
+            expected = 'oci-' + path.parent.name
         # Linter moves preserve their existing independently published image IDs.
         if path.parent.parent.name != 'lint' and image != expected:
             raise ValueError(f'{path}: image must be owned by this action ({expected})')
