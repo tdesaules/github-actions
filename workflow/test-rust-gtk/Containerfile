@@ -5,6 +5,7 @@ ENV GOTOOLCHAIN=local
 WORKDIR /src
 COPY go.mod go.sum ./
 COPY shared/workflow/ ./shared/workflow/
+COPY shared/cargoproject/ ./shared/cargoproject/
 COPY shared/rustgtk/ ./shared/rustgtk/
 COPY workflow/test-rust-gtk/main.go ./workflow/test-rust-gtk/main.go
 RUN CGO_ENABLED=0 go build -mod=readonly -trimpath -ldflags='-s -w' -o /entrypoint ./workflow/test-rust-gtk
@@ -12,7 +13,7 @@ RUN CGO_ENABLED=0 go build -mod=readonly -trimpath -ldflags='-s -w' -o /entrypoi
 FROM quay.io/fedora/fedora:44 AS final
 # Native source tests plus real GTK mapping require compiler, compositor and fonts.
 # hadolint ignore=DL3041
-RUN dnf install -y --setopt=install_weak_deps=False rust-1.100.0-1.fc44 cargo-1.100.0-1.fc44 gcc gtk4-devel pkgconf-pkg-config nodejs22 nodejs22-bin nodejs22-npm nodejs22-npm-bin python3 python3-pyyaml git ca-certificates weston dbus-daemon mesa-dri-drivers google-noto-sans-fonts \
+RUN dnf install -y --setopt=install_weak_deps=False rust-1.100.0-1.fc44 cargo-1.100.0-1.fc44 gcc gtk4-devel pkgconf-pkg-config nodejs22 nodejs22-bin nodejs22-npm nodejs22-npm-bin python3 python3-pyyaml git ca-certificates desktop-file-utils poppler-utils ImageMagick LibRaw xorg-x11-server-Xvfb xorg-x11-xauth xdotool weston dbus-daemon mesa-dri-drivers google-noto-sans-fonts \
     && dnf clean all
 COPY --from=build /entrypoint /entrypoint
 COPY LICENSE /usr/share/licenses/github-actions/LICENSE

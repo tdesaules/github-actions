@@ -7,6 +7,9 @@ import (
 )
 
 func runtimePath(path string) bool {
+	if path == "docs/markdown.md" || strings.HasPrefix(path, "tests/") || path == "taskfile.yml" {
+		return true
+	}
 	ext := strings.ToLower(filepath.Ext(path))
 	if ext == ".md" || ext == ".markdown" {
 		return false
@@ -21,6 +24,9 @@ func runtimePath(path string) bool {
 
 func lintKinds(path string) []string {
 	kinds := []string{}
+	if Component != "niri-tonic-files" && path == "renovate.json" {
+		return []string{"renovate"}
+	}
 	if (runtimePath(path) && !strings.HasPrefix(path, ".github/workflows/")) || (filepath.Ext(path) == ".json" && path != ".markdownlint.json") {
 		kinds = append(kinds, "rust-gtk")
 	}
@@ -94,13 +100,16 @@ func selectLints(source string, changed []string, full bool) (Matrix, error) {
 		}
 	}
 	result := matrix()
-	for _, id := range []string{"rust-gtk", "actionlint", "yaml", "toml", "markdownlint"} {
+	for _, id := range []string{"rust-gtk", "actionlint", "yaml", "toml", "markdownlint", "renovate"} {
 		files := []string{}
 		for path := range selected[id] {
 			files = append(files, path)
 		}
 		sort.Strings(files)
 		if len(files) > 0 {
+			if id == "rust-gtk" && Component != "niri-tonic-files" {
+				id = "rust"
+			}
 			result.Include = append(result.Include, map[string]any{"id": id, "action_path": "lint/" + id, "runner": "ubuntu-24.04", "files": files})
 		}
 	}

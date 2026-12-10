@@ -1,0 +1,15 @@
+name: test-rust
+description: Run locked Rust unit and integration tests
+inputs:
+  directory:
+    description: Application checkout
+    default: .
+  output:
+    description: JSON test report relative to workspace
+    default: .build/reports/cargo-test.json
+runs:
+  using: docker
+  image: Containerfile
+  args:
+    - --directory=${{ inputs.directory }}
+    - --output=${{ inputs.output }}

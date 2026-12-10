@@ -26,7 +26,7 @@ func rustCases(root *candidate.Root, image, source string, results *[]result) er
 		return actionCase(root, results, name, "/fixtures/rust-app with spaces", args, env, success, diagnostic)
 	}
 	base := []string{"--directory=/fixtures/rust-app with spaces"}
-	if image == "lint-rust-gtk" {
+	if image == "lint-rust-gtk" || image == "lint-rust" || image == "workflow-test-rust" {
 		if err := run("read-only Rust lint source", append(base, "--output=/reports/lint.json"), true, ""); err != nil {
 			return err
 		}
@@ -43,7 +43,13 @@ func rustCases(root *candidate.Root, image, source string, results *[]result) er
 	}
 	base = append(base, "--version=1.0.0", "--source-sha="+source, "--arch="+runtime.GOARCH)
 	archive := "/reports/candidate/niri-tonic-files-1.0.0-linux-" + runtime.GOARCH + ".tar.gz"
-	if image == "workflow-build-rust-gtk" {
+	if image == "workflow-new-rust-binary" {
+		if e := run("compile native Cargo package", append(base, "--output=/reports/compiled"), true, ""); e != nil {
+			return e
+		}
+		return run("reject mismatched source", append(base, "--source-sha="+strings.Repeat("0", 40)), false, "source HEAD mismatch")
+	}
+	if image == "workflow-build-rust-gtk" || image == "workflow-new-binary-archive" {
 		if err := run("native Rust release packaging", append(base, "--output=/reports/candidate"), true, ""); err != nil {
 			return err
 		}

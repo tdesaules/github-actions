@@ -5,6 +5,7 @@ ENV GOTOOLCHAIN=local
 WORKDIR /src
 COPY go.mod go.sum ./
 COPY shared/workflow/ ./shared/workflow/
+COPY shared/cargoproject/ ./shared/cargoproject/
 COPY shared/rustgtk/ ./shared/rustgtk/
 COPY lint/rust-gtk/main.go ./lint/rust-gtk/main.go
 RUN CGO_ENABLED=0 go build -mod=readonly -trimpath -ldflags='-s -w' -o /entrypoint ./lint/rust-gtk

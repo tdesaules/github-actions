@@ -38,7 +38,11 @@ func (a API) request(method, path string, body io.Reader, content string) (*http
 		return nil, fmt.Errorf("invalid API request")
 	}
 	req.Header.Set("Authorization", "Bearer "+a.Token)
-	req.Header.Set("Accept", "application/vnd.github+json")
+	if strings.HasPrefix(path, "/releases/assets/") {
+		req.Header.Set("Accept", "application/octet-stream")
+	} else {
+		req.Header.Set("Accept", "application/vnd.github+json")
+	}
 	req.Header.Set("X-GitHub-Api-Version", "2022-11-28")
 	if content != "" {
 		req.Header.Set("Content-Type", content)

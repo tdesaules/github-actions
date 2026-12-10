@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"syscall"
 
@@ -25,12 +26,21 @@ type result struct {
 }
 
 func qualify(root *candidate.Root, image string, results *[]result) error {
-	rust := image == "lint-rust-gtk" || image == "workflow-build-rust-gtk" || image == "workflow-test-rust-gtk"
+	rust := (image == "lint-rust-gtk" || image == "lint-rust" || image == "workflow-test-rust") || image == "workflow-new-rust-binary" || image == "workflow-new-binary-archive" || image == "workflow-build-rust-gtk" || image == "workflow-test-rust-gtk"
 	rustSHA := ""
 	if rust {
 		var err error
 		rustSHA, err = fixtures.RustRepository(filepath.Join(root.Path, "fixtures", "rust-app with spaces"))
 		if err != nil {
+			return err
+		}
+	}
+	if image == "workflow-new-binary-archive" {
+		dst := filepath.Join(root.Path, "fixtures", "rust-app with spaces", ".build", "binary", runtime.GOARCH, "niri-tonic-files")
+		if err := os.MkdirAll(filepath.Dir(dst), 0755); err != nil {
+			return err
+		}
+		if err := os.WriteFile(dst, []byte("already compiled candidate bytes"), 0755); err != nil {
 			return err
 		}
 	}
@@ -67,7 +77,7 @@ func qualify(root *candidate.Root, image string, results *[]result) error {
 		return nil
 	}
 	versionArg := "--tool-version"
-	if strings.Contains(image, "binary-release") || image == "workflow-plan-rust-gtk-release" {
+	if strings.Contains(image, "binary-release") || (image == "workflow-plan-rust-gtk-release" || image == "workflow-plan-rust-release") {
 		versionArg = "--version"
 	}
 	if err := test("native tool version", "/entrypoint", []string{versionArg}, true, ""); err != nil {
@@ -83,7 +93,7 @@ func qualify(root *candidate.Root, image string, results *[]result) error {
 			return err
 		}
 	}
-	if strings.Contains(image, "binary-release") || image == "workflow-plan-rust-gtk-release" {
+	if strings.Contains(image, "binary-release") || (image == "workflow-plan-rust-gtk-release" || image == "workflow-plan-rust-release") {
 		if err := binaryCases(root, image, results); err != nil {
 			return err
 		}

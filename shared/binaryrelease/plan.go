@@ -161,7 +161,7 @@ func releaseVersion(initial bool, config string) (string, bool, error) {
 }
 func changed(before, head string) ([]string, error) {
 	args := []string{"diff", "--name-only", "-z", "--no-renames", before, head, "--"}
-	if before == strings.Repeat("0", 40) {
+	if before == strings.Repeat("0", len(head)) {
 		args = []string{"ls-tree", "-r", "--name-only", "-z", head}
 	} else if !sha.MatchString(before) {
 		return nil, fmt.Errorf("push before must be a commit SHA or explicit zero new-branch SHA")
@@ -321,6 +321,9 @@ func PlanAction() error {
 				err = fmt.Errorf("cannot restore workspace directory")
 			}
 		}()
+		if err = LoadComponent(); err != nil {
+			return plan, err
+		}
 		return MakePlan(PlanOptions{Input("event", os.Getenv("GITHUB_EVENT_NAME")), Input("ref", os.Getenv("GITHUB_REF")), Input("before", ""), Input("source-sha", os.Getenv("GITHUB_SHA")), Input("mode", ""), Input("config", "cliff.toml"), out, initial == "true"})
 	}()
 	if e != nil {

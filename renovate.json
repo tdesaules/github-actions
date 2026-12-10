@@ -26,7 +26,7 @@
       "description": "Preserve the Fedora 44 ABI of the Rust/GTK consumer runtime stages",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["quay.io/fedora/fedora"],
-      "matchFileNames": ["lint/rust-gtk/Containerfile", "workflow/build-rust-gtk/Containerfile", "workflow/test-rust-gtk/Containerfile"],
+      "matchFileNames": ["lint/rust/Containerfile", "workflow/new-rust-binary/Containerfile", "workflow/new-binary-archive/Containerfile", "workflow/test-rust/Containerfile", "lint/rust-gtk/Containerfile", "workflow/build-rust-gtk/Containerfile", "workflow/test-rust-gtk/Containerfile"],
       "matchCurrentValue": "44",
       "allowedVersions": "/^44$/"
     },

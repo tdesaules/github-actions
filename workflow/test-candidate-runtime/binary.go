@@ -51,6 +51,9 @@ func (f *githubFixture) serve(w http.ResponseWriter, r *http.Request) {
 	path := strings.TrimPrefix(r.URL.Path, "/repos/fixture/repo")
 	var value any
 	switch {
+	case path == "/releases/latest":
+		http.NotFound(w, r)
+		return
 	case path == "/actions/runs/123":
 		// A later failed rerun must not invalidate the original prepared tag.
 		value = map[string]any{"id": 123, "head_sha": f.source, "head_branch": "main", "event": "workflow_dispatch", "status": "completed", "conclusion": "failure", "run_attempt": 2}
@@ -277,7 +280,7 @@ func binaryCases(root *candidate.Root, image string, results *[]result) error {
 		return actionCase(root, results, name, directory, nil, append(append([]string{}, env...), extra...), success, diagnostic)
 	}
 	switch image {
-	case "workflow-plan-rust-gtk-release":
+	case "workflow-plan-rust-gtk-release", "workflow-plan-rust-release":
 		if err := run("native empty Rust release plan", []string{"INPUT_EVENT=push", "INPUT_REF=refs/heads/main", "INPUT_BEFORE=" + source, "INPUT_OUTPUT=/reports/rust-plan.json"}, true, ""); err != nil {
 			return err
 		}
@@ -293,6 +296,15 @@ func binaryCases(root *candidate.Root, image string, results *[]result) error {
 			return fmt.Errorf("invalid empty Rust plan")
 		}
 		return run("reject prefixed release tag", []string{"INPUT_EVENT=push", "INPUT_REF=refs/tags/v1.0.0"}, false, "stable no-v")
+	case "workflow-read-published-binary-release":
+		if e := run("empty public release set", nil, true, ""); e != nil {
+			return e
+		}
+		b, e := os.ReadFile("/reports/binary-outputs")
+		if e != nil || !strings.Contains(string(b), "found=false") {
+			return fmt.Errorf("missing explicit empty result")
+		}
+		return nil
 	case "workflow-prepare-binary-release":
 		if err := run("prepare release against isolated Git and artifact service", nil, true, ""); err != nil {
 			return err

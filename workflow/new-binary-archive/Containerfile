@@ -1,0 +1,22 @@
+FROM quay.io/fedora/fedora:45 AS build
+# hadolint ignore=DL3041
+RUN dnf install -y golang-1.27.4-2.fc45 && dnf clean all
+ENV GOTOOLCHAIN=local
+WORKDIR /src
+COPY go.mod go.sum ./
+COPY shared/workflow/ ./shared/workflow/
+COPY shared/cargoproject/ ./shared/cargoproject/
+COPY shared/rustgtk/ ./shared/rustgtk/
+COPY workflow/new-binary-archive/main.go ./workflow/new-binary-archive/main.go
+RUN CGO_ENABLED=0 go build -mod=readonly -trimpath -ldflags='-s -w' -o /entrypoint ./workflow/new-binary-archive
+
+FROM quay.io/fedora/fedora:44 AS final
+# Git reads committed resources by blob ID. No Cargo toolchain at packaging time.
+# hadolint ignore=DL3041
+RUN dnf install -y --setopt=install_weak_deps=False git ca-certificates \
+    && dnf clean all
+COPY --from=build /entrypoint /entrypoint
+COPY LICENSE /usr/share/licenses/github-actions/LICENSE
+WORKDIR /github/workspace
+ENTRYPOINT ["/entrypoint"]
+LABEL org.opencontainers.image.title="workflow-new-binary-archive" org.opencontainers.image.source="https://github.com/tdesaules/github-actions" org.opencontainers.image.licenses="GPL-3.0-only"

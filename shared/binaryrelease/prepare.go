@@ -190,7 +190,7 @@ func updateVersion(path, previous, version string, lock bool) error {
 		}
 		isTarget := !lock
 		for i := start; i < end; i++ {
-			if regexp.MustCompile(`^name\s*=\s*"niri-tonic-files"\s*$`).MatchString(strings.TrimSpace(lines[i])) {
+			if regexp.MustCompile(`^name\s*=\s*"` + regexp.QuoteMeta(Component) + `"\s*$`).MatchString(strings.TrimSpace(lines[i])) {
 				isTarget = true
 			}
 		}
@@ -241,6 +241,9 @@ func authenticatedGit(a API, args ...string) (string, error) {
 	return strings.TrimSpace(string(b)), nil
 }
 func PrepareAction() error {
+	if e := LoadComponent(); e != nil {
+		return e
+	}
 	source := Input("source-sha", "")
 	if e := Head(source); e != nil {
 		return e
@@ -345,6 +348,9 @@ func PrepareAction() error {
 	return nil
 }
 func ReadAction() error {
+	if e := LoadComponent(); e != nil {
+		return e
+	}
 	tag := Input("tag", strings.TrimPrefix(os.Getenv("GITHUB_REF"), "refs/tags/"))
 	m, final, e := ReadTag(tag)
 	if e != nil {

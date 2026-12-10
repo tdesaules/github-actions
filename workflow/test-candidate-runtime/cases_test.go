@@ -31,7 +31,7 @@ func TestDisposableFixtureCases(t *testing.T) {
 	root := &candidate.Root{Path: "/"}
 	root.Config.Config.Env = os.Environ()
 	results := []result{}
-	if strings.Contains(image, "binary-release") || image == "workflow-plan-rust-gtk-release" {
+	if strings.Contains(image, "binary-release") || (image == "workflow-plan-rust-gtk-release" || image == "workflow-plan-rust-release") {
 		if err := binaryCases(root, image, &results); err != nil {
 			t.Fatal(err)
 		}

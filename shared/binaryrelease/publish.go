@@ -216,6 +216,9 @@ func (a API) Publish(tag, notes string, files []string) error {
 	return nil
 }
 func PublishAction() error {
+	if e := LoadComponent(); e != nil {
+		return e
+	}
 	tag := Input("tag", strings.TrimPrefix(os.Getenv("GITHUB_REF"), "refs/tags/"))
 	m, final, e := ReadTag(tag)
 	if e != nil {

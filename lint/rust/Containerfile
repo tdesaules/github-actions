@@ -1,0 +1,23 @@
+FROM quay.io/fedora/fedora:45 AS build
+# hadolint ignore=DL3041
+RUN dnf install -y golang-1.27.4-2.fc45 && dnf clean all
+ENV GOTOOLCHAIN=local
+WORKDIR /src
+COPY go.mod go.sum ./
+COPY shared/workflow/ ./shared/workflow/
+COPY shared/cargoproject/ ./shared/cargoproject/
+COPY shared/rustgtk/ ./shared/rustgtk/
+COPY lint/rust/main.go ./lint/rust/main.go
+RUN CGO_ENABLED=0 go build -mod=readonly -trimpath -ldflags='-s -w' -o /entrypoint ./lint/rust
+
+FROM quay.io/fedora/fedora:44 AS final
+# Packaged compiler and GTK headers are required by Clippy; never bootstrap rustup.
+# hadolint ignore=DL3041
+RUN dnf install -y --setopt=install_weak_deps=False rust-1.100.0-1.fc44 cargo-1.100.0-1.fc44 rustfmt-1.100.0-1.fc44 clippy-1.100.0-1.fc44 gcc gtk4-devel pkgconf-pkg-config poppler-utils git ca-certificates \
+    && dnf clean all
+COPY --from=build /entrypoint /entrypoint
+COPY LICENSE /usr/share/licenses/github-actions/LICENSE
+ENV PYTHONDONTWRITEBYTECODE=1
+WORKDIR /github/workspace
+ENTRYPOINT ["/entrypoint"]
+LABEL org.opencontainers.image.title="lint-rust" org.opencontainers.image.source="https://github.com/tdesaules/github-actions" org.opencontainers.image.licenses="GPL-3.0-only"

@@ -1,0 +1,25 @@
+FROM quay.io/fedora/fedora:45 AS build
+# hadolint ignore=DL3041
+RUN dnf install -y golang-1.27.4-2.fc45 && dnf clean all
+ENV GOTOOLCHAIN=local
+WORKDIR /src
+COPY go.mod go.sum ./
+COPY shared/cargoproject/ ./shared/cargoproject/
+COPY shared/rustgtk/ ./shared/rustgtk/
+COPY shared/workflow/ ./shared/workflow/
+COPY shared/binaryrelease/ ./shared/binaryrelease/
+COPY workflow/read-published-binary-release/main.go ./workflow/read-published-binary-release/main.go
+RUN CGO_ENABLED=0 go build -mod=readonly -trimpath -ldflags='-s -w' -o /entrypoint ./workflow/read-published-binary-release
+FROM quay.io/fedora/fedora:45 AS final
+# Git verifies annotated tag objects, parents and metadata-only diffs.
+# hadolint ignore=DL3041
+RUN dnf install -y --setopt=install_weak_deps=False git ca-certificates && dnf clean all
+COPY LICENSE /usr/share/licenses/github-actions/LICENSE
+COPY --from=build /entrypoint /entrypoint
+ENV PATH=/usr/local/bin:/usr/bin:/bin HOME=/tmp GIT_TERMINAL_PROMPT=0
+# Writes verified artifacts into the mounted workspace.
+# hadolint ignore=DL3002
+USER 0:0
+WORKDIR /github/workspace
+ENTRYPOINT ["/entrypoint"]
+LABEL org.opencontainers.image.title="workflow-read-published-binary-release" org.opencontainers.image.source="https://github.com/tdesaules/github-actions" org.opencontainers.image.licenses="GPL-3.0-only"

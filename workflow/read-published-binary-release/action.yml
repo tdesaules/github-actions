@@ -1,0 +1,18 @@
+name: Read published binary release
+description: Retrieve and verify public release archives for scheduled rescans
+inputs:
+  token:
+    description: Repository contents read token
+    required: true
+outputs:
+  found:
+    description: Whether a stable public release exists
+  amd64_sha256:
+    description: Verified AMD64 archive digest
+  arm64_sha256:
+    description: Verified ARM64 archive digest
+runs:
+  using: docker
+  image: Containerfile
+  env:
+    INPUT_TOKEN: ${{ inputs.token }}

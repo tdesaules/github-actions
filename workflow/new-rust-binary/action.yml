@@ -1,0 +1,27 @@
+name: new-rust-binary
+description: Compile the package binary natively without packaging
+inputs:
+  directory:
+    description: Application checkout
+    default: .
+  version:
+    description: Stable SemVer compiled into the binary
+    required: true
+  source-sha:
+    description: Full source commit SHA
+    required: true
+  arch:
+    description: Native amd64 or arm64
+    required: true
+  output:
+    description: Candidate directory relative to workspace
+    default: .build/candidate
+runs:
+  using: docker
+  image: Containerfile
+  args:
+    - --directory=${{ inputs.directory }}
+    - --version=${{ inputs.version }}
+    - --source-sha=${{ inputs.source-sha }}
+    - --arch=${{ inputs.arch }}
+    - --output=${{ inputs.output }}

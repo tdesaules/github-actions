@@ -971,6 +971,60 @@ jobs:
         with:
           outcomes: ${{ toJSON(steps) }}
           expected-failures: ${{ toJSON(fromJSON('{"workflow-plan-atomic-release":["atomic-plan-invalid"],"workflow-prepare-atomic-release":["atomic-prepare-invalid"],"workflow-publish-atomic-release":["atomic-publish-invalid"],"workflow-get-atomic-artifact":["atomic-artifact-token-invalid"]}')[matrix.image]) }}
+      - name: Check generic Rust lint
+        if: matrix.image == 'lint-rust'
+        uses: ./.candidate-actions/lint/rust
+        with:
+          directory: .build/fixtures/rust-app with spaces
+          output: .build/fixtures/rust-lint.json
+      - name: Run generic Cargo suite
+        if: matrix.image == 'workflow-test-rust'
+        uses: ./.candidate-actions/workflow/test-rust
+        with:
+          directory: .build/fixtures/rust-app with spaces
+          output: .build/fixtures/rust-lint.json
+      - name: Reject packaging an unbound binary
+        id: invalid-rust-archive
+        if: matrix.image == 'workflow-new-binary-archive'
+        continue-on-error: true
+        uses: ./.candidate-actions/workflow/new-binary-archive
+        with:
+          directory: .build/fixtures/rust-app with spaces
+          source-sha: '0000000000000000000000000000000000000000'
+          version: 1.0.0
+          arch: ${{ matrix.arch }}
+      - name: Reject public binary release scan outside a Cargo repository
+        id: invalid-published-binary
+        if: matrix.image == 'workflow-read-published-binary-release'
+        continue-on-error: true
+        uses: ./.candidate-actions/workflow/read-published-binary-release
+        with:
+          token: ''
+      - name: Assert binary input rejection
+        if: contains(fromJSON('["workflow-read-published-binary-release","workflow-new-binary-archive"]'), matrix.image)
+        uses: ./workflow/test-step-outcomes
+        with:
+          outcomes: ${{ toJSON(steps) }}
+          expected-failures: ${{ matrix.image == 'workflow-new-binary-archive' && '["invalid-rust-archive"]' || '["invalid-published-binary"]' }}
+      - name: Compile synthetic Cargo binary
+        if: matrix.image == 'workflow-new-rust-binary'
+        uses: ./.candidate-actions/workflow/new-rust-binary
+        with:
+          directory: .build/fixtures/rust-app with spaces
+          output: .build/fixtures/rust-candidate
+          version: 1.0.0
+          source-sha: ${{ steps.fixtures.outputs.rust-source-sha }}
+          arch: ${{ matrix.arch }}
+      - name: Plan generic Rust development diff
+        if: matrix.image == 'workflow-plan-rust-release'
+        uses: ./.candidate-actions/workflow/plan-rust-release
+        with:
+          directory: .build/fixtures/rust-app with spaces
+          event: push
+          ref: refs/heads/main
+          before: ${{ steps.fixtures.outputs.rust-source-sha }}
+          source-sha: ${{ steps.fixtures.outputs.rust-source-sha }}
+          output: .build/fixtures/rust-plan.json
       - name: Lint native synthetic Rust application
         if: matrix.image == 'lint-rust-gtk'
         uses: ./.candidate-actions/lint/rust-gtk

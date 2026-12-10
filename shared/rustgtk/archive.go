@@ -40,7 +40,15 @@ func sourceGit(root string, args ...string) ([]byte, error) {
 
 // Package writes only explicit public resources, never recursive checkout data.
 func Package(root, binary, dest string, epoch int64) error {
-	files := map[string]string{"bin/" + Component: binary, "share/applications/io.github.tdesaules.NiriTonicFiles.desktop": "data/io.github.tdesaules.NiriTonicFiles.desktop", "share/icons/hicolor/scalable/apps/io.github.tdesaules.NiriTonicFiles.svg": "data/io.github.tdesaules.NiriTonicFiles.svg", "share/licenses/" + Component + "/LICENSE": "LICENSE", "share/doc/" + Component + "/README.md": "README.md", "share/doc/" + Component + "/config.example.yaml": "config.example.yaml", "share/doc/" + Component + "/Cargo.lock": "Cargo.lock"}
+	files := map[string]string{"bin/" + Component: binary, "share/doc/" + Component + "/Cargo.lock": "Cargo.lock"}
+	desktop := map[string]string{"niri-tonic-viewer": "io.github.tdesaules.NiriTonicViewer", "niri-tonic-files": "io.github.tdesaules.NiriTonicFiles"}[Component]
+	if desktop != "" {
+		files["share/applications/"+desktop+".desktop"] = "data/" + desktop + ".desktop"
+		files["share/icons/hicolor/scalable/apps/"+desktop+".svg"] = "data/" + desktop + ".svg"
+		files["share/doc/"+Component+"/config.example.yaml"] = "config.example.yaml"
+		files["share/doc/"+Component+"/README.md"] = "README.md"
+		files["share/licenses/"+Component+"/LICENSE"] = "LICENSE"
+	}
 	// Resolve names and immutable blob IDs from the committed tree. Never package
 	// untracked public-looking files or read resource contents from the worktree.
 	tree, err := sourceGit(root, "ls-tree", "-rz", "--full-tree", "HEAD")
@@ -61,7 +69,7 @@ func Package(root, binary, dest string, epoch int64) error {
 		name, dir := filepath.Base(rel), filepath.Dir(rel)
 		if strings.HasPrefix(rel, "docs/") && filepath.Ext(name) == ".md" {
 			files["share/doc/"+Component+"/"+rel] = rel
-		} else if dir == "plugins/filen" || dir == "plugins/google-drive" {
+		} else if Component == "niri-tonic-files" && (dir == "plugins/filen" || dir == "plugins/google-drive") {
 			if filepath.Ext(name) == ".mjs" || name == "package.json" || name == "package-lock.json" || name == "LICENSE" || name == "README.md" {
 				files["share/"+Component+"/"+rel] = rel
 			}
@@ -93,7 +101,13 @@ func Package(root, binary, dest string, epoch int64) error {
 		var data []byte
 		mode := int64(0644)
 		if name == install {
-			data = []byte(InstallREADME)
+			data = []byte("Extract into a prefix such as ~/.local and place its bin directory on PATH.\n")
+			if Component == "niri-tonic-files" {
+				data = []byte(InstallREADME)
+			}
+			if Component == "niri-tonic-viewer" {
+				data = []byte("Extract into ~/.local. Requires Fedora 44-compatible glibc and GTK4. Install poppler-utils for PDF and ImageMagick 7 with LibRaw for RAW. See README.md.\n")
+			}
 		} else if name != "bin/"+Component {
 			data, e = sourceGit(root, "cat-file", "blob", blobs[files[name]])
 			if e != nil {

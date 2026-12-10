@@ -65,6 +65,9 @@ func copyExact(src, dst string) error {
 	return ce
 }
 func qualify(v rustgtk.Inputs) error {
+	if e := rustgtk.LoadComponent(); e != nil {
+		return e
+	}
 	r, e := rustgtk.ReadReceipt(v.Receipt)
 	if e != nil {
 		return e
@@ -90,23 +93,34 @@ func qualify(v rustgtk.Inputs) error {
 		return e
 	}
 	env := []string{"HOME=" + home, "XDG_CONFIG_HOME=" + filepath.Join(home, "config"), "XDG_CACHE_HOME=" + filepath.Join(home, "cache"), "XDG_DATA_HOME=" + filepath.Join(home, "data"), "PYTHONDONTWRITEBYTECODE=1", "NIRI_TONIC_RELEASE_VERSION=" + v.Version, "CARGO_TARGET_DIR=" + filepath.Join(tmp, "target")}
-	for _, c := range []struct {
-		dir, name string
-		args      []string
-	}{{"", "cargo", []string{"test", "--locked", "-j2"}}, {"plugins/filen", "npm", []string{"ci", "--ignore-scripts", "--no-audit", "--no-fund"}}, {"plugins/filen", "npm", []string{"test"}}, {"plugins/google-drive", "npm", []string{"test"}}, {"", "python3", []string{"scripts/check-connectors.py", "--protocol-only"}}} {
-		if e = rustgtk.Run(c.dir, env, c.name, c.args...); e != nil {
+	if rustgtk.Component == "niri-tonic-files" {
+		for _, c := range []struct {
+			dir, name string
+			args      []string
+		}{{"", "cargo", []string{"test", "--locked", "-j2"}}, {"plugins/filen", "npm", []string{"ci", "--ignore-scripts", "--no-audit", "--no-fund"}}, {"plugins/filen", "npm", []string{"test"}}, {"plugins/google-drive", "npm", []string{"test"}}, {"", "python3", []string{"scripts/check-connectors.py", "--protocol-only"}}} {
+			if e = rustgtk.Run(c.dir, env, c.name, c.args...); e != nil {
+				return e
+			}
+		}
+		if info, err := os.Stat(".github/scripts"); err == nil {
+			if !info.IsDir() {
+				return fmt.Errorf(".github/scripts must be a directory")
+			}
+			if e = rustgtk.Run("", env, "python3", "-m", "unittest", "discover", "-s", ".github/scripts", "-p", "test_*.py"); e != nil {
+				return e
+			}
+		} else if !os.IsNotExist(err) {
+			return err
+		}
+	} else if rustgtk.Component == "niri-tonic-viewer" {
+		if e = rustgtk.Run("", env, "desktop-file-validate", filepath.Join(extracted, "share/applications/io.github.tdesaules.NiriTonicViewer.desktop")); e != nil {
 			return e
 		}
-	}
-	if info, err := os.Stat(".github/scripts"); err == nil {
-		if !info.IsDir() {
-			return fmt.Errorf(".github/scripts must be a directory")
-		}
-		if e = rustgtk.Run("", env, "python3", "-m", "unittest", "discover", "-s", ".github/scripts", "-p", "test_*.py"); e != nil {
+		if e = rustgtk.Run("", append(env, "GDK_BACKEND=x11", "GSK_RENDERER=cairo"), "dbus-run-session", "--", "xvfb-run", "-a", "cargo", "test", "--locked", "--tests", "--", "--ignored", "--test-threads=1"); e != nil {
 			return e
 		}
-	} else if !os.IsNotExist(err) {
-		return err
+	} else {
+		return fmt.Errorf("unsupported GTK qualification profile")
 	}
 	versionContext, cancelVersion := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancelVersion()

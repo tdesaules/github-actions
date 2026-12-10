@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"github.com/tdesaules/github-actions/shared/cargoproject"
 	"github.com/tdesaules/github-actions/shared/workflow"
 	"io"
 	"os"
@@ -20,7 +21,7 @@ import (
 	"time"
 )
 
-const Component = "niri-tonic-files"
+var Component = "niri-tonic-files"
 
 type Receipt struct {
 	SchemaVersion int    `json:"schema_version"`
@@ -67,7 +68,7 @@ func Identity(v Inputs) error {
 	if !regexp.MustCompile(`^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$`).MatchString(v.Version) {
 		return fmt.Errorf("version must be stable SemVer")
 	}
-	if !regexp.MustCompile(`^[0-9a-f]{40}$`).MatchString(v.SourceSHA) {
+	if !regexp.MustCompile(`^[0-9a-f]{40}([0-9a-f]{24})?$`).MatchString(v.SourceSHA) {
 		return fmt.Errorf("source-sha must be a full lowercase Git SHA")
 	}
 	if (v.Arch != "amd64" && v.Arch != "arm64") || v.Arch != runtime.GOARCH {
@@ -234,4 +235,12 @@ func Main(run func() error) {
 		return
 	}
 	workflow.Main("rust-gtk 1", run)
+}
+
+func LoadComponent() error {
+	name, e := cargoproject.Name()
+	if e == nil {
+		Component = name
+	}
+	return e
 }

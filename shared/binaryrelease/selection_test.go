@@ -187,7 +187,7 @@ func TestJSONConfigurationRequiresSyntaxLintWithoutBinaryRebuild(t *testing.T) {
 }
 
 func TestActionInputEnvironmentMappings(t *testing.T) {
-	for _, name := range []string{"plan-rust-gtk-release", "prepare-binary-release", "read-binary-release", "publish-binary-release"} {
+	for _, name := range []string{"plan-rust-gtk-release", "plan-rust-release", "read-published-binary-release", "prepare-binary-release", "read-binary-release", "publish-binary-release"} {
 		var metadata struct {
 			Inputs map[string]any `yaml:"inputs"`
 			Runs   struct {

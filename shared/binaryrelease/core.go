@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"github.com/tdesaules/github-actions/shared/cargoproject"
 	"io"
 	"os"
 	"os/exec"
@@ -15,12 +16,13 @@ import (
 )
 
 var stable = regexp.MustCompile(`^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$`)
-var sha = regexp.MustCompile(`^[0-9a-f]{40}$`)
+var sha = regexp.MustCompile(`^[0-9a-f]{40}([0-9a-f]{24})?$`)
 var digest = regexp.MustCompile(`^[0-9a-f]{64}$`)
 var decimal = regexp.MustCompile(`^[1-9][0-9]*$`)
 var archiveName = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]*\.tar\.gz$`)
 
-const Component = "niri-tonic-files"
+var Component = "niri-tonic-files"
+
 const markerPrefix = "binary-release-v1\n"
 
 type Receipt struct {
@@ -180,7 +182,7 @@ func Verify(dir, source, version, run, attempt string) ([]Qualified, error) {
 		if _, ok := found[r.Arch]; ok {
 			return fmt.Errorf("duplicate architecture")
 		}
-		if !archiveName.MatchString(r.Archive) || !digest.MatchString(r.SHA256) {
+		if r.Archive != Component+"-"+version+"-linux-"+r.Arch+".tar.gz" || !archiveName.MatchString(r.Archive) || !digest.MatchString(r.SHA256) {
 			return fmt.Errorf("invalid archive identity")
 		}
 		archive := filepath.Join(filepath.Dir(path), r.Archive)
@@ -260,4 +262,12 @@ func MatchBindings(q []Qualified, m Marker) error {
 		}
 	}
 	return nil
+}
+
+func LoadComponent() error {
+	name, e := cargoproject.Name()
+	if e == nil {
+		Component = name
+	}
+	return e
 }

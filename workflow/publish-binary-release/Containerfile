@@ -4,6 +4,7 @@ RUN dnf install -y golang-1.27.4-2.fc45 && dnf clean all
 ENV GOTOOLCHAIN=local
 WORKDIR /src
 COPY go.mod go.sum ./
+COPY shared/cargoproject/ ./shared/cargoproject/
 COPY shared/binaryrelease/ ./shared/binaryrelease/
 COPY workflow/publish-binary-release/main.go ./workflow/publish-binary-release/main.go
 RUN CGO_ENABLED=0 go build -mod=readonly -trimpath -ldflags='-s -w' -o /entrypoint ./workflow/publish-binary-release
