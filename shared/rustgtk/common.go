@@ -229,12 +229,13 @@ func Outputs(archive, receipt, hash string) error {
 	}
 	return nil
 }
-func Main(run func() error) {
+func Main(run func() error) { MainVersion("rust-gtk 1", run) }
+func MainVersion(version string, run func() error) {
 	if len(os.Args) == 2 && os.Args[1] == "--version" {
-		fmt.Println("rust-gtk 1")
+		fmt.Println(version)
 		return
 	}
-	workflow.Main("rust-gtk 1", run)
+	workflow.Main(version, run)
 }
 
 func LoadComponent() error {

@@ -49,4 +49,4 @@ func run() error {
 	}
 	return build(v)
 }
-func main() { rustgtk.Main(run) }
+func main() { rustgtk.MainVersion("workflow/new-rust-binary 1", run) }

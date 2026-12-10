@@ -28,4 +28,4 @@ func run() error {
 	}
 	return e
 }
-func main() { rustgtk.Main(run) }
+func main() { rustgtk.MainVersion("lint/rust 1", run) }

@@ -60,4 +60,4 @@ func run() error {
 	}
 	return build(v)
 }
-func main() { rustgtk.Main(run) }
+func main() { rustgtk.MainVersion("workflow/new-binary-archive 1", run) }
