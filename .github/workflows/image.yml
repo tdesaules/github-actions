@@ -270,9 +270,37 @@ jobs:
           architecture: ${{ matrix.arch }}
           revision: ${{ matrix.source-revision || github.sha }}
           version: ${{ env.VERSION }}
-      - name: Test native runtime, negative fixtures and source permissions
-        uses: ./workflow/test-candidate-runtime
+      # Bootstrap until the published runtime tester knows the public-release
+      # reader. Only the test harness is built here, never the candidate under test.
+      - name: Build native public-release reader test harness
+        if: matrix.image == 'workflow-read-published-binary-release' && !startsWith(github.ref, 'refs/tags/')
+        uses: ./oci/build-image
         with:
+          context: .
+          containerfile: workflow/test-candidate-runtime/Containerfile
+          image: localhost/public-release-test-harness
+          version: fixture
+          platform: linux/${{ matrix.arch }}
+          output: .build/public-release-harness/tester.oci.tar
+      - name: Import public-release test harness into the job registry
+        if: matrix.image == 'workflow-read-published-binary-release' && !startsWith(github.ref, 'refs/tags/')
+        id: public-release-harness
+        uses: ./workflow/import-candidate-image
+        with:
+          archive: .build/public-release-harness/tester.oci.tar
+          repository: public-release-test-harness
+          host-port: ${{ job.services.candidate-registry.ports['5000'] }}
+      - name: Bind the public-release test harness to its imported digest
+        if: matrix.image == 'workflow-read-published-binary-release' && !startsWith(github.ref, 'refs/tags/')
+        uses: ./workflow/new-candidate-action
+        with:
+          directory: workflow/test-candidate-runtime
+          image: ${{ steps.public-release-harness.outputs.image }}
+          destination: .candidate-actions/public-release-harness
+      - name: Test native runtime, negative fixtures and source permissions
+        if: matrix.image != 'workflow-read-published-binary-release' || startsWith(github.ref, 'refs/tags/')
+        uses: ./workflow/test-candidate-runtime
+        with: &runtime-test-inputs
           archive: ${{ matrix.rebuild && format('.build/{0}/{1}/image.oci.tar', matrix.image, matrix.arch) || '' }}
           archive-output: ${{ matrix.scan && !matrix.rebuild && format('.build/{0}/{1}/scan.oci.tar', matrix.image, matrix.arch) || '' }}
           reference: ${{ matrix.reference }}
@@ -280,6 +308,10 @@ jobs:
           architecture: ${{ matrix.arch }}
           revision: ${{ matrix.rebuild && (matrix.source-revision || github.sha) || '' }}
           output: .build/${{ matrix.image }}/${{ matrix.arch }}/runtime-tests.json
+      - name: Qualify the exact public-release reader with the native harness
+        if: matrix.image == 'workflow-read-published-binary-release' && !startsWith(github.ref, 'refs/tags/')
+        uses: ./.candidate-actions/public-release-harness
+        with: *runtime-test-inputs
       - name: Transfer exact candidate to the private registry
         if: matrix.rebuild
         id: candidate
