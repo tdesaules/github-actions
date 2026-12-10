@@ -229,3 +229,37 @@ func TestSourceRejectsTrackedAndIndexChanges(t *testing.T) {
 		t.Fatal("accepted staged change with worktree restored to HEAD")
 	}
 }
+
+func TestViewerArchiveInstallsDesktopAndLinkedDemoImage(t *testing.T) {
+	old := Component
+	t.Cleanup(func() { Component = old })
+	Component = "niri-tonic-viewer"
+	root := t.TempDir()
+	for _, p := range []string{"app", "Cargo.lock", "LICENSE", "README.md", "config.example.yaml", "data/io.github.tdesaules.NiriTonicViewer.desktop", "data/io.github.tdesaules.NiriTonicViewer.svg", "docs/markdown.md", "tests/fixtures/pixel.png", "tests/fixtures/unrelated.png"} {
+		dst := filepath.Join(root, p)
+		if e := os.MkdirAll(filepath.Dir(dst), 0755); e != nil {
+			t.Fatal(e)
+		}
+		if e := os.WriteFile(dst, []byte(p), 0644); e != nil {
+			t.Fatal(e)
+		}
+	}
+	commitFixture(t, root)
+	archive := filepath.Join(t.TempDir(), "viewer.tar.gz")
+	if e := Package(root, filepath.Join(root, "app"), archive, 0); e != nil {
+		t.Fatal(e)
+	}
+	prefix := t.TempDir()
+	if e := Extract(archive, prefix); e != nil {
+		t.Fatal(e)
+	}
+	docs := filepath.Join(prefix, "share/doc", Component)
+	for _, path := range []string{filepath.Join(docs, "docs", "..", "tests/fixtures/pixel.png"), filepath.Join(prefix, "share/applications/io.github.tdesaules.NiriTonicViewer.desktop")} {
+		if _, e := os.Stat(path); e != nil {
+			t.Fatal(e)
+		}
+	}
+	if _, e := os.Stat(filepath.Join(docs, "tests/fixtures/unrelated.png")); !os.IsNotExist(e) {
+		t.Fatal("unrelated fixture in release")
+	}
+}

@@ -49,6 +49,11 @@ func Package(root, binary, dest string, epoch int64) error {
 		files["share/doc/"+Component+"/README.md"] = "README.md"
 		files["share/licenses/"+Component+"/LICENSE"] = "LICENSE"
 	}
+	// The shipped Markdown demo opens this one relative image. Do not copy the
+	// whole test fixture tree (which also contains intentional symlinks).
+	if Component == "niri-tonic-viewer" {
+		files["share/doc/"+Component+"/tests/fixtures/pixel.png"] = "tests/fixtures/pixel.png"
+	}
 	// Resolve names and immutable blob IDs from the committed tree. Never package
 	// untracked public-looking files or read resource contents from the worktree.
 	tree, err := sourceGit(root, "ls-tree", "-rz", "--full-tree", "HEAD")
