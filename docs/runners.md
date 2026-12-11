@@ -3,8 +3,8 @@
 ## Production : actions conteneurisées
 
 - Runner Linux, moteur **Docker réel** accessible par le runner GitHub.
-- Runners natifs AMD64 et ARM64 ; la matrice emploie `ubuntu-24.04` et
-  `ubuntu-24.04-arm`. Vérifier l'accès à ces labels pour le dépôt et son plan GitHub.
+- Runners natifs AMD64 et ARM64 ; la matrice emploie `ubuntu-26.04` et
+  `ubuntu-26.04-arm`. Vérifier l'accès à ces labels pour le dépôt et son plan GitHub.
 - Aucun Buildah ou Skopeo installé sur l'hôte, aucun socket monté dans les actions.
 - Les actions ne lancent pas de daemon Docker interne.
 - L'action `build-image` utilise un lanceur composite Python 3/Docker

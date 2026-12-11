@@ -11,9 +11,9 @@ import qualification
 WORKFLOW = '''name: main
 jobs:
   build:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
   test:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - name: Test A
         if: matrix.image == 'oci-a'
@@ -52,7 +52,7 @@ class QualificationTests(unittest.TestCase):
             for changed, text, expected in [
                 ('.github/workflows/main.yml', WORKFLOW.replace('Maintenance old', 'Maintenance new'), set()),
                 ('.github/workflows/main.yml', WORKFLOW.replace('old-a', 'new-a'), {'oci/a'}),
-                ('.github/workflows/main.yml', WORKFLOW.replace('ubuntu-24.04', 'ubuntu-24.04-arm'), set(actions)),
+                ('.github/workflows/main.yml', WORKFLOW.replace('ubuntu-26.04', 'ubuntu-26.04-arm'), set(actions)),
                 ('tests/fixtures/b/deleted.json', WORKFLOW, {'oci/b'}),
                 ('scripts/ci.py', WORKFLOW, set()),
                 ('taskfile.yml', WORKFLOW, set()),

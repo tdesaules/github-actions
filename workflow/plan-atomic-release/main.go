@@ -107,7 +107,7 @@ func selection(files []string, full bool) (matrix, bool) {
 	for _, key := range keys {
 		sort.Strings(groups[key])
 		result.Include = append(result.Include, map[string]any{
-			"id": key, "action_path": "lint/" + key, "runner": "ubuntu-24.04", "files": groups[key],
+			"id": key, "action_path": "lint/" + key, "runner": "ubuntu-26.04", "files": groups[key],
 		})
 	}
 	return result, build
@@ -210,9 +210,9 @@ func run() error {
 		return fmt.Errorf("release plan requires a stable SemVer version")
 	}
 	for _, arch := range []string{"amd64", "arm64"} {
-		runner := "ubuntu-24.04"
+		runner := "ubuntu-26.04"
 		if arch == "arm64" {
-			runner = "ubuntu-24.04-arm"
+			runner = "ubuntu-26.04-arm"
 		}
 		if p.HasImages {
 			p.Build.Include = append(p.Build.Include, map[string]any{

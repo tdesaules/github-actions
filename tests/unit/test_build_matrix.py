@@ -12,7 +12,7 @@ import ci
 
 class BuildMatrixTests(unittest.TestCase):
     def test_cached_candidate_is_qualified_but_not_built_again(self):
-        job = dict(image='oci-new-sbom', arch='amd64', runner='ubuntu-24.04',
+        job = dict(image='oci-new-sbom', arch='amd64', runner='ubuntu-26.04',
                    rebuild=True, scan=True, **{'artifact-id': '123'})
         builds = ci.build_matrix({'include': [job]})['include']
         self.assertEqual(builds, [])
@@ -20,13 +20,13 @@ class BuildMatrixTests(unittest.TestCase):
 
     def test_published_only_and_empty_need_no_builds(self):
         for jobs in ([], [{'image': 'oci-export-image', 'arch': 'amd64',
-                           'runner': 'ubuntu-24.04', 'rebuild': False}]):
+                           'runner': 'ubuntu-26.04', 'rebuild': False}]):
             self.assertEqual(ci.build_matrix({'include': jobs}), {'include': []})
 
     def test_scans_do_not_add_unrelated_builds(self):
-        jobs = [dict(image='oci-new-sbom', arch='amd64', runner='ubuntu-24.04', rebuild=True),
-                dict(image='oci-export-image', arch='amd64', runner='ubuntu-24.04', rebuild=False, scan=True),
-                dict(image='oci-export-image', arch='arm64', runner='ubuntu-24.04-arm', rebuild=False, scan=True)]
+        jobs = [dict(image='oci-new-sbom', arch='amd64', runner='ubuntu-26.04', rebuild=True),
+                dict(image='oci-export-image', arch='amd64', runner='ubuntu-26.04', rebuild=False, scan=True),
+                dict(image='oci-export-image', arch='arm64', runner='ubuntu-26.04-arm', rebuild=False, scan=True)]
         original = copy.deepcopy(jobs)
         builds = ci.build_matrix({'include': jobs})['include']
         self.assertEqual([(j['image'], j['arch']) for j in builds], [
@@ -35,7 +35,7 @@ class BuildMatrixTests(unittest.TestCase):
 
     def test_reviewer_product_is_not_duplicated_or_made_advisory(self):
         job = dict(image='workflow-new-vulnerability-review', arch='amd64',
-                   runner='ubuntu-24.04', rebuild=True, scan=True)
+                   runner='ubuntu-26.04', rebuild=True, scan=True)
         self.assertEqual(ci.build_matrix({'include': [job]}), {'include': [job]})
 
 

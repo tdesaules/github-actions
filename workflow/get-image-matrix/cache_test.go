@@ -89,9 +89,9 @@ func TestReuseBuildRequiresSuccessfulJobAndEquivalentSources(t *testing.T) {
 			}))
 			defer server.Close()
 			plan := matrix{Include: []job{
-				{Image: "oci-a", Directory: "oci/a", Arch: "amd64", Runner: "ubuntu-24.04", Rebuild: true, Scan: true},
-				{Image: "oci-b", Directory: "oci/b", Arch: "amd64", Runner: "ubuntu-24.04", Rebuild: true, Scan: true},
-				{Image: "oci-b", Directory: "oci/b", Arch: "arm64", Runner: "ubuntu-24.04-arm", Rebuild: true, Scan: true},
+				{Image: "oci-a", Directory: "oci/a", Arch: "amd64", Runner: "ubuntu-26.04", Rebuild: true, Scan: true},
+				{Image: "oci-b", Directory: "oci/b", Arch: "amd64", Runner: "ubuntu-26.04", Rebuild: true, Scan: true},
+				{Image: "oci-b", Directory: "oci/b", Arch: "arm64", Runner: "ubuntu-26.04-arm", Rebuild: true, Scan: true},
 			}}
 			before := append([]job(nil), plan.Include...)
 			cache := buildCache{client: server.Client(), endpoint: server.URL, repository: "owner/repo", token: "fixture"}

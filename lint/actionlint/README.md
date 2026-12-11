@@ -1,7 +1,9 @@
 # Test GitHub workflow
 
 Image spécialisée `check-test-github-workflow`, action Docker native, entrypoint
-Go et actionlint 1.7.7 reconstruits avec le compilateur Go épinglé.
+Go et actionlint reconstruits avec le compilateur Go épinglé. La révision
+`bfc8e29f6734` de [rhysd/actionlint#723](https://github.com/rhysd/actionlint/pull/723)
+reconnaît `ubuntu-26.04` et `ubuntu-26.04-arm` en attendant une release amont.
 [Interface](action.yml).
 
 ```yaml

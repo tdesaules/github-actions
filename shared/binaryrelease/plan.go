@@ -34,7 +34,7 @@ type PlanOptions struct {
 
 func matrix() Matrix { return Matrix{Include: []map[string]any{}} }
 func platforms() Matrix {
-	return Matrix{Include: []map[string]any{{"component": Component, "directory": ".", "arch": "amd64", "runner": "ubuntu-24.04"}, {"component": Component, "directory": ".", "arch": "arm64", "runner": "ubuntu-24.04-arm"}}}
+	return Matrix{Include: []map[string]any{{"component": Component, "directory": ".", "arch": "amd64", "runner": "ubuntu-26.04"}, {"component": Component, "directory": ".", "arch": "arm64", "runner": "ubuntu-26.04-arm"}}}
 }
 func testPlatforms(source string) Matrix {
 	m := platforms()

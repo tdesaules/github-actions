@@ -10,7 +10,7 @@ on:
         required: false
 jobs:
   check:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
       actions: read
@@ -74,7 +74,7 @@ jobs:
 
   lint:
     needs: check
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
     steps:
@@ -148,7 +148,7 @@ jobs:
       !cancelled() && needs.check.result == 'success' && needs.lint.result == 'success' &&
       ((needs.check.outputs.has-images == 'true' && needs.images.result == 'success') ||
        (needs.check.outputs.has-images == 'false' && needs.images.result == 'skipped'))
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
       packages: read
@@ -223,7 +223,7 @@ jobs:
       needs.images.result == 'success' && needs.test.result == 'success' &&
       (inputs.mode == 'release' ||
        (inputs.mode == 'prepare' && needs.check.outputs.release-changed == 'true'))
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: write
     steps:

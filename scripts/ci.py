@@ -194,7 +194,7 @@ def select(paths, full=False, root=ROOT, unreleased=(), rebuild_selected=False, 
         scan = rebuild or full or qualify_all or any(path == 'grype-review.json' or path.startswith('shared/review/') for path in paths)
         for arch in ("amd64", "arm64"):
             matrix.append({"image": image, "directory": owners[image], "arch": arch,
-                           "runner": "ubuntu-24.04" if arch == "amd64" else "ubuntu-24.04-arm",
+                           "runner": "ubuntu-26.04" if arch == "amd64" else "ubuntu-26.04-arm",
                             "rebuild": rebuild, "scan": scan})
     if len(matrix) > 256:
         raise ValueError("GitHub supports at most 256 matrix jobs")
@@ -430,7 +430,7 @@ def main():
                 raise ValueError(f'{directory}: release requires a published digest')
             for arch in ('amd64', 'arm64'):
                 matrix['include'].append({'image': image, 'directory': directory, 'arch': arch,
-                                          'runner': 'ubuntu-24.04' if arch == 'amd64' else 'ubuntu-24.04-arm',
+                                          'runner': 'ubuntu-26.04' if arch == 'amd64' else 'ubuntu-26.04-arm',
                                           'rebuild': False, 'scan': True, 'runtime-test': True,
                                           'reference': reference})
     emit("mode", pipeline_mode)

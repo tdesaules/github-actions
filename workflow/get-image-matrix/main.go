@@ -234,7 +234,7 @@ func selectImages(components []component, paths []string, full bool, histories .
 		scan = scan || rebuild
 		runtimeTest = runtimeTest || rebuild
 		for _, arch := range []string{"amd64", "arm64"} {
-			runner := "ubuntu-24.04"
+			runner := "ubuntu-26.04"
 			if arch == "arm64" {
 				runner += "-arm"
 			}
@@ -454,7 +454,7 @@ func run() error {
 	if mode == "release" {
 		for _, c := range components {
 			for _, arch := range []string{"amd64", "arm64"} {
-				runner := "ubuntu-24.04"
+				runner := "ubuntu-26.04"
 				if arch == "arm64" {
 					runner += "-arm"
 				}

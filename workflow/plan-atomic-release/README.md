@@ -38,7 +38,7 @@ prototype's caller-trusted `release-changed` input; do not feed a separate
 `workflow/new-release-plan` result into this planner.
 
 Build/test matrices have exactly two OS entries, native `amd64` on
-`ubuntu-24.04` and `arm64` on `ubuntu-24.04-arm`. Candidate tests use
+`ubuntu-26.04` and `arm64` on `ubuntu-26.04-arm`. Candidate tests use
 `source: candidate`; tag tests use `source: published` and the immutable
 multiarch `digest`. No candidate row is emitted for tags.
 

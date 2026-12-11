@@ -25,7 +25,7 @@ env:
 jobs:
   check:
     if: github.event_name != 'schedule' && !inputs.maintenance
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     outputs:
       candidate-id: ${{ steps.candidate-upload.outputs.artifact-id }}
       build: ${{ github.ref_type != 'tag' && steps.select.outputs.build-required == 'true' && (github.event_name != 'workflow_dispatch' || steps.candidate.outputs.changed == 'true') }}
@@ -83,7 +83,7 @@ jobs:
           if-no-files-found: error
   lint:
     needs: check
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with: {persist-credentials: false}
@@ -114,7 +114,7 @@ jobs:
   build:
     needs: [check, lint]
     if: ${{ !cancelled() && needs.check.result == 'success' && needs.lint.result == 'success' && needs.check.outputs.build == 'true' }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 330
     outputs:
       artifact-id: ${{ steps.build-upload.outputs.artifact-id }}
@@ -161,7 +161,7 @@ jobs:
           path: artifacts/ci/build-report.json
   test:
     needs: [check, build]
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-26.04-arm
     timeout-minutes: 60
     outputs:
       artifact-id: ${{ steps.qualified-upload.outputs.artifact-id }}
@@ -245,7 +245,7 @@ jobs:
   release:
     needs: [check, lint, build, test]
     if: ${{ !cancelled() && needs.check.result == 'success' && needs.lint.result == 'success' && ((github.event_name == 'workflow_dispatch' && needs.test.result == 'success') || github.ref_type == 'tag') }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions: {contents: write, packages: write, actions: read, id-token: write}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -400,7 +400,7 @@ jobs:
           if-no-files-found: warn
   maintenance:
     if: github.event_name == 'schedule' || inputs.maintenance
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions: {contents: read, packages: read}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683

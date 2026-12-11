@@ -9,11 +9,11 @@ import (
 const qualificationFixture = `name: main
 jobs:
   build:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: ./oci/build-image
   test:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - name: Test A
         if: matrix.image == 'oci-a'
@@ -51,7 +51,7 @@ func TestQualificationSelectionUsesWorkflowConsumers(t *testing.T) {
 		{"invalid previous workflow", ".github/workflows/main.yml", "", "", []string{"oci-a", "oci-b"}},
 		{"one image test", ".github/workflows/main.yml", "old-a", "new-a", []string{"oci-a"}},
 		{"scoped helper test", ".github/workflows/main.yml", "old-subset", "new-subset", []string{"oci-a"}},
-		{"native runner changed", ".github/workflows/main.yml", "ubuntu-24.04", "ubuntu-24.04-arm", []string{"oci-a", "oci-b"}},
+		{"native runner changed", ".github/workflows/main.yml", "ubuntu-26.04", "ubuntu-26.04-arm", []string{"oci-a", "oci-b"}},
 		{"fixture file", "tests/fixtures/a/input.json", "", "", []string{"oci-a"}},
 		{"deleted fixture", "tests/fixtures/b/deleted.json", "", "", []string{"oci-b"}},
 		{"metadata", "oci/a/action.yml", "", "", []string{"oci-a"}},

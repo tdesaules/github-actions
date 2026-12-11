@@ -46,7 +46,7 @@ func TestSpecializedLintSelection(t *testing.T) {
 				t.Fatalf("got %#v want %#v", lintRows(got), tt.want)
 			}
 			for _, row := range got.Include {
-				if row["action_path"] != "lint/"+row["id"].(string) || row["runner"] != "ubuntu-24.04" {
+				if row["action_path"] != "lint/"+row["id"].(string) || row["runner"] != "ubuntu-26.04" {
 					t.Fatalf("bad row: %#v", row)
 				}
 			}

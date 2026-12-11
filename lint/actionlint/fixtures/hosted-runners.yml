@@ -1,0 +1,11 @@
+name: Hosted runner labels
+on: push
+jobs:
+  amd64:
+    runs-on: ubuntu-26.04
+    steps:
+      - run: uname -m
+  arm64:
+    runs-on: ubuntu-26.04-arm
+    steps:
+      - run: uname -m

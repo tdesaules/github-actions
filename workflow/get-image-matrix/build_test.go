@@ -6,11 +6,11 @@ import (
 )
 
 func TestBuildMatrix(t *testing.T) {
-	product := job{Image: "oci-new-sbom", Directory: "security/new-sbom", Arch: "amd64", Runner: "ubuntu-24.04", Rebuild: true, Scan: true}
-	published := job{Image: "oci-export-image", Arch: "amd64", Runner: "ubuntu-24.04"}
-	reviewer := job{Image: "workflow-new-vulnerability-review", Directory: "workflow/new-vulnerability-review", Arch: "amd64", Runner: "ubuntu-24.04", Rebuild: true, Dependency: true}
+	product := job{Image: "oci-new-sbom", Directory: "security/new-sbom", Arch: "amd64", Runner: "ubuntu-26.04", Rebuild: true, Scan: true}
+	published := job{Image: "oci-export-image", Arch: "amd64", Runner: "ubuntu-26.04"}
+	reviewer := job{Image: "workflow-new-vulnerability-review", Directory: "workflow/new-vulnerability-review", Arch: "amd64", Runner: "ubuntu-26.04", Rebuild: true, Dependency: true}
 	arm := published
-	arm.Arch, arm.Runner, arm.Scan = "arm64", "ubuntu-24.04-arm", true
+	arm.Arch, arm.Runner, arm.Scan = "arm64", "ubuntu-26.04-arm", true
 	selectedReviewer := reviewer
 	selectedReviewer.Dependency = false
 	scanOnly := published

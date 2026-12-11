@@ -110,7 +110,7 @@ func selectLints(source string, changed []string, full bool) (Matrix, error) {
 			if id == "rust-gtk" && Component != "niri-tonic-files" {
 				id = "rust"
 			}
-			result.Include = append(result.Include, map[string]any{"id": id, "action_path": "lint/" + id, "runner": "ubuntu-24.04", "files": files})
+			result.Include = append(result.Include, map[string]any{"id": id, "action_path": "lint/" + id, "runner": "ubuntu-26.04", "files": files})
 		}
 	}
 	return result, nil

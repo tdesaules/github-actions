@@ -37,7 +37,7 @@ fonts because qualification needs their real runtime closure. Static Go uses the
 catalog's pinned Fedora 45 builder. CLI flags override INPUT_* values.
 
 Bootstrap metadata uses Containerfile until actual qualified GHCR publication.
-Native hosted qualification is required on ubuntu-24.04 and ubuntu-24.04-arm.
+Native hosted qualification is required on ubuntu-26.04 and ubuntu-26.04-arm.
 Catalog `test-candidate-runtime` needs explicit cases for the three new image
 IDs; use the fixture under shared/rustgtk/testdata/application for image-level
 qualification, followed by actual consumer integration. Tests:

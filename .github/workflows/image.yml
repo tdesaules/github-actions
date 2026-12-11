@@ -30,7 +30,7 @@ permissions:
 
 jobs:
   check:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
       actions: read
@@ -98,7 +98,7 @@ jobs:
   lint:
     needs: check
     if: needs.check.outputs.has-lint == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
     steps:
@@ -161,7 +161,7 @@ jobs:
       fail-fast: false
       max-parallel: 4
       matrix: ${{ fromJSON(needs.check.outputs.build-matrix) }}
-    runs-on: ${{ matrix.runner }}
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     permissions:
       contents: read
       packages: read
@@ -219,7 +219,7 @@ jobs:
       fail-fast: false
       max-parallel: 4
       matrix: ${{ fromJSON(needs.check.outputs.matrix) }}
-    runs-on: ${{ matrix.runner }}
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     services:
       candidate-registry:
         image: ${{ needs.check.outputs.test-registry-image }}
@@ -1668,7 +1668,7 @@ jobs:
         if: matrix.image == 'check-test-github-workflow'
         uses: ./.candidate-actions/lint/actionlint
         with:
-          files: '[".build/fixtures/workflow valid.yml"]'
+          files: '[".build/fixtures/workflow valid.yml","lint/actionlint/fixtures/hosted-runners.yml"]'
       - name: Test native Containerfile check
         if: matrix.image == 'check-test-containerfile'
         uses: ./.candidate-actions/lint/hadolint
@@ -2107,7 +2107,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix: ${{ fromJSON(needs.check.outputs.matrix) }}
-    runs-on: ${{ matrix.runner }}
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     permissions:
       contents: read
       packages: read
@@ -2168,7 +2168,7 @@ jobs:
        (needs.check.outputs.has-build == 'false' && needs.build.result == 'skipped')) &&
        needs.check.outputs.has-work == 'true' && needs.test.result == 'success' &&
        inputs.mode == 'prepare' && inputs.release-changed
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     services:
       candidate-registry:
         image: ghcr.io/tdesaules/github-actions/workflow-start-test-registry@sha256:c6732ab79e17ac5e6f51bbb58a3f95425dc60c345ca1ecf8b9a2b8933be2a976
