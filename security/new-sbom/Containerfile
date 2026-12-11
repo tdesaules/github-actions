@@ -1,6 +1,6 @@
 FROM quay.io/fedora/fedora:45 AS entrypoint
 # hadolint ignore=DL3041
-RUN dnf install -y golang-1.27.4-2.fc45 ca-certificates && dnf clean all
+RUN dnf install -y golang-1.27.5-2.fc45 ca-certificates && dnf clean all
 ENV GOTOOLCHAIN=local
 WORKDIR /src
 COPY go.mod ./

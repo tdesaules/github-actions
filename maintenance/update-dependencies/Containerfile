@@ -1,6 +1,6 @@
 FROM quay.io/fedora/fedora:45 AS build
 # hadolint ignore=DL3041
-RUN dnf install -y golang-1.27.4-2.fc45 ca-certificates && dnf clean all
+RUN dnf install -y golang-1.27.5-2.fc45 ca-certificates && dnf clean all
 ENV GOTOOLCHAIN=local
 WORKDIR /src
 COPY go.mod go.sum ./
@@ -48,7 +48,7 @@ FROM quay.io/fedora/fedora:45 AS final
 # Renovate needs a maintained Node, Git/HTTPS, shell and Go environment.
 # Retain the distro's runtime closure, RPM metadata, trust roots and licenses.
 # hadolint ignore=DL3041
-RUN dnf install -y --setopt=install_weak_deps=False nodejs24-24.18.0-4.fc45 git golang-1.27.4-2.fc45 bash ca-certificates && dnf clean all \
+RUN dnf install -y --setopt=install_weak_deps=False nodejs24-24.18.0-4.fc45 git golang-1.27.5-2.fc45 bash ca-certificates && dnf clean all \
     && ln -s /usr/bin/node-24 /usr/local/bin/node \
     && ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
     && ln -s /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx

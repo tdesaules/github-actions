@@ -110,7 +110,7 @@ hosted runner must discard any remaining resources.
 
 - Runtime: Fedora 45 index
   `sha256:b174cd5906c712f59a675cc85ea2ca8ff3bcf3643f1a1f3bc4e14dc28bcf1872`.
-- Go builder RPM: `golang-1.27.4-2.fc45`; statically compiled action.
+- Go builder RPM: `golang-1.27.5-2.fc45`; statically compiled action.
 - Docker CLI 29.9.3 / Buildx v0.39.0 donor:
   `docker.io/library/docker:29.9.3-cli@sha256:5a7af0dcb0e46c803efe9b45371dd21cb500e5b4453250394ac6f06d49b6e6f1`.
   This upstream Alpine 3.24 donor is build-only; the final runtime is Fedora.

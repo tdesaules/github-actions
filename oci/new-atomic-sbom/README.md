@@ -111,7 +111,7 @@ product's functionality, not whether its subject has vulnerabilities.
 ## Tool provenance and qualification
 
 - Final/build base: explicit-major `quay.io/fedora/fedora:45`, per repository policy.
-- Go build RPM: `golang-1.27.4-2.fc45`, available for x86_64 and aarch64.
+- Go build RPM: `golang-1.27.5-2.fc45`, available for x86_64 and aarch64.
 - Skopeo, umoci, RPM and trust roots retain Fedora's runtime dependency closure.
   Availability was checked for both native architectures.
 - Static Syft **1.54.1** and its Apache-2.0 license are copied from catalog 1.7.3's
