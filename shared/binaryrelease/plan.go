@@ -29,7 +29,7 @@ type Plan struct {
 }
 type PlanOptions struct {
 	Event, Ref, Before, SourceSHA, Mode, Config, Output string
-	Initial                                             bool
+	Initial, AutomaticInitial                           bool
 }
 
 func matrix() Matrix { return Matrix{Include: []map[string]any{}} }
@@ -85,12 +85,15 @@ func Bump(messages []string) string {
 	}
 	return []string{"", "patch", "minor"}[level]
 }
-func releaseVersion(initial bool, config string) (string, bool, error) {
+func releaseVersion(initial, automaticInitial bool, config string) (string, bool, error) {
 	previous, e := latestStable()
 	if e != nil {
 		return "", false, e
 	}
 	if previous == "" {
+		if automaticInitial {
+			return cliffVersion("", "", config)
+		}
 		if initial {
 			return "1.0.0", true, nil
 		}
@@ -110,6 +113,10 @@ func releaseVersion(initial bool, config string) (string, bool, error) {
 	if strings.HasPrefix(previous, "0.") && level == "major" {
 		level = "minor"
 	}
+	return cliffVersion(previous, level, config)
+}
+
+func cliffVersion(previous, level, config string) (string, bool, error) {
 	// Preserve the application's tag/bump policy but remove note filtering only
 	// for this version query. git-cliff otherwise treats an entirely hidden range
 	// as empty even with an explicit --bump (e.g. uppercase FEAT/PERF).
@@ -149,12 +156,16 @@ func releaseVersion(initial bool, config string) (string, bool, error) {
 		return "", false, closeErr
 	}
 	// Explicit bump avoids git-cliff's default perf/pre-1.0 policy.
-	b, e := runCliff("--offline", "--no-exec", "--config", tmp.Name(), "--bumped-version", "--bump", level)
+	args := []string{"--offline", "--no-exec", "--config", tmp.Name(), "--bumped-version"}
+	if level != "" {
+		args = append(args, "--bump", level)
+	}
+	b, e := runCliff(args...)
 	if e != nil {
 		return "", false, fmt.Errorf("git-cliff version calculation failed")
 	}
 	v := strings.TrimSpace(string(b))
-	if !stable.MatchString(v) || VersionCompare(v, previous) <= 0 {
+	if !stable.MatchString(v) || (previous != "" && VersionCompare(v, previous) <= 0) {
 		return "", false, fmt.Errorf("git-cliff returned invalid release version")
 	}
 	return v, true, nil
@@ -255,7 +266,7 @@ func MakePlan(o PlanOptions) (Plan, error) {
 	}
 	if p.Mode == "prepare" {
 		var release bool
-		p.Version, release, e = releaseVersion(o.Initial, o.Config)
+		p.Version, release, e = releaseVersion(o.Initial, o.AutomaticInitial, o.Config)
 		if e != nil {
 			return p, e
 		}
@@ -291,7 +302,13 @@ func MakePlan(o PlanOptions) (Plan, error) {
 	}
 	return p, nil
 }
-func PlanAction() error {
+
+// PlanAction retains the explicit opt-in of the legacy GTK planner.
+func PlanAction() error { return planAction(false) }
+
+func PlanRustAction() error { return planAction(true) }
+
+func planAction(automaticInitial bool) error {
 	initial := Input("initial-release", "false")
 	if initial != "true" && initial != "false" {
 		return fmt.Errorf("initial-release must be boolean")
@@ -324,7 +341,7 @@ func PlanAction() error {
 		if err = LoadComponent(); err != nil {
 			return plan, err
 		}
-		return MakePlan(PlanOptions{Input("event", os.Getenv("GITHUB_EVENT_NAME")), Input("ref", os.Getenv("GITHUB_REF")), Input("before", ""), Input("source-sha", os.Getenv("GITHUB_SHA")), Input("mode", ""), Input("config", "cliff.toml"), out, initial == "true"})
+		return MakePlan(PlanOptions{Input("event", os.Getenv("GITHUB_EVENT_NAME")), Input("ref", os.Getenv("GITHUB_REF")), Input("before", ""), Input("source-sha", os.Getenv("GITHUB_SHA")), Input("mode", ""), Input("config", "cliff.toml"), out, !automaticInitial && initial == "true", automaticInitial})
 	}()
 	if e != nil {
 		return e

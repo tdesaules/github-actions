@@ -7,7 +7,7 @@ import (
 )
 
 func main() {
-	if e := binaryrelease.RunCLI("plan-rust-release 1", os.Args[1:], []string{"directory", "event", "ref", "before", "source-sha", "mode", "initial-release", "output", "config"}, os.Stdout, binaryrelease.PlanAction); e != nil {
+	if e := binaryrelease.RunCLI("plan-rust-release 1", os.Args[1:], []string{"directory", "event", "ref", "before", "source-sha", "mode", "output", "config"}, os.Stdout, binaryrelease.PlanRustAction); e != nil {
 		fmt.Fprintln(os.Stderr, e)
 		os.Exit(1)
 	}

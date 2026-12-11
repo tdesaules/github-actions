@@ -75,7 +75,7 @@ func TestSHA256CliffHistoryPreservesTagsAndDetachedHead(t *testing.T) {
 	}
 	if _, err := exec.LookPath("git-cliff"); err == nil {
 		write(t, "cliff.toml", "[changelog]\nbody = \"{{ version }}\\n\"\n[git]\nconventional_commits = true\n")
-		v, bump, e := releaseVersion(false, "cliff.toml")
+		v, bump, e := releaseVersion(false, false, "cliff.toml")
 		if e != nil || !bump || v != "1.0.1" {
 			t.Fatalf("SHA-256 version: %s %t %v", v, bump, e)
 		}

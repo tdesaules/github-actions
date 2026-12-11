@@ -184,7 +184,7 @@ func TestGitCliffVersionFixtures(t *testing.T) {
 			}
 			write(t, "docs/change.md", tt.message)
 			commit(t, tt.message)
-			got, release, e := releaseVersion(false, "cliff.toml")
+			got, release, e := releaseVersion(false, false, "cliff.toml")
 			if e != nil || got != tt.want || release != tt.release {
 				t.Fatalf("got %s %t %v; want %s %t", got, release, e, tt.want, tt.release)
 			}
@@ -516,5 +516,26 @@ func TestPublicationIdempotencyAndConflicts(t *testing.T) {
 	conflict = true
 	if e := a.Publish("1.0.0", "notes", []string{path}); e == nil {
 		t.Fatal("replaced conflicting asset")
+	}
+}
+
+func TestAutomaticInitialUsesCliffConfiguration(t *testing.T) {
+	if _, err := exec.LookPath("git-cliff"); err != nil {
+		t.Skip("git-cliff required")
+	}
+	fixtureRepo(t)
+	write(t, "cliff.toml", "[bump]\ninitial_tag = \"2.3.4\"\n")
+	source := commit(t, "docs: configure release")
+	o := PlanOptions{Event: "workflow_dispatch", Ref: "refs/heads/main", SourceSHA: source, Mode: "prepare", Config: "cliff.toml", AutomaticInitial: true}
+	p, err := MakePlan(o)
+	if err != nil || p.Version != "2.3.4" || !p.HasRelease || !p.HasImages || !p.HasTests {
+		t.Fatalf("initial plan: %+v %v", p, err)
+	}
+	if _, err = Git("tag", "2.3.4"); err != nil {
+		t.Fatal(err)
+	}
+	p, err = MakePlan(o)
+	if err != nil || p.HasRelease {
+		t.Fatalf("unchanged history: %+v %v", p, err)
 	}
 }

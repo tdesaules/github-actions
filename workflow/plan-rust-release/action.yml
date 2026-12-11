@@ -19,9 +19,6 @@ inputs:
   mode:
     description: Dispatch choice prepare or maintenance
     default: ''
-  initial-release:
-    description: Explicit first official release at 1.0.0
-    default: 'false'
   output:
     description: Plan JSON workspace path
     default: .build/plan.json
@@ -61,6 +58,5 @@ runs:
     INPUT_BEFORE: ${{ inputs.before }}
     INPUT_SOURCE_SHA: ${{ inputs.source-sha }}
     INPUT_MODE: ${{ inputs.mode }}
-    INPUT_INITIAL_RELEASE: ${{ inputs.initial-release }}
     INPUT_OUTPUT: ${{ inputs.output }}
     INPUT_CONFIG: ${{ inputs.config }}
