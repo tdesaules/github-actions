@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.11.0
+
+- retire the Ubuntu runner label bootstrap (1fc25a3)
+
+- derive the first Rust release from git-cliff (f08bc80)
+
 ## 1.10.0
 
 - cite the fixed Moby source without the GitHub API (2ecff79)

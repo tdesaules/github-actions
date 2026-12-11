@@ -18,7 +18,7 @@ outputs:
     description: Published release tag
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-publish-binary-release@sha256:fd669d12994f567486f04d816a3e744bf7f57ce62d3b9e0c9bafd3752278b532
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-publish-binary-release@sha256:43dbfe58f3ae504540077f2bda5123b9fd7b3cc6adf80f188a7a944a7e972e4d
   env:
     INPUT_REPOSITORY: ${{ inputs.repository }}
     INPUT_TAG: ${{ inputs.tag }}
