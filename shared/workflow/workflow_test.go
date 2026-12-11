@@ -6,6 +6,7 @@ import (
 	"go/types"
 	"os"
 	"path/filepath"
+	"reflect"
 	"regexp"
 	"strconv"
 	"strings"
@@ -235,6 +236,9 @@ func TestMigratedJobsUsePublishedActions(t *testing.T) {
 				t.Fatalf("check must plan with published actions without a bootstrap build: %v", step["name"])
 			}
 			// Candidate actions preserve the source directory beneath this prefix.
+			if job == "test" && uses == "./.candidate-actions/public-release-harness" {
+				uses = "./workflow/test-candidate-runtime"
+			}
 			uses = strings.Replace(uses, "./.candidate-actions/", "./", 1)
 			if !strings.HasPrefix(uses, "./") {
 				if !strings.HasPrefix(uses, "actions/checkout@") && !strings.HasPrefix(uses, "actions/upload-artifact@") && !strings.HasPrefix(uses, "actions/download-artifact@") && !strings.HasPrefix(uses, "actions/create-github-app-token@") {
@@ -332,6 +336,8 @@ func TestBuildAndQualificationAreSeparate(t *testing.T) {
 	fixtures, runtime, scan, qualified := -1, -1, -1, -1
 	checks := []int{}
 	reviewerUse := -1
+	readerRuntime := -1
+	var runtimeInputs any
 	for i, step := range steps {
 		if step["name"] == "Derive evidence-backed vulnerability review" {
 			reviewerUse = i
@@ -362,10 +368,16 @@ func TestBuildAndQualificationAreSeparate(t *testing.T) {
 			}
 			fixtures = i
 		case "./workflow/test-candidate-runtime":
-			if runtime >= 0 || step["if"] != nil {
-				t.Fatal("one unconditional published runtime qualifier must test each matrix entry")
+			if runtime >= 0 || step["if"] != "matrix.image != 'workflow-read-published-binary-release' || startsWith(github.ref, 'refs/tags/')" {
+				t.Fatal("published runtime qualifier must cover all tags and all non-reader entries")
 			}
 			runtime = i
+			runtimeInputs = step["with"]
+		case "./.candidate-actions/public-release-harness":
+			if readerRuntime >= 0 || step["if"] != "matrix.image == 'workflow-read-published-binary-release' && !startsWith(github.ref, 'refs/tags/')" || !reflect.DeepEqual(runtimeInputs, step["with"]) {
+				t.Fatal("native reader harness must cover the complementary entries with identical inputs")
+			}
+			readerRuntime = i
 		case "./workflow/test-reviewed-vulnerabilities":
 			scan = i
 		case "./workflow/test-build-artifact":
@@ -378,7 +390,7 @@ func TestBuildAndQualificationAreSeparate(t *testing.T) {
 			}
 		}
 	}
-	if fixtures < 0 || runtime <= fixtures {
+	if fixtures < 0 || runtime <= fixtures || readerRuntime <= runtime || readerRuntime >= reviewerUse {
 		t.Fatal("runner-owned fixtures must precede root-owned reports, including metadata-only tests")
 	}
 	if scan <= runtime || len(checks) != 2 || checks[0] >= runtime || checks[1] <= scan || qualified <= checks[1] {
