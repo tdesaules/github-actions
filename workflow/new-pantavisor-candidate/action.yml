@@ -9,7 +9,7 @@ outputs:
   version: {description: Candidate VERSION}
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-new-pantavisor-candidate@sha256:d841b5f532eabfd555488e95c7909a16118b01802db66429691a7e570ad7ea9a
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-new-pantavisor-candidate@sha256:7434c4e9fb782b9a2b1deaa2d2d8c38a1a012df366fe06b38b7b6b953d6d0d25
   args:
     - --output=${{ inputs.output }}
     - --project=${{ inputs.project }}

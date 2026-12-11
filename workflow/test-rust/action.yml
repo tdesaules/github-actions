@@ -9,7 +9,7 @@ inputs:
     default: .build/reports/cargo-test.json
 runs:
   using: docker
-  image: Containerfile
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-test-rust@sha256:e9302fb3d6f39fef9d56d02157359820121b30d36d338773d86acc279396330d
   args:
     - --directory=${{ inputs.directory }}
     - --output=${{ inputs.output }}

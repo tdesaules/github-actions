@@ -19,7 +19,7 @@ outputs:
     description: Whether the constructed artifacts require qualification
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-get-pantavisor-targets@sha256:256652fdcfa33866d7a8f60249334ddf354b943ac666e736ca7a5c06b50213c7
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-get-pantavisor-targets@sha256:32229e6e7040b4d95fd45efc6bf1e289e1cf26a0385a9e8d962858c3a392c5e4
   args:
     - --project=${{ inputs.project }}
     - --files=${{ inputs.files }}

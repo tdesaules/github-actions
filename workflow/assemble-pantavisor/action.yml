@@ -24,7 +24,7 @@ outputs:
     description: Platform directory relative to the project
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-assemble-pantavisor@sha256:c3d45917edd1b38e3abf52fbc333c860b537bebf1ed47c3cbe7918f1fc8a54ec
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-assemble-pantavisor@sha256:e9ac6743edaeee1ac6df3d99978c8936a0968d5b25c3d4d295f7d5def7592b98
   args:
     - --directory=${{ inputs.directory }}
     - --bsp=${{ inputs.bsp }}

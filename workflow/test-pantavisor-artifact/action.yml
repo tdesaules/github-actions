@@ -12,7 +12,7 @@ outputs:
   image-digest: {description: Optional root image manifest digest}
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-test-pantavisor-artifact@sha256:14ae3b043e3ca9cbce01cb5ffd40003c19a2f918b929ca32efb415c5509e400f
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-test-pantavisor-artifact@sha256:c9b0b020bf20d5c33e0a14d6a760840db8e558cb08ae6289fd08213f458888f9
   args:
     - --directory=${{ inputs.directory }}
     - --receipt=${{ inputs.receipt }}

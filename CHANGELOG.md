@@ -1,5 +1,43 @@
 # Changelog
 
+## 1.10.0
+
+- cite the fixed Moby source without the GitHub API (2ecff79)
+
+- refresh Fedora Rust toolchain pins (d610daa)
+
+- update docker.io/library/ubuntu:24.04 docker digest to 9c7f200 (073e181)
+
+- update docker.io/library/golang docker tag to v1.27.4 (639556b)
+
+- group SBOM and vulnerability Docker actions (09f5ffa)
+
+- qualify and publish Cargo application binaries (b02c092)
+
+- identify standalone Cargo operations in version probes (1da7483)
+
+- preserve the installed Markdown demo image link (8536443)
+
+- fit the viewer in the virtual pointer-test display (f783d28)
+
+- bootstrap the native published-reader qualification harness (ad2172a)
+
+- update docker.io/library/ubuntu:24.04 docker digest to 168a88c (3cc5384)
+
+- update module github.com/go-jose/go-jose/v4 to v4.1.9 (6084ad9)
+
+- update module github.com/distribution/distribution/v3 to v3.1.3 (f73a731)
+
+- update module github.com/klauspost/compress to v1.20.5 (7ad8aff)
+
+- refresh the Fedora 45 Go compiler pin (379051b)
+
+- verify complementary reader qualification paths (0aa3b36)
+
+- qualify native actions on Ubuntu 26.04 runners (e1ebc23)
+
+- refresh the Fedora curl pin for Pantavisor (e4f12e9)
+
 ## 1.9.0
 
 - keep catalog builds on Fedora 45 (ef30d11)

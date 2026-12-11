@@ -21,7 +21,7 @@ outputs:
     description: Workspace-relative generated Containerfile
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-render-bluebuild@sha256:70786c72fd1e1ac2a2d70865bec6bb222aed7a1a85ae9813182cef5e0a94bfd0
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-render-bluebuild@sha256:3e382ff0f1f7caa9350baabc6f95cf7f94db276c0c13fdc030fe3abe44c77948
   args:
     - --directory=${{ inputs.directory }}
     - --recipe=${{ inputs.recipe }}

@@ -24,7 +24,7 @@ outputs:
     description: Whether signing completed
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/oci-new-image-signature@sha256:da1533c41b21b4dee38ca5ab043be145c30a6a92e449c10a457a7c475177a2cf
+  image: docker://ghcr.io/tdesaules/github-actions/oci-new-image-signature@sha256:c7ea5ba7412a205844920005534b492e44041026b97f61bed691c0f7a93bdcbc
   args:
     - --image=${{ inputs.image }}
     - --enabled=${{ inputs.enabled }}

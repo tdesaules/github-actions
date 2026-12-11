@@ -12,7 +12,7 @@ inputs:
     required: true
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/maintenance-update-dependencies@sha256:527884e7f78a68057caa3c6fb9336bf2697b05d1a012ea1bad3fd941ffbb6e27
+  image: docker://ghcr.io/tdesaules/github-actions/maintenance-update-dependencies@sha256:a20e2c0dc09daf5d9119194d8e1ffee20b321f8b072cce09eb3762cd5d92ddad
   env:
     RENOVATE_TOKEN: ${{ inputs.token }}
   args:

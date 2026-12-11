@@ -32,7 +32,7 @@ outputs:
     description: Embedded source archive checksum
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-build-atomic-iso@sha256:ddadebd6768c17b1f4ecdc2c77e93a6609571d0336b6425518d086e62b78da57
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-build-atomic-iso@sha256:3c9ae9e86c004df319a639a12c8ff585538cbeb3e9d3288131001b05c44bdfb4
   args:
     - --archive=${{ inputs.archive }}
     - --sha256=${{ inputs.sha256 }}

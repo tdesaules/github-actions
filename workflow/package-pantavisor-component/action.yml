@@ -15,7 +15,7 @@ outputs:
     description: Export directory relative to the project
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-package-pantavisor-component@sha256:7c434586c939d9688bebe8e47e6eb2d38c05134c127c8c4d2f6de45a4b1fc965
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-package-pantavisor-component@sha256:7f855b6d13c97e61a52733e3d5e36040e8166d9d0b05a812c7f5c3660c140d89
   args:
     - --directory=${{ inputs.directory }}
     - --deploy-directory=${{ inputs.deploy-directory }}

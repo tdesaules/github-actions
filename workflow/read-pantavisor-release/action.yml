@@ -9,7 +9,7 @@ outputs:
   version: {description: Release version}
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-read-pantavisor-release@sha256:94251791ab218dcb75a1fd8eebcda3b509342c6aa3bcfd21fca159412a5d3f2d
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-read-pantavisor-release@sha256:f972676e3cf387e38dcdcd50a5ba0d92a9210265eae3b3b1551610fe5827beca
   env:
     INPUT_TOKEN: ${{ inputs.token }}
   args: []

@@ -17,7 +17,7 @@ outputs:
     description: Candidate manifest digest preserved by the transfer
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-import-candidate-image@sha256:283b8c8bb065b7609e381ea01cb1943de04a9132c75678d8dd5e624180439b9c
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-import-candidate-image@sha256:6936bc8832c37ffd9db89658572b69e5f54fe4d58706acd2beb0719717f16203
   args:
     - --archive=${{ inputs.archive }}
     - --repository=${{ inputs.repository }}

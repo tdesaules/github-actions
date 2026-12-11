@@ -15,7 +15,7 @@ inputs:
     required: true
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-test-reviewed-vulnerabilities@sha256:cc6a451c3eb7a74a2cdfdfd31b4c781f4292d666f10bc7ee120a9099c4436fab
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-test-reviewed-vulnerabilities@sha256:9f436011026167f776a2a6cdaaa6fd6f43353f586e0fa68be72d2fd3dba04cb5
   args:
     - --sbom=${{ inputs.sbom }}
     - --config=${{ inputs.config }}

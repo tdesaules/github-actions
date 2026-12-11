@@ -15,7 +15,7 @@ outputs:
     description: Whether all assertions passed
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-test-step-outcomes@sha256:92fe6859ef72ea8421099e5daf4e952d4ae5dc134668fe2c9293d703e7200531
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-test-step-outcomes@sha256:34b377ec84808902c3523bcd39a5e0b945016ea246abe4783d360b9e065435a2
   # Preserve nested JSON/backslashes without the runner's Docker argv quoting.
   # The pinned executable already reads these exact environment defaults.
   env:

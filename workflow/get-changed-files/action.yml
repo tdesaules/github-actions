@@ -63,7 +63,7 @@ outputs:
     description: Whether Python tests have work
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-get-changed-files@sha256:00ca4ac35abc8442d111c03e66773c268f2f18cda1b345fb415a57650cee5292
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-get-changed-files@sha256:bd16b786fa26b4c2e20161a1506c7a6daa04f76161f0b310f69dd72e03f0eb5c
   args:
     - --common=${{ inputs.common }}
     - --directory=${{ inputs.directory }}
