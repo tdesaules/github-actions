@@ -31,7 +31,7 @@ COPY workflow/build-pantavisor/requirements.txt /opt/pantavisor/requirements.txt
 # hadolint ignore=DL3041
 RUN dnf upgrade -y --refresh \
     && dnf install -y --setopt=install_weak_deps=False \
-    bash bzip2 ca-certificates catatonit-0.2.1-6.fc45 chrpath cpio curl-8.21.0-9.fc45 diffstat diffutils file findutils \
+    bash bzip2 ca-certificates catatonit-0.2.1-6.fc45 chrpath cpio curl-8.21.0-13.fc45 diffstat diffutils file findutils \
     gawk gcc gcc-c++ git glibc-langpack-en gzip hostname lz4 make patch \
     perl perl-Data-Dumper perl-File-Compare perl-File-Copy perl-FindBin perl-Thread-Queue \
     pigz pkgconf-pkg-config procps-ng python3.13 rpcgen rsync socat tar texinfo \

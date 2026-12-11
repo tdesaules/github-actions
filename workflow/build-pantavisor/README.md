@@ -37,7 +37,7 @@ isolated server (provide `--reference` and `--platform`). Fedora Git uses the
 OpenSSL libcurl backend, unlike the former Debian GnuTLS variant. The TLS trust
 bundle is `/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem`.
 
-The pinned curl `8.21.0-9.fc45` changelog explicitly records CVE-2026-92392's
+The builder pins `curl-8.21.0-13.fc45`; the earlier `8.21.0-9.fc45` changelog records CVE-2026-92392's
 cleanup-order correction. The first Fedora 44 experiment had few scanner matches
 but did not establish that fix, so it was superseded rather than declared safe.
 
