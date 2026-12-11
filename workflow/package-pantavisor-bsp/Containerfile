@@ -6,7 +6,7 @@ COPY shared/pantavisor/ ./shared/pantavisor/
 COPY shared/component/ ./shared/component/
 COPY workflow/package-pantavisor-bsp/main.go ./workflow/package-pantavisor-bsp/main.go
 RUN CGO_ENABLED=0 go build -mod=readonly -trimpath -ldflags='-s -w' -o /entrypoint ./workflow/package-pantavisor-bsp
-FROM docker.io/library/ubuntu:24.04@sha256:9c7f200c07e3d4a03e7249d2c16bf66a51120fb876aa2242cf31451412543289 AS tools
+FROM docker.io/library/ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391 AS tools
 ARG DEBIAN_FRONTEND=noninteractive
 # The published action digest fixes the resolved security-updated tool closure.
 # hadolint ignore=DL3008
