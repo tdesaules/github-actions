@@ -1,10 +1,13 @@
 name: check-commit-messages
-description: Check component scopes in a push range
+description: Validate scoped subjects, rationale bodies and tagged release commits for the skills collection
 inputs:
   before:
-    description: Previous push SHA
+    description: Resolved base commit for a branch push
+  tag:
+    description: On a tag push, validate only the annotated release commit
 runs:
   using: docker
   image: Dockerfile
   env:
     BEFORE: ${{ inputs.before }}
+    TAG: ${{ inputs.tag }}

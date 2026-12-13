@@ -1,3 +1,4 @@
+// Validate the Conventional Commit contract of the skills collection.
 package main
 
 import (
@@ -6,72 +7,151 @@ import (
 	"os"
 	"os/exec"
 	"regexp"
+	"sort"
 	"strings"
+	"unicode"
 )
 
 func git(args ...string) string {
-	b, e := exec.Command("git", args...).Output()
+	cmd := exec.Command("git", args...)
+	cmd.Stderr = os.Stderr
+	b, e := cmd.Output()
 	if e != nil {
 		log.Fatalf("git %q: %v", args, e)
 	}
 	return strings.TrimSuffix(string(b), "\n")
 }
 
-var subject = regexp.MustCompile(`^(feat|fix|perf|build|chore|ci|docs|refactor|revert|style|test)\(([a-z0-9][a-z0-9-]*)\)!?: \S`)
+var (
+	subject       = regexp.MustCompile(`^(feat|fix|perf|build|chore|ci|docs|refactor|revert|style|test)\(([a-z0-9][a-z0-9-]*)\)!?: (.+)$`)
+	breaking      = regexp.MustCompile(`(?i)^breaking[ -]change\s*:`)
+	validBreaking = regexp.MustCompile(`^BREAKING[ -]CHANGE: \S`)
+	trailer       = regexp.MustCompile(`^(BREAKING CHANGE|[a-zA-Z0-9-]+)(: | #)`)
+	semver        = regexp.MustCompile(`^(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*)){2}$`)
+	objectID      = regexp.MustCompile(`^([a-f0-9]{40}|[a-f0-9]{64})$`)
+	skillPath     = regexp.MustCompile(`^([a-z0-9][a-z0-9-]*)/SKILL.md$`)
+)
 
-func validate(text string, names map[string]bool) error {
-	lines := strings.Split(text, "\n")
+const repositoryScopes = "actions agents ci deps docs readme release repo tests"
+
+func message(text string) (string, error) {
+	lines := strings.Split(strings.ReplaceAll(text, "\r\n", "\n"), "\n")
 	m := subject.FindStringSubmatch(lines[0])
-	if m == nil {
-		return fmt.Errorf("expected type(scope): subject")
+	if m == nil || strings.TrimLeftFunc(m[3], unicode.IsSpace) != m[3] {
+		return "", fmt.Errorf("expected type(scope): description or type(scope)!: description")
 	}
 	if len(lines) > 1 && strings.TrimSpace(lines[1]) != "" {
-		return fmt.Errorf("missing blank line before body")
+		return "", fmt.Errorf("separate the body with a blank line")
 	}
-	for _, l := range lines[1:] {
-		if regexp.MustCompile(`(?i)^breaking[ -]change\s*:`).MatchString(l) && !regexp.MustCompile(`^BREAKING[ -]CHANGE: \S`).MatchString(l) {
-			return fmt.Errorf("invalid breaking footer")
+	reason, footers := false, false
+	for _, line := range lines[1:] {
+		if breaking.MatchString(line) && !validBreaking.MatchString(line) {
+			return "", fmt.Errorf("expected BREAKING CHANGE: <migration details>")
+		}
+		if trailer.MatchString(line) {
+			footers = true
+		}
+		if !footers && strings.TrimSpace(line) != "" {
+			reason = true
 		}
 	}
-	if len(names) == 0 && strings.Contains("|actions|agents|ci|deps|docs|readme|release|repo|tests|", "|"+m[2]+"|") || len(names) == 1 && names[m[2]] || len(names) > 1 && m[2] == "skills" {
+	if !reason {
+		return "", fmt.Errorf("add a body explaining why the change is needed before any trailers")
+	}
+	return m[2], nil
+}
+
+func validateScope(scope string, names map[string]bool) error {
+	if len(names) == 0 {
+		if !strings.Contains(" "+repositoryScopes+" ", " "+scope+" ") {
+			return fmt.Errorf("no skill affected; expected a repository scope (%s)", repositoryScopes)
+		}
 		return nil
 	}
-	return fmt.Errorf("scope %s does not match %v", m[2], names)
+	var changed []string
+	for name := range names {
+		changed = append(changed, name)
+	}
+	sort.Strings(changed)
+	want := "skills"
+	if len(changed) == 1 {
+		want = changed[0]
+	}
+	if scope != want {
+		return fmt.Errorf("expected scope (%s), got (%s) for %s", want, scope, strings.Join(changed, ", "))
+	}
+	return nil
 }
+
+// Inspect both Git trees so deletions and renames keep their original owners.
+func affected(sha string) map[string]bool {
+	roots := map[string]bool{}
+	for _, path := range strings.Split(git("diff-tree", "--root", "--no-commit-id", "--no-renames", "-r", "-z", "--name-only", sha), "\x00") {
+		if n, _, ok := strings.Cut(path, "/"); ok {
+			roots[n] = true
+		}
+	}
+	names := map[string]bool{}
+	for _, ref := range strings.Fields(git("rev-list", "--parents", "-1", sha)) {
+		for _, path := range strings.Split(git("ls-tree", "-rz", "--name-only", ref), "\x00") {
+			if m := skillPath.FindStringSubmatch(path); m != nil && roots[m[1]] {
+				names[m[1]] = true
+			}
+		}
+	}
+	return names
+}
+
+func check(sha, tag string) error {
+	text := git("show", "-s", "--format=%B", sha)
+	scope, err := message(text)
+	if err != nil {
+		return err
+	}
+	title, _, _ := strings.Cut(text, "\n")
+	const prefix = "chore(release): version "
+	legacy := title == "chore(release): prepare 1.0.0"
+	if tag != "" || strings.HasPrefix(title, prefix) || legacy {
+		v := strings.TrimPrefix(title, prefix)
+		if legacy {
+			v = "1.0.0"
+		}
+		if !semver.MatchString(v) || tag != "" && tag != v || !legacy && title != prefix+v {
+			return fmt.Errorf("expected a version commit matching the annotated tag")
+		}
+		ref := "refs/tags/" + v
+		if git("cat-file", "-t", ref) != "tag" || git("rev-parse", ref+"^{commit}") != sha {
+			return fmt.Errorf("release tag does not identify this commit")
+		}
+		return nil
+	}
+	return validateScope(scope, affected(sha))
+}
+
 func main() {
 	if len(os.Args) > 1 && os.Args[1] == "--tool-version" {
-		fmt.Println("commit-messages 1")
+		fmt.Println("commit-messages 2")
 		return
 	}
-	base := os.Getenv("BEFORE")
-	if !regexp.MustCompile(`^([a-f0-9]{40}|[a-f0-9]{64})$`).MatchString(base) {
-		log.Fatal("invalid base")
+	tag := os.Getenv("TAG")
+	head := git("rev-parse", "HEAD")
+	commits := []string{head}
+	if tag == "" {
+		base := os.Getenv("BEFORE")
+		if !objectID.MatchString(base) || len(base) != len(head) || strings.Trim(base, "0") == "" {
+			log.Fatal("expected resolved base SHA for this checkout")
+		}
+		commits = strings.Fields(git("rev-list", "--no-merges", base+".."+head))
 	}
-	for _, sha := range strings.Fields(git("rev-list", "--no-merges", base+"..HEAD")) {
-		text := git("show", "-s", "--format=%B", sha)
-		title := strings.Split(text, "\n")[0]
-		if strings.HasPrefix(title, "chore(release): version ") || title == "chore(release): prepare 1.0.0" {
-			v := strings.TrimPrefix(strings.TrimPrefix(title, "chore(release): version "), "chore(release): prepare ")
-			if !regexp.MustCompile(`^[0-9]+\.[0-9]+\.[0-9]+$`).MatchString(v) || git("rev-parse", "refs/tags/"+v+"^{commit}") != sha {
-				log.Fatal("invalid release commit")
-			}
-			continue
+	failed := 0
+	for _, sha := range commits {
+		if err := check(sha, tag); err != nil {
+			fmt.Fprintf(os.Stderr, "%s: %v\n", sha, err)
+			failed++
 		}
-		names := map[string]bool{}
-		for _, p := range strings.Split(git("diff-tree", "--root", "--no-commit-id", "--no-renames", "-r", "-z", "--name-only", sha), "\x00") {
-			n, _, ok := strings.Cut(p, "/")
-			if !ok {
-				continue
-			}
-			for _, ref := range []string{sha, sha + "^"} {
-				if exec.Command("git", "cat-file", "-e", ref+":"+n+"/SKILL.md").Run() == nil {
-					names[n] = true
-					break
-				}
-			}
-		}
-		if err := validate(text, names); err != nil {
-			log.Fatal(sha, ": ", err)
-		}
+	}
+	fmt.Printf("Checked %d commit(s); %d invalid\n", len(commits), failed)
+	if failed != 0 {
+		os.Exit(1)
 	}
 }

@@ -1,5 +1,15 @@
 # check-commit-messages
 
-Check component scopes in a push range. See [inputs and outputs](action.yml). Runs from the consumer checkout; invalid input or missing required evidence fails the action.
+For a branch, supply `before` as the resolved base SHA (40 or 64 hex digits).
+Validate each non-merge commit in `before..HEAD` against its own changed paths.
+For a release, pass `tag` and check HEAD against the annotated version tag.
+Fetch full history and tags before running the action.
+
+Require `type(scope): description` or `type(scope)!: description`, a blank
+line and a nonempty explanatory body before trailers. A footer alone is not
+a body. Reviewers assess whether the text explains the change. Use the exact
+skill folder name for a single skill, `skills` for a coupled multi-skill edit,
+or an allowed repository scope when no skill is touched. These ownership rules
+are specific to `tdesaules/skills`; do not assume other projects use them.
 
 Run `go test ./steps/check/commit-messages` at the catalog root. The source loader uses Dockerfile until the tested native images are pinned.

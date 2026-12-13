@@ -1,10 +1,74 @@
 package main
 
-import "testing"
+import (
+	"os"
+	"testing"
+)
 
+func TestMessage(t *testing.T) {
+	for _, msg := range []string{"fix: missing", "fix(): empty", "fix(helm):missing space", "fix(helm):  double space", "FIX(helm): uppercase", "fix!(helm): wrong marker", "fix(helm): \t", "fix(helm): \u00a0"} {
+		if _, err := message(msg + "\n\nReason"); err == nil {
+			t.Errorf("accepted %q", msg)
+		}
+	}
+	for _, body := range []string{"", "\nNo separator", "\n\n  ", "\n\nSigned-off-by: Example", "\n\nBREAKING CHANGE: only footer", "\n\nReason\n\nRefs: #1\nBREAKING CHANGE:", "\n\nReason\n\nbreaking change: invalid"} {
+		if _, err := message("fix(helm): repair" + body); err == nil {
+			t.Errorf("accepted %q", body)
+		}
+	}
+	for _, msg := range []string{"fix(helm): repair\n\nThe schema rejected defaults.", "feat(github-actions)!: update\n\nSupport multiple products.\n\nBREAKING-CHANGE: migrate the interface"} {
+		if _, err := message(msg); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
 func TestScope(t *testing.T) {
-	n := map[string]bool{"helm": true}
-	if validate("fix(helm): repair", n) != nil || validate("fix(container): repair", n) == nil || validate("fix(helm): repair\n\nBREAKING CHANGE:", n) == nil {
-		t.Fatal("scope/footer")
+	for _, test := range []struct {
+		scope string
+		names []string
+		ok    bool
+	}{
+		{"deps", nil, true}, {"helm", nil, false}, {"helm", []string{"helm"}, true}, {"container", []string{"helm"}, false}, {"skill", []string{"skill"}, true}, {"skills", []string{"skill"}, false}, {"skills", []string{"helm", "container"}, true}, {"helm", []string{"helm", "container"}, false}} {
+		names := map[string]bool{}
+		for _, n := range test.names {
+			names[n] = true
+		}
+		if (validateScope(test.scope, names) == nil) != test.ok {
+			t.Fatal(test)
+		}
+	}
+}
+func TestReleaseAndRename(t *testing.T) {
+	t.Chdir(t.TempDir())
+	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)
+	git("init", "-q", "-b", "main")
+	git("config", "user.name", "test")
+	git("config", "user.email", "test@example.com")
+	if err := os.Mkdir("alpha", 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile("alpha/SKILL.md", nil, 0644); err != nil {
+		t.Fatal(err)
+	}
+	git("add", ".")
+	git("commit", "-qm", "feat(alpha): add skill", "-m", "Support a new workflow.")
+	if err := check(git("rev-parse", "HEAD"), ""); err != nil {
+		t.Fatal(err)
+	}
+	git("mv", "alpha", "beta")
+	git("commit", "-qm", "refactor(skills): rename alpha", "-m", "Align with product names.")
+	if err := check(git("rev-parse", "HEAD"), ""); err != nil {
+		t.Fatal(err)
+	}
+	git("commit", "--allow-empty", "-qm", "chore(release): version 1.2.3", "-m", "Record the catalog snapshot.")
+	sha := git("rev-parse", "HEAD")
+	git("tag", "1.2.3")
+	if check(sha, "1.2.3") == nil {
+		t.Fatal("accepted lightweight tag")
+	}
+	git("tag", "-d", "1.2.3")
+	git("tag", "-a", "1.2.3", "-m", "Release")
+	if check(sha, "1.2.3") != nil || check(sha, "1.2.4") == nil {
+		t.Fatal("incorrect tag check")
 	}
 }
