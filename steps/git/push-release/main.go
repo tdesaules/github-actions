@@ -36,9 +36,9 @@ func main() {
 	git("diff", "--cached", "--check")
 	git("-c", "user.name=skills-release[bot]", "-c", "user.email=skills-release[bot]@users.noreply.github.com", "commit", "-m", "chore(release): version "+tag, "-m", "Bind versioned skill sources and release notes to one reproducible catalog revision.")
 	git("-c", "user.name=skills-release[bot]", "-c", "user.email=skills-release[bot]@users.noreply.github.com", "tag", "-a", tag, "-m", "Skills "+tag)
-	os.Setenv("GIT_CONFIG_COUNT", "2")
-	os.Setenv("GIT_CONFIG_KEY_1", "http.https://github.com/.extraheader")
-	os.Setenv("GIT_CONFIG_VALUE_1", "AUTHORIZATION: basic "+base64.StdEncoding.EncodeToString([]byte("x-access-token:"+token)))
+	os.Setenv("GIT_CONFIG_COUNT", "1")
+	os.Setenv("GIT_CONFIG_KEY_0", "http.https://github.com/.extraheader")
+	os.Setenv("GIT_CONFIG_VALUE_0", "AUTHORIZATION: basic "+base64.StdEncoding.EncodeToString([]byte("x-access-token:"+token)))
 	if git("ls-remote", "origin", "refs/heads/main") != sha+"\trefs/heads/main" || git("ls-remote", "origin", "refs/tags/"+tag) != "" {
 		log.Fatal("main or tag changed")
 	}

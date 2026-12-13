@@ -11,9 +11,9 @@ RUN case "$(uname -m)" in \
     echo "$sha  cliff.tar.gz" > cliff.sha256 && sha256sum -c cliff.sha256 && tar -xzf cliff.tar.gz --strip-components=1 git-cliff-2.14.2/git-cliff
 
 FROM docker.io/library/alpine:3.23@sha256:f3d55900449227ae9e237ede521e7b665d53a253b42065ba90b9db9275e198ad AS final
-RUN apk add --no-cache git=2.52.1-r0
+RUN apk add --no-cache git=2.52.1-r0 \
+    && git config --system --add safe.directory /github/workspace
 COPY --from=build /src/git-cliff /usr/local/bin/git-cliff
-ENV GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0=/github/workspace
 COPY --from=build /entrypoint /entrypoint
 WORKDIR /github/workspace
 ENTRYPOINT ["/entrypoint"]
