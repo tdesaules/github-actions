@@ -52,7 +52,7 @@ runs:
       components: ${{ inputs.components }}
       gh-token: ${{ inputs.token }}
   - name: Create or update GitHub Release
-    uses: tdesaules/github-actions/steps/skills/release@df88094c33d2d50bb9d7189697fb87f65ac9e31d
+    uses: tdesaules/github-actions/steps/skills/release@2989db2b7c1ccdcf73255a90ccec21c04a566bbe
     with:
       target: ${{ inputs.target }}
       tag: ${{ inputs.tag }}

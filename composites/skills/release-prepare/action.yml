@@ -18,7 +18,7 @@ runs:
       fetch-depth: '0'
   - name: Calculate and stage versions and release notes
     id: prepare
-    uses: tdesaules/github-actions/steps/skills/prepare@df88094c33d2d50bb9d7189697fb87f65ac9e31d
+    uses: tdesaules/github-actions/steps/skills/prepare@2989db2b7c1ccdcf73255a90ccec21c04a566bbe
   - name: Mint repository-scoped App token
     id: bot
     if: ${{ steps.prepare.outputs.tag != '' }}
