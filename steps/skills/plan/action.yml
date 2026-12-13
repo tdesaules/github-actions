@@ -6,6 +6,8 @@ inputs:
   recovery-tag:
     description: Existing tag for manual recovery
 outputs:
+  full-checks:
+    description: Run full source hygiene, shared tests and lint on main and tags
   test-suite:
     description: Run shared validator and repository tests once
   target:

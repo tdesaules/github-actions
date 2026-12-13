@@ -28,8 +28,37 @@ func command(bin string, args ...string) string {
 func git(args ...string) string { return command("git", args...) }
 
 type change struct {
-	ID, Scope, Group string
-	Breaking         bool
+	ID, Scope, Group, Message string
+	Breaking                  bool
+	Merge                     bool `json:"merge_commit"`
+}
+
+func context(args ...string) []change {
+	var releases []struct{ Commits []change }
+	if err := json.Unmarshal([]byte(command("git-cliff", append(args, "--context")...)), &releases); err != nil {
+		log.Fatal(err)
+	}
+	var result []change
+	for _, release := range releases {
+		for _, c := range release.Commits {
+			if !c.Merge {
+				result = append(result, c)
+			}
+		}
+	}
+	return result
+}
+
+func levelOf(c change) int {
+	switch {
+	case c.Breaking:
+		return 3
+	case c.Group == "Added":
+		return 2
+	case c.Group == "Fixed" || c.Group == "Changed":
+		return 1
+	}
+	return 0
 }
 
 func impact(name string, c change) (int, error) {
@@ -37,13 +66,33 @@ func impact(name string, c change) (int, error) {
 	if c.Scope != name && c.Scope != "skills" {
 		return 0, fmt.Errorf("%s: scope %q does not match component %q", c.ID, c.Scope, name)
 	}
-	if c.Breaking {
-		return 3, nil
+	return levelOf(c), nil
+}
+
+// The root config sees the complete range. Component commits (including
+// coupled skills edits) already contribute via their own version deltas.
+func repositoryChanges(entries []change) (int, []string) {
+	highest := 0
+	var changes []string
+	for _, c := range entries {
+		switch c.Scope {
+		case "actions", "agents", "ci", "deps", "docs", "readme", "release", "repo", "tests":
+		default:
+			continue
+		}
+		level := levelOf(c)
+		if level == 0 {
+			continue
+		}
+		kind := map[string]string{"Fixed": "fix", "Added": "feat", "Changed": "change"}[c.Group]
+		message := c.Message
+		if c.Breaking {
+			kind, message = "change", "**Breaking:** "+message
+		}
+		highest = max(highest, level)
+		changes = append(changes, fmt.Sprintf("%s: **%s** — %s", kind, c.Scope, message))
 	}
-	if c.Group == "Added" {
-		return 2, nil
-	}
-	return 1, nil
+	return highest, changes
 }
 
 func bump(v string, level int) string {
@@ -116,6 +165,9 @@ func main() {
 	}
 	highest := 0
 	changes := []string{}
+	if base != "" {
+		highest, changes = repositoryChanges(context("--config", "cliff.toml", base+"..HEAD"))
+	}
 	for n, v := range current {
 		config := n + "/cliff.toml"
 		prior := old[n]
@@ -128,21 +180,13 @@ func main() {
 			body = command("git-cliff", "--config", config, "HEAD..HEAD", "--with-commit", "feat: introduce "+n)
 		} else {
 			args := []string{"--config", config, "--include-path", n + "/**", base + "..HEAD"}
-			var releases []struct {
-				Commits []change
-			}
-			if e := json.Unmarshal([]byte(command("git-cliff", append(args, "--context")...)), &releases); e != nil {
-				log.Fatal(e)
-			}
 			level = 0
-			for _, r := range releases {
-				for _, c := range r.Commits {
-					bumpLevel, err := impact(n, c)
-					if err != nil {
-						log.Fatal(err)
-					}
-					level = max(level, bumpLevel)
+			for _, c := range context(args...) {
+				bumpLevel, err := impact(n, c)
+				if err != nil {
+					log.Fatal(err)
 				}
+				level = max(level, bumpLevel)
 			}
 			if level == 0 {
 				continue

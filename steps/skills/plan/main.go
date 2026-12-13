@@ -108,8 +108,11 @@ func origins(tag string, current map[string]string) map[string]string {
 				result[n] = sha
 			}
 		}
-		if !changed {
-			log.Fatal("empty release")
+		// A repository-only bump records new root notes, but the original
+		// source for every skill remains in an earlier annotated release.
+		if !changed && (base == "" || git("diff", "--name-only", sha+"^", sha, "--") != "CHANGELOG.md" ||
+			git("rev-parse", sha+"^") == git("rev-parse", "refs/tags/"+base+"^{commit}")) {
+			log.Fatal("expected a changelog-only preparation after repository changes")
 		}
 		tag = base
 	}
@@ -184,7 +187,8 @@ func main() {
 		log.Fatal("expected push or recovery from main")
 	}
 	files := paths(git("ls-tree", "-rz", "--name-only", target))
-	lint, affected := classify(files, changed, tag != "")
+	fullChecks := tag != "" || ref == "refs/heads/main"
+	lint, affected := classify(files, changed, fullChecks)
 	values := versions(target)
 	sources := map[string]string{}
 	if tag != "" {
@@ -201,8 +205,8 @@ func main() {
 		log.Fatal(e)
 	}
 	defer f.Close()
-	testSuite := tag != "" || affected["*"] || affected["tests"] || affected[".github"] || affected["skill"] || affected["cliff.toml"] || len(sources) > 0
-	for k, v := range map[string]any{"target": target, "tag": tag, "before": before, "lint": lint, "has-lint": strconv.FormatBool(len(lint) > 0), "test-suite": testSuite, "sources": sources, "versions": values} {
+	testSuite := fullChecks || affected["*"] || affected["tests"] || affected[".github"] || affected["skill"] || affected["cliff.toml"] || len(sources) > 0
+	for k, v := range map[string]any{"target": target, "tag": tag, "before": before, "full-checks": fullChecks, "lint": lint, "has-lint": strconv.FormatBool(len(lint) > 0), "test-suite": testSuite, "sources": sources, "versions": values} {
 		s, ok := v.(string)
 		if !ok {
 			b, _ := json.Marshal(v)
