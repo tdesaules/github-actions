@@ -176,6 +176,9 @@ func main() {
 		if strings.Trim(before, "0") == "" {
 			before = git("merge-base", "origin/main", head)
 		}
+		if exec.Command("git", "cat-file", "-e", before+"^{commit}").Run() != nil {
+			git("fetch", "--no-tags", "origin", before)
+		}
 		changed = paths(git("diff", "--no-renames", "--name-only", "-z", before, head, "--"))
 	default:
 		log.Fatal("expected push or recovery from main")

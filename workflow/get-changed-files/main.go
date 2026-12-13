@@ -68,7 +68,7 @@ func classify(paths, tracked []string, full bool) map[string][]string {
 			kinds = append(kinds, "hadolint")
 		}
 		parts := strings.Split(p, "/")
-		if name == "action.yml" && len(parts) == 3 && strings.Contains("|oci|check|lint|workflow|maintenance|", "|"+parts[0]+"|") {
+		if name == "action.yml" && ((len(parts) == 3 && strings.Contains("|oci|check|lint|workflow|maintenance|", "|"+parts[0]+"|")) || parts[0] == "composites" || (len(parts) == 4 && parts[0] == "steps")) {
 			kinds = append(kinds, "action-metadata")
 		}
 		for _, kind := range kinds {

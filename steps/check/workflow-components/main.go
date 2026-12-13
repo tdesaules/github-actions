@@ -14,8 +14,8 @@ type job struct {
 	Needs []string `yaml:"needs"`
 	If    string   `yaml:"if"`
 	Steps []struct {
-		Uses string
-		With map[string]string
+		Uses, Run string
+		With      map[string]string
 	}
 }
 
@@ -26,13 +26,13 @@ func validate(data []byte, names []string) error {
 	}
 	expected := map[string]bool{"check": true, "lint": true, "release": true, "publish": true}
 	for _, n := range names {
-		if expected[n] {
+		if expected[n] || !regexp.MustCompile(`^[a-z][a-z0-9-]*$`).MatchString(n) {
 			return fmt.Errorf("reserved job %s", n)
 		}
 		expected[n] = true
 	}
 	for n, j := range w.Jobs {
-		if !expected[n] || len(j.Steps) != 1 || !regexp.MustCompile(`^tdesaules/github-actions/composites/[a-z0-9/-]+@([a-f0-9]{40}|[a-f0-9]{64})$`).MatchString(j.Steps[0].Uses) {
+		if !expected[n] || len(j.Steps) != 1 || j.Steps[0].Run != "" || !regexp.MustCompile(`^tdesaules/github-actions/composites/[a-z0-9/-]+@([a-f0-9]{40}|[a-f0-9]{64})$`).MatchString(j.Steps[0].Uses) {
 			return fmt.Errorf("unexpected job or composite: %s", n)
 		}
 	}
@@ -44,6 +44,9 @@ func validate(data []byte, names []string) error {
 	for _, n := range names {
 		j := w.Jobs[n]
 		s := j.Steps[0]
+		if s.With["source"] != "${{ fromJSON(needs.check.outputs.sources)['"+n+"'] }}" || s.With["version"] != "${{ fromJSON(needs.check.outputs.versions)['"+n+"'] }}" {
+			return fmt.Errorf("miswired source/version for %s", n)
+		}
 		if !strings.Contains(s.Uses, "/composites/skills/qualify@") || s.With["name"] != n || !strings.Contains(j.If, "['"+n+"']") {
 			return fmt.Errorf("wrong qualification for %s", n)
 		}

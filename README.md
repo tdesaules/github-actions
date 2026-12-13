@@ -8,6 +8,15 @@ Docker GitHub peut néanmoins le monter implicitement. Aucune installation de
 Buildah/Skopeo/Syft/Grype/Cosign sur le runner consommateur. Le lanceur Buildah
 utilise Docker et Python 3, présents sur les runners Ubuntu GitHub.
 
+## Catalogue consommateur
+
+Le dépôt `tdesaules/skills` inaugure deux interfaces : une [composite](composites/README.md)
+par job et des [steps Docker](steps/README.md) spécialisées. Les workflows des
+consommateurs gardent le graphe, les sélections, les permissions et les runners.
+Les anciens chemins restent disponibles. Les nouvelles actions en bootstrap
+utilisent un Dockerfile source jusqu’à qualification native et publication des
+digests. Pousser les commits du catalogue sans squash avant les consommateurs.
+
 ## État du premier lot
 
 La [politique actuelle](docs/ci-policy-transition.md) privilégie `scratch` pour

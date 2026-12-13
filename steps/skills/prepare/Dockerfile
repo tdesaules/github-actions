@@ -8,10 +8,10 @@ RUN case "$(uname -m)" in \
       aarch64) sha=4be21b21ec9699af4d330b224aeba8a41d41d8f5b351ca2da8a9ea2bdc36380f ;; \
       *) exit 1 ;; esac && \
     wget -qO cliff.tar.gz "https://github.com/orhun/git-cliff/releases/download/v2.14.2/git-cliff-2.14.2-$(uname -m)-unknown-linux-musl.tar.gz" && \
-    echo "$sha  cliff.tar.gz" | sha256sum -c - && tar -xzf cliff.tar.gz --strip-components=1 git-cliff-2.14.2/git-cliff
+    echo "$sha  cliff.tar.gz" > cliff.sha256 && sha256sum -c cliff.sha256 && tar -xzf cliff.tar.gz --strip-components=1 git-cliff-2.14.2/git-cliff
 
 FROM docker.io/library/alpine:3.23@sha256:f3d55900449227ae9e237ede521e7b665d53a253b42065ba90b9db9275e198ad AS final
-RUN apk add --no-cache git
+RUN apk add --no-cache git=2.52.1-r0
 COPY --from=build /src/git-cliff /usr/local/bin/git-cliff
 ENV GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0=/github/workspace
 COPY --from=build /entrypoint /entrypoint

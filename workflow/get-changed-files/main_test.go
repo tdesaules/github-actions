@@ -155,3 +155,19 @@ func TestPantavisorFileKinds(t *testing.T) {
 		t.Fatal("incorrect Pantavisor configuration classification", got)
 	}
 }
+
+func TestConsumerMetadataPaths(t *testing.T) {
+	t.Chdir(t.TempDir())
+	paths := []string{"steps/check/source/action.yml", "composites/skills/qualify/action.yml"}
+	for _, p := range paths {
+		if err := os.MkdirAll(filepath.Dir(p), 0755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte("name: test"), 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got := classify(paths, paths, false)["action-metadata"]; len(got) != 2 {
+		t.Fatal(got)
+	}
+}

@@ -1,5 +1,5 @@
 # /// script
-# requires-python = ">=3.10"
+# requires-python = ">=3.11"
 # dependencies = ["PyYAML==6.0.3", "markdown-it-py==4.0.0", "mdurl==0.1.2", "tomli==2.2.1; python_version < '3.11'"]
 # ///
 """Repository CI: check skills, evaluation data, and local Markdown file links."""

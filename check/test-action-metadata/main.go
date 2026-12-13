@@ -93,6 +93,26 @@ func validate(path string) error {
 	default:
 		return fmt.Errorf("unsupported action runtime %q", metadata.Runs.Using)
 	}
+	// Compatibility metadata under steps/ must point at the same image owner.
+	cwd, _ := os.Getwd()
+	full, _ := filepath.Abs(directory)
+	if alias, err := filepath.Rel(cwd, full); err == nil && strings.HasPrefix(alias, "steps/") {
+		if _, e := os.Stat(filepath.Join(directory, "Containerfile")); os.IsNotExist(e) {
+			owner := strings.TrimPrefix(alias, "steps/")
+			b, e := os.ReadFile(filepath.Join(owner, "action.yml"))
+			if e != nil {
+				return e
+			}
+			image, _, e := catalog.Reference(b, owner)
+			if e != nil {
+				return e
+			}
+			if metadata.Runs.Using != "docker" || !catalog.Pinned.MatchString(metadata.Runs.Image) || !strings.HasPrefix(metadata.Runs.Image, "docker://ghcr.io/tdesaules/github-actions/"+image+"@sha256:") {
+				return fmt.Errorf("invalid compatibility image for %s", alias)
+			}
+			return nil
+		}
+	}
 	if metadata.Runs.Using == "docker" || builder {
 		for _, name := range []string{"Containerfile", "main.go"} {
 			info, err := os.Stat(filepath.Join(directory, name))
