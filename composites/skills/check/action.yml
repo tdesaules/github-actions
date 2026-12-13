@@ -62,11 +62,6 @@ runs:
     with:
       before: ${{ inputs.before }}
       recovery-tag: ${{ inputs.recovery-tag }}
-  - name: Validate commit scopes
-    if: ${{ steps.plan.outputs.tag == '' }}
-    uses: tdesaules/github-actions/steps/check/commit-messages@3cf0e1e1a23bfaa33155a8f974d8da17ae496f24
-    with:
-      before: ${{ steps.plan.outputs.before }}
   - name: Checkout exact revision
     if: ${{ github.event_name == 'workflow_dispatch' }}
     env:
@@ -78,6 +73,11 @@ runs:
       ref: ${{ steps.plan.outputs.target }}
       persist-credentials: 'false'
       fetch-depth: '0'
+  - name: Validate scoped subjects and reason bodies
+    uses: tdesaules/github-actions/steps/check/commit-messages@528f9b8dc5c76bce7f92be52df7589dd7f075754
+    with:
+      before: ${{ steps.plan.outputs.before }}
+      tag: ${{ steps.plan.outputs.tag }}
   - name: Validate tracked sources
     uses: tdesaules/github-actions/steps/check/source@3cf0e1e1a23bfaa33155a8f974d8da17ae496f24
     with:

@@ -5,8 +5,8 @@ Use as the sole step of a Linux job. See [the contract](action.yml) for inputs a
 - Checkout exact revision
 - Verify explicit component jobs
 - Resolve event and affected sources
-- Validate commit scopes
-- Checkout exact revision
+- Checkout the recovery revision for legacy callers
+- Validate scoped subjects and explanatory bodies (the push range or the annotated tag)
 - Validate tracked sources
 - Check repository links and release configuration
 - Run the applicable validator, repository and integration suites once
