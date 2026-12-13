@@ -61,7 +61,7 @@ jobs:
       markdownlint-changed: ${{ steps.sources.outputs.markdownlint-changed }}
       lychee-changed: ${{ steps.sources.outputs.lychee-changed }}
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.source-sha }}
           fetch-depth: 0
@@ -102,7 +102,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
       - name: Actionlint
@@ -168,7 +168,7 @@ jobs:
     env:
       VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
       - name: Build selected native OCI archive
@@ -196,7 +196,7 @@ jobs:
           version: ${{ env.VERSION }}
       - name: Transfer untested archive and build receipt
         if: steps.build-receipt.outcome == 'success'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: build-${{ matrix.image }}-${{ matrix.arch }}-${{ github.run_id }}
           path: |
@@ -235,7 +235,7 @@ jobs:
     env:
       VERSION: ${{ matrix.source-version || format('{0}-{1}', needs.check.outputs.version, github.run_id) }}
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -447,7 +447,7 @@ jobs:
           directory: oci/new-atomic-sbom
       - name: Check out immutable Atomic recipe fixture
         if: matrix.image == 'workflow-render-bluebuild'
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: niri-tonic/niri-tomic-os
           ref: 0f2d51a220f036b64068b3ac0839cfcef87d5a90
@@ -958,7 +958,7 @@ jobs:
       - name: Upload small current-run selector qualification fixture
         if: matrix.image == 'workflow-get-atomic-artifact'
         id: atomic-artifact-upload
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: candidate-os-${{ matrix.arch }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: .build/fixtures/fixture.oci.tar
@@ -2066,7 +2066,7 @@ jobs:
           output: .build/${{ matrix.image }}/${{ matrix.arch }}/metadata.json
       - name: Upload exact archive and functional receipts
         if: always() && matrix.rebuild
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: oci-${{ matrix.image }}-${{ matrix.arch }}-${{ github.run_id }}
           overwrite: true
@@ -2079,7 +2079,7 @@ jobs:
       - name: Retain native test diagnostics
         if: always()
         continue-on-error: true
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: test-${{ matrix.image }}-${{ matrix.arch }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
@@ -2112,7 +2112,7 @@ jobs:
       contents: read
       packages: read
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
       - name: Generate digest-bound SBOM
@@ -2151,7 +2151,7 @@ jobs:
       - name: Retain advisory reports
         if: always()
         continue-on-error: true
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: scan-${{ matrix.image }}-${{ matrix.arch }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: .build/security
@@ -2182,7 +2182,7 @@ jobs:
       group: oci-publication-${{ inputs.image }}
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -2280,7 +2280,7 @@ jobs:
       - name: Retain release security diagnostics
         if: always()
         continue-on-error: true
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: release-security-${{ inputs.image }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
@@ -2292,7 +2292,7 @@ jobs:
           include-hidden-files: true
       - name: Retain publication journal and digest patch
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: publication-${{ inputs.image }}-${{ github.run_id }}
           overwrite: true
