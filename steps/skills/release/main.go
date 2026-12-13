@@ -67,6 +67,65 @@ func latest(tag, last string) bool {
 	}
 	return true
 }
+func previousVersions() (string, map[string]string) {
+	stable := regexp.MustCompile(`^(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*)){2}$`)
+	version := regexp.MustCompile(`(?m)^  version: "([0-9.]+)"$`)
+	result := map[string]string{}
+	for _, tag := range strings.Fields(git("tag", "--merged", "HEAD^", "--sort=-version:refname")) {
+		if !stable.MatchString(tag) {
+			continue
+		}
+		ref := "refs/tags/" + tag
+		for _, path := range strings.Split(git("ls-tree", "-r", "--name-only", ref), "\n") {
+			name, file, _ := strings.Cut(path, "/")
+			if file != "SKILL.md" {
+				continue
+			}
+			header, _, _ := strings.Cut(git("show", ref+":"+path), "\n---")
+			m := version.FindStringSubmatch(header)
+			if m == nil || !stable.MatchString(m[1]) {
+				log.Fatalf("invalid version in %s:%s", tag, path)
+			}
+			result[name] = m[1]
+		}
+		return tag, result
+	}
+	return "", result
+}
+
+func inventory(base string, prior, current, refs map[string]string) string {
+	var text strings.Builder
+	text.WriteString("\n\n### Skills\n\n")
+	if base != "" {
+		fmt.Fprintf(&text, "Compared with Git tag `%s`.\n\n", base)
+	}
+	text.WriteString("| Skill | Change | Previous | Current | OCI reference |\n| --- | --- | --- | --- | --- |\n")
+	var keys []string
+	for name := range current {
+		keys = append(keys, name)
+	}
+	for name := range prior {
+		if _, ok := current[name]; !ok {
+			keys = append(keys, name)
+		}
+	}
+	sort.Strings(keys)
+	for _, name := range keys {
+		before, after := prior[name], current[name]
+		status, ref := "Updated", "`"+refs[name]+"`"
+		switch {
+		case before == "":
+			status, before = "Added", "—"
+		case after == "":
+			status, after, ref = "Removed", "—", "—"
+		case before == after:
+			status = "Unchanged"
+		}
+		fmt.Fprintf(&text, "| %s | %s | %s | %s | %s |\n", name, status, before, after, ref)
+	}
+	return text.String()
+}
+
 func main() {
 	if len(os.Args) > 1 && os.Args[1] == "--tool-version" {
 		fmt.Println("skills-release 1")
@@ -86,18 +145,13 @@ func main() {
 	}
 	_, notes, _ = strings.Cut(notes, "\n")
 	notes, _, _ = strings.Cut(notes, "\n## ")
-	notes = strings.TrimSpace(notes) + "\n\n### Skills\n\n| Skill | Version | OCI reference |\n| --- | --- | --- |\n"
-	var keys []string
 	for n := range versions {
-		keys = append(keys, n)
-	}
-	sort.Strings(keys)
-	for _, n := range keys {
 		if !strings.HasPrefix(refs[n], "ghcr.io/"+strings.ToLower(os.Getenv("GITHUB_REPOSITORY"))+"/"+n+"@sha256:") {
 			log.Fatal("missing reference: ", n)
 		}
-		notes += fmt.Sprintf("| %s | %s | `%s` |\n", n, versions[n], refs[n])
 	}
+	base, prior := previousVersions()
+	notes = strings.TrimSpace(notes) + inventory(base, prior, versions, refs)
 	if git("ls-remote", "origin", "refs/tags/"+tag+"^{}") != target+"\trefs/tags/"+tag+"^{}" {
 		log.Fatal("remote tag changed")
 	}

@@ -26,6 +26,26 @@ func command(bin string, args ...string) string {
 	return strings.TrimSpace(string(b))
 }
 func git(args ...string) string { return command("git", args...) }
+
+type change struct {
+	ID, Scope, Group string
+	Breaking         bool
+}
+
+func impact(name string, c change) (int, error) {
+	// git-cliff already limited this commit to paths inside name/.
+	if c.Scope != name && c.Scope != "skills" {
+		return 0, fmt.Errorf("%s: scope %q does not match component %q", c.ID, c.Scope, name)
+	}
+	if c.Breaking {
+		return 3, nil
+	}
+	if c.Group == "Added" {
+		return 2, nil
+	}
+	return 1, nil
+}
+
 func bump(v string, level int) string {
 	var x, y, z int
 	if _, e := fmt.Sscanf(v, "%d.%d.%d", &x, &y, &z); e != nil {
@@ -109,10 +129,7 @@ func main() {
 		} else {
 			args := []string{"--config", config, "--include-path", n + "/**", base + "..HEAD"}
 			var releases []struct {
-				Commits []struct {
-					Group    string
-					Breaking bool
-				}
+				Commits []change
 			}
 			if e := json.Unmarshal([]byte(command("git-cliff", append(args, "--context")...)), &releases); e != nil {
 				log.Fatal(e)
@@ -120,14 +137,11 @@ func main() {
 			level = 0
 			for _, r := range releases {
 				for _, c := range r.Commits {
-					switch {
-					case c.Breaking:
-						level = 3
-					case c.Group == "Added":
-						level = max(level, 2)
-					default:
-						level = max(level, 1)
+					bumpLevel, err := impact(n, c)
+					if err != nil {
+						log.Fatal(err)
 					}
+					level = max(level, bumpLevel)
 				}
 			}
 			if level == 0 {
