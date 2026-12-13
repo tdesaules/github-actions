@@ -9,4 +9,5 @@ Use as the sole step of a Linux job. See [the contract](action.yml) for inputs a
 - Checkout exact revision
 - Validate tracked sources
 - Check repository links and release configuration
+- Run the applicable validator, repository and integration suites once
 - Select components and verify OCI identities

@@ -38,14 +38,14 @@ runs:
       path: packages
   - name: Verify qualified receipt and bytes
     id: qualified
-    uses: tdesaules/github-actions/steps/skills/test-package@df88094c33d2d50bb9d7189697fb87f65ac9e31d
+    uses: tdesaules/github-actions/steps/skills/test-package@3cf0e1e1a23bfaa33155a8f974d8da17ae496f24
     with:
       name: ${{ inputs.name }}
       version: ${{ inputs.version }}
       source: ${{ inputs.source }}
   - name: Reject conflicting registry identities
     id: prior
-    uses: tdesaules/github-actions/steps/oci/inspect-artifact@df88094c33d2d50bb9d7189697fb87f65ac9e31d
+    uses: tdesaules/github-actions/steps/oci/inspect-artifact@3cf0e1e1a23bfaa33155a8f974d8da17ae496f24
     with:
       versions: ${{ inputs.versions }}
       sources: ${{ inputs.sources }}
@@ -57,7 +57,7 @@ runs:
       gh-token: ${{ inputs.token }}
   - name: Verify existing publication
     if: ${{ steps.prior.outputs.existing != '' }}
-    uses: tdesaules/github-actions/steps/oci/get-artifact@df88094c33d2d50bb9d7189697fb87f65ac9e31d
+    uses: tdesaules/github-actions/steps/oci/get-artifact@3cf0e1e1a23bfaa33155a8f974d8da17ae496f24
     with:
       reference: ${{ steps.prior.outputs.existing }}
       files: ${{ steps.qualified.outputs.files }}
@@ -67,7 +67,7 @@ runs:
   - name: Publish with ORAS and verify remote bytes
     id: push
     if: ${{ steps.prior.outputs.existing == '' }}
-    uses: tdesaules/github-actions/steps/oci/publish-artifact@df88094c33d2d50bb9d7189697fb87f65ac9e31d
+    uses: tdesaules/github-actions/steps/oci/publish-artifact@3cf0e1e1a23bfaa33155a8f974d8da17ae496f24
     with:
       directory: packages
       files: ${{ steps.qualified.outputs.files }}
@@ -78,14 +78,14 @@ runs:
   - name: Sign with Cosign
     if: ${{ steps.push.outcome == 'success' }}
     continue-on-error: true
-    uses: tdesaules/github-actions/steps/oci/new-image-signature@df88094c33d2d50bb9d7189697fb87f65ac9e31d
+    uses: tdesaules/github-actions/steps/oci/new-image-signature@3cf0e1e1a23bfaa33155a8f974d8da17ae496f24
     with:
       image: ${{ steps.push.outputs.reference }}
       registry-username: ${{ github.actor }}
       registry-password: ${{ inputs.token }}
   - name: Verify signature
     continue-on-error: true
-    uses: tdesaules/github-actions/steps/oci/test-image-signature@df88094c33d2d50bb9d7189697fb87f65ac9e31d
+    uses: tdesaules/github-actions/steps/oci/test-image-signature@3cf0e1e1a23bfaa33155a8f974d8da17ae496f24
     with:
       image: ${{ steps.prior.outputs.existing || steps.push.outputs.reference }}
       identity: https://github.com/${{ github.repository }}/.github/workflows/development.yaml@${{ github.ref }}

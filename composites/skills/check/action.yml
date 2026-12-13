@@ -45,40 +45,51 @@ runs:
   using: composite
   steps:
   - name: Checkout exact revision
+    env:
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: init.defaultBranch
+      GIT_CONFIG_VALUE_0: main
     uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
     with:
       ref: ${{ github.sha }}
       persist-credentials: 'false'
       fetch-depth: '0'
   - name: Verify explicit component jobs
-    uses: tdesaules/github-actions/steps/check/workflow-components@df88094c33d2d50bb9d7189697fb87f65ac9e31d
+    uses: tdesaules/github-actions/steps/check/workflow-components@3cf0e1e1a23bfaa33155a8f974d8da17ae496f24
   - name: Resolve event and affected sources
     id: plan
-    uses: tdesaules/github-actions/steps/skills/plan@df88094c33d2d50bb9d7189697fb87f65ac9e31d
+    uses: tdesaules/github-actions/steps/skills/plan@3cf0e1e1a23bfaa33155a8f974d8da17ae496f24
     with:
       before: ${{ inputs.before }}
       recovery-tag: ${{ inputs.recovery-tag }}
   - name: Validate commit scopes
     if: ${{ steps.plan.outputs.tag == '' }}
-    uses: tdesaules/github-actions/steps/check/commit-messages@df88094c33d2d50bb9d7189697fb87f65ac9e31d
+    uses: tdesaules/github-actions/steps/check/commit-messages@3cf0e1e1a23bfaa33155a8f974d8da17ae496f24
     with:
       before: ${{ steps.plan.outputs.before }}
   - name: Checkout exact revision
     if: ${{ github.event_name == 'workflow_dispatch' }}
+    env:
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: init.defaultBranch
+      GIT_CONFIG_VALUE_0: main
     uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
     with:
       ref: ${{ steps.plan.outputs.target }}
       persist-credentials: 'false'
       fetch-depth: '0'
   - name: Validate tracked sources
-    uses: tdesaules/github-actions/steps/check/source@df88094c33d2d50bb9d7189697fb87f65ac9e31d
+    uses: tdesaules/github-actions/steps/check/source@3cf0e1e1a23bfaa33155a8f974d8da17ae496f24
     with:
       before: ${{ steps.plan.outputs.tag == '' && steps.plan.outputs.before || '' }}
   - name: Check repository links and release configuration
-    uses: tdesaules/github-actions/steps/skills/validate@df88094c33d2d50bb9d7189697fb87f65ac9e31d
+    uses: tdesaules/github-actions/steps/skills/validate@3cf0e1e1a23bfaa33155a8f974d8da17ae496f24
+  - name: Run validator, repository and release regression suites
+    if: ${{ steps.plan.outputs.test-suite == 'true' }}
+    uses: tdesaules/github-actions/steps/skills/tests@3cf0e1e1a23bfaa33155a8f974d8da17ae496f24
   - name: Select components and verify OCI identities
     id: registry
-    uses: tdesaules/github-actions/steps/oci/inspect-artifact@df88094c33d2d50bb9d7189697fb87f65ac9e31d
+    uses: tdesaules/github-actions/steps/oci/inspect-artifact@3cf0e1e1a23bfaa33155a8f974d8da17ae496f24
     with:
       target: ${{ steps.plan.outputs.target }}
       tag: ${{ steps.plan.outputs.tag }}

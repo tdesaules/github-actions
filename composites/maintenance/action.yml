@@ -12,8 +12,12 @@ runs:
   steps:
   - name: Require main
     id: policy
-    uses: tdesaules/github-actions/steps/check/test-maintenance-event@df88094c33d2d50bb9d7189697fb87f65ac9e31d
+    uses: tdesaules/github-actions/steps/check/test-maintenance-event@3cf0e1e1a23bfaa33155a8f974d8da17ae496f24
   - name: Checkout exact revision
+    env:
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: init.defaultBranch
+      GIT_CONFIG_VALUE_0: main
     uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
     with:
       ref: ${{ github.sha }}
@@ -22,7 +26,7 @@ runs:
   - name: Mint repository-scoped App token
     id: bot
     if: ${{ !cancelled() && steps.policy.outcome == 'success' }}
-    uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
+    uses: actions/create-github-app-token@f8d387b68d61c58ab83c6c016672934102569859
     with:
       app-id: ${{ inputs.app-id }}
       private-key: ${{ inputs.private-key }}
@@ -30,40 +34,43 @@ runs:
       repositories: ${{ github.event.repository.name }}
   - name: Renovate
     if: ${{ !cancelled() && steps.bot.outcome == 'success' }}
-    uses: tdesaules/github-actions/steps/maintenance/update-dependencies@df88094c33d2d50bb9d7189697fb87f65ac9e31d
+    uses: tdesaules/github-actions/steps/maintenance/update-dependencies@3cf0e1e1a23bfaa33155a8f974d8da17ae496f24
     with:
       repository: ${{ github.repository }}
       token: ${{ steps.bot.outputs.token }}
   - name: Select documentation
     id: docs
     if: ${{ !cancelled() && steps.policy.outcome == 'success' }}
-    uses: tdesaules/github-actions/steps/workflow/get-changed-files@df88094c33d2d50bb9d7189697fb87f65ac9e31d
+    uses: tdesaules/github-actions/steps/workflow/get-changed-files@3cf0e1e1a23bfaa33155a8f974d8da17ae496f24
     with:
       full: 'true'
   - name: Check links
     if: ${{ !cancelled() && steps.docs.outputs.lychee-changed == 'true' }}
-    uses: tdesaules/github-actions/steps/lint/lychee@df88094c33d2d50bb9d7189697fb87f65ac9e31d
+    uses: tdesaules/github-actions/steps/lint/lychee@3cf0e1e1a23bfaa33155a8f974d8da17ae496f24
     with:
       files: ${{ steps.docs.outputs.lychee-files }}
   - name: Inventory with Syft
     id: sbom
+    env:
+      SYFT_SOURCE_NAME: ${{ github.event.repository.name }}
+      SYFT_SOURCE_VERSION: ${{ github.sha }}
     if: ${{ !cancelled() && steps.policy.outcome == 'success' }}
     continue-on-error: true
-    uses: tdesaules/github-actions/steps/security/new-sbom@df88094c33d2d50bb9d7189697fb87f65ac9e31d
+    uses: tdesaules/github-actions/steps/security/new-sbom@3cf0e1e1a23bfaa33155a8f974d8da17ae496f24
     with:
       source: dir:.
   - name: Report Grype findings
     id: scan
     if: ${{ steps.sbom.outcome == 'success' }}
     continue-on-error: true
-    uses: tdesaules/github-actions/steps/security/test-vulnerabilities@df88094c33d2d50bb9d7189697fb87f65ac9e31d
+    uses: tdesaules/github-actions/steps/security/test-vulnerabilities@3cf0e1e1a23bfaa33155a8f974d8da17ae496f24
     with:
       sbom: sbom.spdx.json
       fail-on: none
   - name: Summarize advisory results
     if: ${{ always() && steps.sbom.outcome != 'skipped' }}
     continue-on-error: true
-    uses: tdesaules/github-actions/steps/workflow/summarize-security@df88094c33d2d50bb9d7189697fb87f65ac9e31d
+    uses: tdesaules/github-actions/steps/workflow/summarize-security@3cf0e1e1a23bfaa33155a8f974d8da17ae496f24
     with:
       subject: git:${{ github.sha }}
       sbom-outcome: ${{ steps.sbom.outcome }}
@@ -74,7 +81,7 @@ runs:
   - name: Retain security-maintenance
     if: ${{ always() && steps.sbom.outcome != 'skipped' }}
     continue-on-error: true
-    uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+    uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
     with:
       name: security-maintenance
       path: 'sbom.spdx.json

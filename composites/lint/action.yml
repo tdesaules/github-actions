@@ -11,6 +11,10 @@ runs:
   using: composite
   steps:
   - name: Checkout exact revision
+    env:
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: init.defaultBranch
+      GIT_CONFIG_VALUE_0: main
     uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
     with:
       ref: ${{ inputs.target }}
@@ -18,39 +22,39 @@ runs:
       fetch-depth: '0'
   - name: Lint actionlint
     if: ${{ !cancelled() && fromJSON(inputs.lint).actionlint != null }}
-    uses: tdesaules/github-actions/steps/lint/actionlint@df88094c33d2d50bb9d7189697fb87f65ac9e31d
+    uses: tdesaules/github-actions/steps/lint/actionlint@3cf0e1e1a23bfaa33155a8f974d8da17ae496f24
     with:
       files: ${{ toJSON(fromJSON(inputs.lint).actionlint) }}
   - name: Lint json
     if: ${{ !cancelled() && fromJSON(inputs.lint).json != null }}
-    uses: tdesaules/github-actions/steps/lint/json@df88094c33d2d50bb9d7189697fb87f65ac9e31d
+    uses: tdesaules/github-actions/steps/lint/json@3cf0e1e1a23bfaa33155a8f974d8da17ae496f24
     with:
       files: ${{ toJSON(fromJSON(inputs.lint).json) }}
   - name: Lint markdownlint
     if: ${{ !cancelled() && fromJSON(inputs.lint).markdownlint != null }}
-    uses: tdesaules/github-actions/steps/lint/markdownlint@df88094c33d2d50bb9d7189697fb87f65ac9e31d
+    uses: tdesaules/github-actions/steps/lint/markdownlint@3cf0e1e1a23bfaa33155a8f974d8da17ae496f24
     with:
       files: ${{ toJSON(fromJSON(inputs.lint).markdownlint) }}
   - name: Lint python
     if: ${{ !cancelled() && fromJSON(inputs.lint).python != null }}
-    uses: tdesaules/github-actions/steps/lint/python@df88094c33d2d50bb9d7189697fb87f65ac9e31d
+    uses: tdesaules/github-actions/steps/lint/python@3cf0e1e1a23bfaa33155a8f974d8da17ae496f24
     with:
       files: ${{ toJSON(fromJSON(inputs.lint).python) }}
   - name: Lint renovate
     if: ${{ !cancelled() && fromJSON(inputs.lint).renovate != null }}
-    uses: tdesaules/github-actions/steps/lint/renovate@df88094c33d2d50bb9d7189697fb87f65ac9e31d
+    uses: tdesaules/github-actions/steps/lint/renovate@3cf0e1e1a23bfaa33155a8f974d8da17ae496f24
   - name: Lint shellcheck
     if: ${{ !cancelled() && fromJSON(inputs.lint).shellcheck != null }}
-    uses: tdesaules/github-actions/steps/lint/shellcheck@df88094c33d2d50bb9d7189697fb87f65ac9e31d
+    uses: tdesaules/github-actions/steps/lint/shellcheck@3cf0e1e1a23bfaa33155a8f974d8da17ae496f24
     with:
       files: ${{ toJSON(fromJSON(inputs.lint).shellcheck) }}
   - name: Lint toml
     if: ${{ !cancelled() && fromJSON(inputs.lint).toml != null }}
-    uses: tdesaules/github-actions/steps/lint/toml@df88094c33d2d50bb9d7189697fb87f65ac9e31d
+    uses: tdesaules/github-actions/steps/lint/toml@3cf0e1e1a23bfaa33155a8f974d8da17ae496f24
     with:
       files: ${{ toJSON(fromJSON(inputs.lint).toml) }}
   - name: Lint yaml
     if: ${{ !cancelled() && fromJSON(inputs.lint).yaml != null }}
-    uses: tdesaules/github-actions/steps/lint/yaml@df88094c33d2d50bb9d7189697fb87f65ac9e31d
+    uses: tdesaules/github-actions/steps/lint/yaml@3cf0e1e1a23bfaa33155a8f974d8da17ae496f24
     with:
       files: ${{ toJSON(fromJSON(inputs.lint).yaml) }}
