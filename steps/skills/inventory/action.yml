@@ -1,0 +1,8 @@
+name: skills-inventory
+description: Bind Syft SPDX files and Python script requirements to the qualified archive
+outputs:
+  scan:
+    description: True when the inventory includes software dependencies
+runs:
+  using: docker
+  image: Dockerfile
