@@ -1,0 +1,21 @@
+name: skills-test-package
+description: Verify the skill archive and qualification receipt
+inputs:
+  name:
+    description: Skill directory name
+  version:
+    description: Individual skill SemVer
+  source:
+    description: Original Git commit ID
+outputs:
+  files:
+    description: Literal JSON file list
+  sha256:
+    description: Archive SHA-256
+runs:
+  using: docker
+  image: Dockerfile
+  env:
+    NAME: ${{ inputs.name }}
+    VERSION: ${{ inputs.version }}
+    SOURCE: ${{ inputs.source }}

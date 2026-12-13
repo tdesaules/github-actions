@@ -50,12 +50,27 @@ def validate(path):
             if step['uses'].startswith('./') and not (Path(step['uses']) / 'action.yml').is_file():
                 raise ValueError(f'{path}: missing local action {step["uses"]}')
     elif runs.get("using") != "docker" or not (runs.get("image", "").startswith("docker://") or
-            (os.environ.get("ALLOW_SOURCE_ACTIONS") == "true" and runs.get("image") == "Containerfile")):
+            (os.environ.get("ALLOW_SOURCE_ACTIONS") == "true" and runs.get("image") in ("Containerfile", "Dockerfile"))):
         raise ValueError(f"{path}: must be a native prebuilt Docker action")
     environment_inputs = set(runs.get('env', {}).values())
     if not builder and not composite and runs.get('args', []) != ['--'+name+'=${{ inputs.'+name+' }}' for name in data.get('inputs', {}) if '${{ inputs.'+name+' }}' not in environment_inputs]:
         raise ValueError(f'{path}: each input must be forwarded as an explicit named argument')
-    for filename in (() if composite else ('Containerfile', 'main.go')):
+    alias = path.is_relative_to('steps') and not (path.parent / 'Containerfile').exists()
+    if alias:
+        owner = path.relative_to('steps')
+        original = yaml.load(owner.read_text(), Loader=UniqueLoader)
+        if not re.fullmatch(r'docker://.+@sha256:[a-f0-9]{64}', runs['image']):
+            raise ValueError(f'{path}: interface needs immutable digest')
+        original['runs']['image'] = runs['image']
+        if original != data:
+            raise ValueError(f'{path}: interface differs from {owner}')
+    if path.is_relative_to('composites'):
+        if not composite:
+            raise ValueError(f'{path}: expected a composite')
+        for step in runs['steps']:
+            if not re.fullmatch(r'(?:tdesaules/github-actions/steps/[a-z0-9/-]+|actions/(?:checkout|upload-artifact|download-artifact|create-github-app-token))@[a-f0-9]{40}',step['uses']):
+                raise ValueError(f'{path}: expected a pinned catalog step or official infrastructure action')
+    for filename in (() if composite or alias else ('Containerfile', 'main.go')):
         if not (path.parent / filename).is_file():
             raise ValueError(f'{path}: action must own {filename}')
     for field in ("inputs", "outputs"):
@@ -73,7 +88,7 @@ def validate(path):
 
 
 if __name__ == "__main__":
-    paths = sorted([*Path('oci').glob('*/action.yml'), *Path('security').glob('*/action.yml'), *Path('check').glob('*/action.yml'), *Path('lint').glob('*/action.yml'), *Path('workflow').glob('*/action.yml'), *Path('maintenance').glob('*/action.yml')])
+    paths = sorted([*Path('steps').glob('*/*/action.yml'), *Path('composites').rglob('action.yml'), *Path('oci').glob('*/action.yml'), *Path('security').glob('*/action.yml'), *Path('check').glob('*/action.yml'), *Path('lint').glob('*/action.yml'), *Path('workflow').glob('*/action.yml'), *Path('maintenance').glob('*/action.yml')])
     for path in paths:
         validate(path)
     print(f"Validated {len(paths)} action metadata files (native tools and qualified Buildah launchers)")

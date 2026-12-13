@@ -23,7 +23,7 @@ func Reference(data []byte, directory string) (name, reference string, err error
 		name = strings.Split(strings.Split(filepath.Base(reference), ":")[0], "@")[0]
 		return name, reference, nil
 	}
-	if !regexp.MustCompile(`(?m)^  image: Containerfile$`).Match(data) || !regexp.MustCompile(`(?m)^  using: docker$`).Match(data) {
+	if !regexp.MustCompile(`(?m)^  image: (Containerfile|Dockerfile)$`).Match(data) || !regexp.MustCompile(`(?m)^  using: docker$`).Match(data) {
 		return "", "", fmt.Errorf("%s: missing Docker image reference", directory)
 	}
 	name = filepath.Base(filepath.Dir(directory)) + "-" + filepath.Base(directory)
@@ -45,12 +45,23 @@ func Reference(data []byte, directory string) (name, reference string, err error
 	return name, "", nil
 }
 
+// Families adds nested step owners without treating composites or digest-only
+// compatibility interfaces as new images.
+func Families(root string) []string {
+	families := []string{"oci", "security", "check", "lint", "workflow", "maintenance"}
+	paths, _ := filepath.Glob(filepath.Join(root, "steps", "*"))
+	for _, dir := range paths {
+		families = append(families, "steps/"+filepath.Base(dir))
+	}
+	return families
+}
+
 type Image struct{ Name, Directory, Reference string }
 
 func Discover() ([]Image, error) {
 	images := []Image{}
 	owners := map[string]bool{}
-	for _, family := range []string{"oci", "security", "check", "lint", "workflow", "maintenance"} {
+	for _, family := range Families(".") {
 		paths, err := filepath.Glob(family + "/*/action.yml")
 		if err != nil {
 			return nil, err
@@ -58,7 +69,7 @@ func Discover() ([]Image, error) {
 		for _, path := range paths {
 			directory := filepath.Dir(path)
 			if _, err := os.Stat(directory + "/Containerfile"); err != nil {
-				if family == "workflow" && os.IsNotExist(err) {
+				if (family == "workflow" || strings.HasPrefix(family, "steps/")) && os.IsNotExist(err) {
 					continue
 				}
 				return nil, err
@@ -71,7 +82,7 @@ func Discover() ([]Image, error) {
 			if err != nil {
 				return nil, err
 			}
-			if family != "lint" && name != Owner(family, filepath.Base(directory)) {
+			if filepath.Base(family) != "lint" && name != Owner(filepath.Base(family), filepath.Base(directory)) {
 				return nil, fmt.Errorf("%s: wrong image owner", path)
 			}
 			if owners[name] {

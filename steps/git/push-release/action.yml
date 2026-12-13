@@ -1,0 +1,13 @@
+name: git-push-release
+description: Atomically publish a version commit and annotated tag
+inputs:
+  tag:
+    description: Stable catalog version
+  app-token:
+    description: Repository installation token
+runs:
+  using: docker
+  image: Dockerfile
+  env:
+    TAG: ${{ inputs.tag }}
+    APP_TOKEN: ${{ inputs.app-token }}

@@ -1,0 +1,16 @@
+name: skills-package
+description: Package a single skill from its exact revision
+inputs:
+  name:
+    description: Skill directory name
+  version:
+    description: Individual skill SemVer
+  source:
+    description: Original Git commit ID
+runs:
+  using: docker
+  image: Dockerfile
+  env:
+    NAME: ${{ inputs.name }}
+    VERSION: ${{ inputs.version }}
+    SOURCE: ${{ inputs.source }}

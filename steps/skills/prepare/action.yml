@@ -1,0 +1,8 @@
+name: skills-prepare
+description: Stage per-skill version changes and catalog release notes
+outputs:
+  tag:
+    description: Stable catalog version
+runs:
+  using: docker
+  image: Dockerfile

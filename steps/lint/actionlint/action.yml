@@ -1,0 +1,16 @@
+name: Test GitHub workflow
+description: Validate GitHub Actions workflows with actionlint (ShellCheck and Pyflakes integrations disabled)
+inputs:
+  files:
+    description: Nonempty JSON array of workflow file paths, without glob expansion
+    required: true
+outputs:
+  checked:
+    description: Number of checked files
+  passed:
+    description: Whether every selected file passed
+runs:
+  using: docker
+  image: docker://ghcr.io/tdesaules/github-actions/check-test-github-workflow@sha256:ce94458047a51b60e5d4a9f9e046e78f04505008face356179e09349b3d3813c
+  args:
+    - --files=${{ inputs.files }}

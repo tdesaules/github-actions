@@ -1,0 +1,10 @@
+name: lint-python
+description: Run Ruff on selected Python files
+inputs:
+  files:
+    description: Literal JSON file list
+runs:
+  using: docker
+  image: Dockerfile
+  env:
+    FILES: ${{ inputs.files }}

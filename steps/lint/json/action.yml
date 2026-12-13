@@ -1,0 +1,10 @@
+name: lint-json
+description: Check selected JSON files
+inputs:
+  files:
+    description: Literal JSON file list
+runs:
+  using: docker
+  image: Dockerfile
+  env:
+    FILES: ${{ inputs.files }}

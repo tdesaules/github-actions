@@ -1,0 +1,22 @@
+name: skills-release
+description: Publish one GitHub Release from verified immutable references
+inputs:
+  versions:
+    description: Skill name to version JSON map
+  references:
+    description: Verified GHCR digest map
+  tag:
+    description: Stable catalog version
+  target:
+    description: Catalog commit ID
+  gh-token:
+    description: Job-scoped GitHub token
+runs:
+  using: docker
+  image: Dockerfile
+  env:
+    VERSIONS: ${{ inputs.versions }}
+    REFERENCES: ${{ inputs.references }}
+    TAG: ${{ inputs.tag }}
+    TARGET: ${{ inputs.target }}
+    GH_TOKEN: ${{ inputs.gh-token }}

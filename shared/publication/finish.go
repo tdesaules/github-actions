@@ -87,6 +87,7 @@ func Finish(directory string) error {
 			if !catalog.Pinned.MatchString(state.Images[owner.Name].Reference) {
 				return fmt.Errorf("%s: source bootstrap requires a published digest", owner.Name)
 			}
+			updated = strings.Replace(updated, "  image: Dockerfile\n", "  image: Containerfile\n", 1)
 			updated = strings.Replace(updated, "  image: Containerfile\n", "  image: docker://"+state.Images[owner.Name].Reference+"\n", 1)
 		}
 		if err = os.WriteFile(path, []byte(updated), 0644); err != nil {

@@ -1,0 +1,11 @@
+name: Validate Renovate configuration
+description: Validate against the exact Renovate runtime used by maintenance
+inputs:
+  directory:
+    description: Trusted consumer checkout relative to the workspace
+    default: .
+runs:
+  using: docker
+  image: docker://ghcr.io/tdesaules/github-actions/lint-renovate@sha256:a268fc61534e0d514119378d958a9addd81589c969ea68c3891653cfd46be490
+  env:
+    INPUT_DIRECTORY: ${{ inputs.directory }}

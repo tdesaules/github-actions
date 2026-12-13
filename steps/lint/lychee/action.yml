@@ -1,0 +1,19 @@
+name: Test links
+description: Check links in explicitly selected files with Lychee
+inputs:
+  files:
+    description: Nonempty JSON array of file paths
+    required: true
+  config:
+    description: Optional path to a Lychee TOML configuration
+outputs:
+  checked:
+    description: Number of checked files
+  passed:
+    description: Whether every file passed
+runs:
+  using: docker
+  image: docker://ghcr.io/tdesaules/github-actions/check-test-links@sha256:907295a779d94bb31e97a2d26d11c85aa762f48a6c3d9815f4bc137ef8e9a610
+  args:
+    - --files=${{ inputs.files }}
+    - --config=${{ inputs.config }}

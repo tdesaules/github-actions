@@ -1,0 +1,10 @@
+name: check-source
+description: Check tracked text, conflict markers and symlinks
+inputs:
+  before:
+    description: Previous push SHA
+runs:
+  using: docker
+  image: Dockerfile
+  env:
+    BEFORE: ${{ inputs.before }}

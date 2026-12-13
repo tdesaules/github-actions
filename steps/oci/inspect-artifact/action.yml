@@ -1,0 +1,45 @@
+name: oci-inspect-artifact
+description: Resolve and verify skill OCI manifest identities
+inputs:
+  versions:
+    description: Skill name to version JSON map
+  sources:
+    description: Skill name to Git SHA JSON map
+  tag:
+    description: Stable catalog version
+  target:
+    description: Catalog commit ID
+  name:
+    description: Skill directory name
+  checksum:
+    description: Expected archive SHA-256
+  reused:
+    description: Pinned OCI references by skill
+  components:
+    description: Component selection flags as JSON
+  gh-token:
+    description: Job-scoped GitHub token
+outputs:
+  components:
+    description: Component selection flags as JSON
+  matrix:
+    description: Publication matrix JSON
+  publish:
+    description: Whether publication work exists
+  reused:
+    description: Pinned OCI references by skill
+  existing:
+    description: Existing immutable reference if present
+runs:
+  using: docker
+  image: Dockerfile
+  env:
+    VERSIONS: ${{ inputs.versions }}
+    SOURCES: ${{ inputs.sources }}
+    TAG: ${{ inputs.tag }}
+    TARGET: ${{ inputs.target }}
+    NAME: ${{ inputs.name }}
+    CHECKSUM: ${{ inputs.checksum }}
+    REUSED: ${{ inputs.reused }}
+    COMPONENTS: ${{ inputs.components }}
+    GH_TOKEN: ${{ inputs.gh-token }}

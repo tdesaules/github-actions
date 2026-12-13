@@ -1,0 +1,16 @@
+name: Test Markdown
+description: Lint explicitly selected Markdown files with markdownlint without glob expansion
+inputs:
+  files:
+    description: Nonempty JSON array of literal Markdown paths, without glob expansion
+    required: true
+outputs:
+  checked:
+    description: Number of checked files
+  passed:
+    description: Whether every file passed
+runs:
+  using: docker
+  image: docker://ghcr.io/tdesaules/github-actions/check-test-markdown@sha256:1fae9ec0461c9090e479ade8ba360989bf8ed29608bf8a41b4c73e2af1937499
+  args:
+    - --files=${{ inputs.files }}

@@ -1,0 +1,5 @@
+name: skills-tests
+description: Run the portable validator test suite
+runs:
+  using: docker
+  image: Dockerfile

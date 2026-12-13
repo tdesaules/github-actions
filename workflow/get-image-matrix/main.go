@@ -42,7 +42,7 @@ type matrix struct {
 func discover() ([]component, error) {
 	result := []component{}
 	owners := map[string]bool{}
-	for _, family := range []string{"oci", "security", "check", "lint", "workflow", "maintenance"} {
+	for _, family := range catalog.Families(".") {
 		paths, err := filepath.Glob(family + "/*/action.yml")
 		if err != nil {
 			return nil, err
@@ -50,7 +50,7 @@ func discover() ([]component, error) {
 		for _, path := range paths {
 			dir := filepath.Dir(path)
 			_, err := os.Stat(dir + "/Containerfile")
-			if family == "workflow" && os.IsNotExist(err) {
+			if (family == "workflow" || strings.HasPrefix(family, "steps/")) && os.IsNotExist(err) {
 				continue
 			}
 			if err != nil {
@@ -68,7 +68,7 @@ func discover() ([]component, error) {
 				return nil, fmt.Errorf("duplicate image owner: %s", image)
 			}
 			owners[image] = true
-			if family != "lint" && image != catalog.Owner(family, filepath.Base(dir)) {
+			if filepath.Base(family) != "lint" && image != catalog.Owner(filepath.Base(family), filepath.Base(dir)) {
 				return nil, fmt.Errorf("%s: incorrect image owner", path)
 			}
 			result = append(result, component{dir, image, ref})
@@ -291,6 +291,7 @@ func releaseMetadataCommit(before, head string, components []component) bool {
 		data = catalog.ImageLine.ReplaceAllStringFunc(data, func(line string) string {
 			return strings.SplitN(line, ": docker://", 2)[0] + ": <catalog-image>"
 		})
+		data = strings.ReplaceAll(data, "  image: Dockerfile\n", "  image: Containerfile\n")
 		return strings.ReplaceAll(data, "  image: Containerfile\n", "  image: <catalog-image>\n")
 	}
 	changedPins := false

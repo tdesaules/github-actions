@@ -1,0 +1,28 @@
+name: skills-plan
+description: Resolve immutable sources and changed inputs
+inputs:
+  before:
+    description: Previous push SHA
+  recovery-tag:
+    description: Existing tag for manual recovery
+outputs:
+  target:
+    description: Catalog commit ID
+  tag:
+    description: Stable catalog version
+  before:
+    description: Previous push SHA
+  lint:
+    description: Selected files grouped by linter
+  has-lint:
+    description: Whether lint has work
+  sources:
+    description: Skill name to Git SHA JSON map
+  versions:
+    description: Skill name to version JSON map
+runs:
+  using: docker
+  image: Dockerfile
+  env:
+    BEFORE: ${{ inputs.before }}
+    RECOVERY_TAG: ${{ inputs.recovery-tag }}

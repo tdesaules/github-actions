@@ -1,0 +1,16 @@
+name: Test shell
+description: Check shell scripts with ShellCheck, including extensionless files with a shell shebang
+inputs:
+  files:
+    description: Nonempty JSON array of shell script paths, without glob expansion
+    required: true
+outputs:
+  checked:
+    description: Number of checked files
+  passed:
+    description: Whether every selected file passed
+runs:
+  using: docker
+  image: docker://ghcr.io/tdesaules/github-actions/check-test-shell@sha256:a1329dabcda912ee309b3a1dcf7b61c11283b88a3531b233d9e7e2afcd83ce44
+  args:
+    - --files=${{ inputs.files }}

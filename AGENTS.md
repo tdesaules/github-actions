@@ -30,3 +30,14 @@
 - Publication requires tested AMD64 and ARM64 OCI archives with verified checksums. Keep publication archives unchanged; Docker-load conversion is only an ephemeral execution transport.
 - Published actions reference GHCR images by digest. SemVer versions are Git tags without a `v` prefix and GitHub Releases, not OCI SemVer tags. Unchanged images retain their digests.
 - Security reports (SBOMs, vulnerability reviews/scans, signing and verification) are advisory, including tool errors. Preserve real outcomes separately from functional qualification. Build/test failures, archive/source/platform mismatches and publication failures remain blocking.
+
+## Consumer action interfaces
+
+- Add new fixed-operation Docker actions at `steps/<family>/<operation>` and
+  declarative job bundles at `composites/<family>[/<operation>]`. No `run:`
+  or local `uses:` in these composites. Keep existing paths compatible.
+- Read `steps/README.md` for source bootstrap and metadata-only aliases. Build
+  from the root with Containerfile and exercise Dockerfile in the step context.
+  Update the latter together until the reference is pinned. Keep tag validation
+  strict. Commit the step changes before pinning their full SHA in composites;
+  then commit the composite before pinning it in consumers. Never push automatically.

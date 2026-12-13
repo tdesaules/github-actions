@@ -1,0 +1,10 @@
+name: skills-validate
+description: Validate skill metadata, release policy and documentation
+inputs:
+  name:
+    description: Skill directory name
+runs:
+  using: docker
+  image: Dockerfile
+  env:
+    NAME: ${{ inputs.name }}

@@ -1,0 +1,10 @@
+name: check-commit-messages
+description: Check component scopes in a push range
+inputs:
+  before:
+    description: Previous push SHA
+runs:
+  using: docker
+  image: Dockerfile
+  env:
+    BEFORE: ${{ inputs.before }}

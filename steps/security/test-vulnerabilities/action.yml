@@ -1,0 +1,26 @@
+name: Test vulnerabilities
+description: Scan an existing SBOM with Grype and retain a machine-readable report
+inputs:
+  sbom:
+    description: Existing SBOM path
+    required: true
+  fail-on:
+    description: Legacy exit threshold; none reports findings without a severity gate
+    default: high
+  update-database:
+    description: Update the database before scanning; false requires a valid cached database
+    default: 'true'
+  output:
+    description: JSON report path
+    default: grype.json
+outputs:
+  report:
+    description: Report path, including on threshold failure
+runs:
+  using: docker
+  image: docker://ghcr.io/tdesaules/github-actions/oci-test-vulnerabilities@sha256:2cd477db59839364e1410a1f871c90cdcbc1f908fa19c9cbf153c5d26309724f
+  args:
+    - --sbom=${{ inputs.sbom }}
+    - --fail-on=${{ inputs.fail-on }}
+    - --update-database=${{ inputs.update-database }}
+    - --output=${{ inputs.output }}

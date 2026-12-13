@@ -1,0 +1,5 @@
+name: check-workflow-components
+description: Match explicit skill jobs to the checkout inventory
+runs:
+  using: docker
+  image: Dockerfile

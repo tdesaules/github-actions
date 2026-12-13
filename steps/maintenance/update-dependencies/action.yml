@@ -1,0 +1,20 @@
+name: Update dependencies
+description: Run pinned Renovate for one explicit GitHub repository without host tools or a Docker socket
+inputs:
+  repository:
+    description: GitHub owner/repository to maintain
+    required: true
+  dry-run:
+    description: Resolve proposed updates without creating branches or pull requests
+    default: 'false'
+  token:
+    description: Repository-scoped shared bot App installation token with repository update and pull request permissions
+    required: true
+runs:
+  using: docker
+  image: docker://ghcr.io/tdesaules/github-actions/maintenance-update-dependencies@sha256:a20e2c0dc09daf5d9119194d8e1ffee20b321f8b072cce09eb3762cd5d92ddad
+  env:
+    RENOVATE_TOKEN: ${{ inputs.token }}
+  args:
+    - --repository=${{ inputs.repository }}
+    - --dry-run=${{ inputs.dry-run }}

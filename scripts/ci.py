@@ -39,8 +39,8 @@ def git(*args):
 def discover(root=ROOT):
     actions = {}
     owners = {}
-    for path in sorted([*root.glob("oci/*/action.yml"), *root.glob("security/*/action.yml"), *root.glob("check/*/action.yml"), *root.glob("lint/*/action.yml"), *root.glob("workflow/*/action.yml"), *root.glob("maintenance/*/action.yml")]):
-        if path.parent.parent.name == 'workflow' and not (path.parent / 'Containerfile').exists():
+    for path in sorted([*root.glob("steps/*/*/action.yml"), *root.glob("oci/*/action.yml"), *root.glob("security/*/action.yml"), *root.glob("check/*/action.yml"), *root.glob("lint/*/action.yml"), *root.glob("workflow/*/action.yml"), *root.glob("maintenance/*/action.yml")]):
+        if (path.parent.parent.name == 'workflow' or path.is_relative_to(root / 'steps')) and not (path.parent / 'Containerfile').exists():
             continue
         image, reference = image_reference(path)
         expected = path.parent.parent.name+'-'+path.parent.name
@@ -66,7 +66,7 @@ def image_reference(path):
     if match:
         reference = match[1]
         return reference.rsplit('/', 1)[-1].split(':')[0].split('@')[0], reference
-    if not re.search(r'^  image: Containerfile$', text, re.M) or not re.search(r'^  using: docker$', text, re.M):
+    if not re.search(r'^  image: (?:Containerfile|Dockerfile)$', text, re.M) or not re.search(r'^  using: docker$', text, re.M):
         raise ValueError(f'{path}: missing Docker image reference')
     image = path.parent.parent.name + '-' + path.parent.name
     if (path.parent / 'Containerfile').is_symlink():
@@ -83,7 +83,7 @@ def pinned_metadata(path, reference):
     _, previous = image_reference(path)
     text = path.read_text()
     if not previous:
-        return text.replace('  image: Containerfile\n', '  image: docker://' + reference + '\n', 1)
+        return text.replace('  image: Dockerfile\n', '  image: Containerfile\n').replace('  image: Containerfile\n', '  image: docker://' + reference + '\n', 1)
     return IMAGE.sub(lambda match: match[0].replace(match[1], reference), text)
 
 
@@ -109,7 +109,7 @@ def release_metadata_commit(before, head, root=ROOT):
         paths = revision('diff', '--name-only', '--no-renames', '-z', before, head, '--').strip('\0').split('\0')
         def normalize(text):
             text = IMAGE.sub(lambda m: m[0].split(': docker://', 1)[0]+': <catalog-image>', text)
-            return text.replace('  image: Containerfile\n', '  image: <catalog-image>\n')
+            return text.replace('  image: Dockerfile\n', '  image: Containerfile\n').replace('  image: Containerfile\n', '  image: <catalog-image>\n')
         changed = False
         for path in paths:
             if path == 'CHANGELOG.md':
