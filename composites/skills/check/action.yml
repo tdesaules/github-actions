@@ -58,7 +58,7 @@ runs:
     uses: tdesaules/github-actions/steps/check/workflow-components@3cf0e1e1a23bfaa33155a8f974d8da17ae496f24
   - name: Resolve event and affected sources
     id: plan
-    uses: tdesaules/github-actions/steps/skills/plan@3cf0e1e1a23bfaa33155a8f974d8da17ae496f24
+    uses: tdesaules/github-actions/steps/skills/plan@cb981a4c1d1366f0d64ce0c8ae655909f4a603cf
     with:
       before: ${{ inputs.before }}
       recovery-tag: ${{ inputs.recovery-tag }}
@@ -81,7 +81,7 @@ runs:
   - name: Validate tracked sources
     uses: tdesaules/github-actions/steps/check/source@3cf0e1e1a23bfaa33155a8f974d8da17ae496f24
     with:
-      before: ${{ steps.plan.outputs.tag == '' && steps.plan.outputs.before || '' }}
+      before: ${{ steps.plan.outputs.full-checks == 'false' && steps.plan.outputs.before || '' }}
   - name: Check repository links and release configuration
     uses: tdesaules/github-actions/steps/skills/validate@3cf0e1e1a23bfaa33155a8f974d8da17ae496f24
   - name: Run validator, repository and release regression suites
