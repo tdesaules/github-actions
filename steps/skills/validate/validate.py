@@ -202,7 +202,11 @@ def check(root, name):
         markdown.update(directory.rglob("*.md"))
     for path in sorted(markdown):
         errors.extend(f"{path.relative_to(root)}: {error}" for error in local_link_errors(path, root))
-    return {"valid": not errors, "skills": len(skills), "errors": errors}
+    return {
+        "valid": not errors, "scope": name or "repository",
+        "skills_discovered": len(list(root.glob("*/SKILL.md"))),
+        "skills_validated_here": len(skills), "errors": errors,
+    }
 
 
 def main():

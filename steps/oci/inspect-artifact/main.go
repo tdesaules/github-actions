@@ -158,6 +158,26 @@ func main() {
 	if name != "" && versions[name] == "" {
 		log.Fatal("unknown component")
 	}
+	if name == "" && os.Getenv("COMPONENTS") == "" {
+		var choices []string
+		for _, n := range keys {
+			if selected[n] {
+				choices = append(choices, n)
+			}
+		}
+		text := fmt.Sprintf("### Qualification plan\n\nSource: `%s` · %d discovered · %d selected · %d publication jobs\n\n",
+			target, len(keys), len(choices), len(rows))
+		if len(choices) > 0 {
+			text += "Selected: " + strings.Join(choices, ", ") + "\n"
+		}
+		fmt.Print(text)
+		if path := os.Getenv("GITHUB_STEP_SUMMARY"); path != "" {
+			if file, err := os.OpenFile(path, os.O_APPEND|os.O_WRONLY, 0600); err == nil {
+				fmt.Fprint(file, text)
+				file.Close()
+			}
+		}
+	}
 	f, e := os.OpenFile(os.Getenv("GITHUB_OUTPUT"), os.O_APPEND|os.O_WRONLY, 0600)
 	if e != nil {
 		log.Fatal(e)

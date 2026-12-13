@@ -1,5 +1,5 @@
 name: skills-tests
-description: Run the portable validator test suite
+description: Run portable, repository and release integration suites on the selected checkout
 runs:
   using: docker
   image: Dockerfile

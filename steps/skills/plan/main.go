@@ -125,7 +125,7 @@ func classify(files, changes []string, all bool) (map[string][]string, map[strin
 	for _, p := range changes {
 		selected[p] = true
 		affected[strings.SplitN(p, "/", 2)[0]] = true
-		if strings.HasPrefix(p, "skill/scripts/") || strings.HasPrefix(p, ".github/workflows/") || strings.HasPrefix(p, "tests/") {
+		if strings.HasPrefix(p, "skill/scripts/") || strings.HasPrefix(p, ".github/workflows/") {
 			affected["*"] = true
 		}
 	}
@@ -201,7 +201,8 @@ func main() {
 		log.Fatal(e)
 	}
 	defer f.Close()
-	for k, v := range map[string]any{"target": target, "tag": tag, "before": before, "lint": lint, "has-lint": strconv.FormatBool(len(lint) > 0), "sources": sources, "versions": values} {
+	testSuite := tag != "" || affected["*"] || affected["tests"] || affected[".github"] || affected["skill"] || affected["cliff.toml"] || len(sources) > 0
+	for k, v := range map[string]any{"target": target, "tag": tag, "before": before, "lint": lint, "has-lint": strconv.FormatBool(len(lint) > 0), "test-suite": testSuite, "sources": sources, "versions": values} {
 		s, ok := v.(string)
 		if !ok {
 			b, _ := json.Marshal(v)

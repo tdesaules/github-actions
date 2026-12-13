@@ -6,6 +6,8 @@ inputs:
   recovery-tag:
     description: Existing tag for manual recovery
 outputs:
+  test-suite:
+    description: Run shared validator and repository tests once
   target:
     description: Catalog commit ID
   tag:

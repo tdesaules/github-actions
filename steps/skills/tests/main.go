@@ -12,10 +12,17 @@ func main() {
 		fmt.Println("skills-tests 1")
 		return
 	}
-	cmd := exec.Command("python3", "-B", "-m", "unittest", "discover", "-s", "skill/scripts")
-	cmd.Stdout = os.Stdout
-	cmd.Stderr = os.Stderr
-	if e := cmd.Run(); e != nil {
-		log.Fatal(e)
+	// Execute once in check, on the selected checkout, not on each packaged
+	// component's potentially older source revision.
+	for _, args := range [][]string{
+		{"-B", "tests/run.py"},
+		{"-B", "-m", "unittest", "discover", "-s", "tests/integration", "-v"},
+	} {
+		cmd := exec.Command("python3", args...)
+		cmd.Stdout = os.Stdout
+		cmd.Stderr = os.Stderr
+		if err := cmd.Run(); err != nil {
+			log.Fatal(err)
+		}
 	}
 }
