@@ -18,39 +18,39 @@ runs:
       fetch-depth: '0'
   - name: Lint actionlint
     if: ${{ !cancelled() && fromJSON(inputs.lint).actionlint != null }}
-    uses: tdesaules/github-actions/steps/lint/actionlint@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    uses: tdesaules/github-actions/steps/lint/actionlint@df88094c33d2d50bb9d7189697fb87f65ac9e31d
     with:
       files: ${{ toJSON(fromJSON(inputs.lint).actionlint) }}
   - name: Lint json
     if: ${{ !cancelled() && fromJSON(inputs.lint).json != null }}
-    uses: tdesaules/github-actions/steps/lint/json@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    uses: tdesaules/github-actions/steps/lint/json@df88094c33d2d50bb9d7189697fb87f65ac9e31d
     with:
       files: ${{ toJSON(fromJSON(inputs.lint).json) }}
   - name: Lint markdownlint
     if: ${{ !cancelled() && fromJSON(inputs.lint).markdownlint != null }}
-    uses: tdesaules/github-actions/steps/lint/markdownlint@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    uses: tdesaules/github-actions/steps/lint/markdownlint@df88094c33d2d50bb9d7189697fb87f65ac9e31d
     with:
       files: ${{ toJSON(fromJSON(inputs.lint).markdownlint) }}
   - name: Lint python
     if: ${{ !cancelled() && fromJSON(inputs.lint).python != null }}
-    uses: tdesaules/github-actions/steps/lint/python@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    uses: tdesaules/github-actions/steps/lint/python@df88094c33d2d50bb9d7189697fb87f65ac9e31d
     with:
       files: ${{ toJSON(fromJSON(inputs.lint).python) }}
   - name: Lint renovate
     if: ${{ !cancelled() && fromJSON(inputs.lint).renovate != null }}
-    uses: tdesaules/github-actions/steps/lint/renovate@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    uses: tdesaules/github-actions/steps/lint/renovate@df88094c33d2d50bb9d7189697fb87f65ac9e31d
   - name: Lint shellcheck
     if: ${{ !cancelled() && fromJSON(inputs.lint).shellcheck != null }}
-    uses: tdesaules/github-actions/steps/lint/shellcheck@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    uses: tdesaules/github-actions/steps/lint/shellcheck@df88094c33d2d50bb9d7189697fb87f65ac9e31d
     with:
       files: ${{ toJSON(fromJSON(inputs.lint).shellcheck) }}
   - name: Lint toml
     if: ${{ !cancelled() && fromJSON(inputs.lint).toml != null }}
-    uses: tdesaules/github-actions/steps/lint/toml@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    uses: tdesaules/github-actions/steps/lint/toml@df88094c33d2d50bb9d7189697fb87f65ac9e31d
     with:
       files: ${{ toJSON(fromJSON(inputs.lint).toml) }}
   - name: Lint yaml
     if: ${{ !cancelled() && fromJSON(inputs.lint).yaml != null }}
-    uses: tdesaules/github-actions/steps/lint/yaml@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    uses: tdesaules/github-actions/steps/lint/yaml@df88094c33d2d50bb9d7189697fb87f65ac9e31d
     with:
       files: ${{ toJSON(fromJSON(inputs.lint).yaml) }}

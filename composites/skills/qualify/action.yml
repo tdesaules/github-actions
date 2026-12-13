@@ -20,21 +20,21 @@ runs:
       persist-credentials: 'false'
       fetch-depth: '0'
   - name: Validate skill, references and evaluations
-    uses: tdesaules/github-actions/steps/skills/validate@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    uses: tdesaules/github-actions/steps/skills/validate@df88094c33d2d50bb9d7189697fb87f65ac9e31d
     with:
       name: ${{ inputs.name }}
   - name: Test the portable validator
     if: ${{ inputs.name == 'skill' }}
-    uses: tdesaules/github-actions/steps/skills/tests@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    uses: tdesaules/github-actions/steps/skills/tests@df88094c33d2d50bb9d7189697fb87f65ac9e31d
   - name: Create deterministic archive
-    uses: tdesaules/github-actions/steps/skills/package@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    uses: tdesaules/github-actions/steps/skills/package@df88094c33d2d50bb9d7189697fb87f65ac9e31d
     with:
       name: ${{ inputs.name }}
       version: ${{ inputs.version }}
       source: ${{ inputs.source }}
   - name: Verify exact members, modes and bytes
     id: qualified
-    uses: tdesaules/github-actions/steps/skills/test-package@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    uses: tdesaules/github-actions/steps/skills/test-package@df88094c33d2d50bb9d7189697fb87f65ac9e31d
     with:
       name: ${{ inputs.name }}
       version: ${{ inputs.version }}
@@ -49,21 +49,21 @@ runs:
   - name: Inventory with Syft
     id: sbom
     continue-on-error: true
-    uses: tdesaules/github-actions/steps/security/new-sbom@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    uses: tdesaules/github-actions/steps/security/new-sbom@df88094c33d2d50bb9d7189697fb87f65ac9e31d
     with:
       source: dir:${{ inputs.name }}
   - name: Report Grype findings
     id: scan
     if: ${{ steps.sbom.outcome == 'success' }}
     continue-on-error: true
-    uses: tdesaules/github-actions/steps/security/test-vulnerabilities@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    uses: tdesaules/github-actions/steps/security/test-vulnerabilities@df88094c33d2d50bb9d7189697fb87f65ac9e31d
     with:
       sbom: sbom.spdx.json
       fail-on: none
   - name: Summarize advisory results
     if: ${{ always() && steps.sbom.outcome != 'skipped' }}
     continue-on-error: true
-    uses: tdesaules/github-actions/steps/workflow/summarize-security@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    uses: tdesaules/github-actions/steps/workflow/summarize-security@df88094c33d2d50bb9d7189697fb87f65ac9e31d
     with:
       subject: ${{ steps.qualified.outputs.sha256 }}
       sbom-outcome: ${{ steps.sbom.outcome }}

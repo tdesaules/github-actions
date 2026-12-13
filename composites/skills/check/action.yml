@@ -51,16 +51,16 @@ runs:
       persist-credentials: 'false'
       fetch-depth: '0'
   - name: Verify explicit component jobs
-    uses: tdesaules/github-actions/steps/check/workflow-components@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    uses: tdesaules/github-actions/steps/check/workflow-components@df88094c33d2d50bb9d7189697fb87f65ac9e31d
   - name: Resolve event and affected sources
     id: plan
-    uses: tdesaules/github-actions/steps/skills/plan@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    uses: tdesaules/github-actions/steps/skills/plan@df88094c33d2d50bb9d7189697fb87f65ac9e31d
     with:
       before: ${{ inputs.before }}
       recovery-tag: ${{ inputs.recovery-tag }}
   - name: Validate commit scopes
     if: ${{ steps.plan.outputs.tag == '' }}
-    uses: tdesaules/github-actions/steps/check/commit-messages@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    uses: tdesaules/github-actions/steps/check/commit-messages@df88094c33d2d50bb9d7189697fb87f65ac9e31d
     with:
       before: ${{ steps.plan.outputs.before }}
   - name: Checkout exact revision
@@ -71,14 +71,14 @@ runs:
       persist-credentials: 'false'
       fetch-depth: '0'
   - name: Validate tracked sources
-    uses: tdesaules/github-actions/steps/check/source@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    uses: tdesaules/github-actions/steps/check/source@df88094c33d2d50bb9d7189697fb87f65ac9e31d
     with:
       before: ${{ steps.plan.outputs.tag == '' && steps.plan.outputs.before || '' }}
   - name: Check repository links and release configuration
-    uses: tdesaules/github-actions/steps/skills/validate@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    uses: tdesaules/github-actions/steps/skills/validate@df88094c33d2d50bb9d7189697fb87f65ac9e31d
   - name: Select components and verify OCI identities
     id: registry
-    uses: tdesaules/github-actions/steps/oci/inspect-artifact@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    uses: tdesaules/github-actions/steps/oci/inspect-artifact@df88094c33d2d50bb9d7189697fb87f65ac9e31d
     with:
       target: ${{ steps.plan.outputs.target }}
       tag: ${{ steps.plan.outputs.tag }}

@@ -12,7 +12,7 @@ runs:
   steps:
   - name: Require main
     id: policy
-    uses: tdesaules/github-actions/steps/check/test-maintenance-event@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    uses: tdesaules/github-actions/steps/check/test-maintenance-event@df88094c33d2d50bb9d7189697fb87f65ac9e31d
   - name: Checkout exact revision
     uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
     with:
@@ -30,40 +30,40 @@ runs:
       repositories: ${{ github.event.repository.name }}
   - name: Renovate
     if: ${{ !cancelled() && steps.bot.outcome == 'success' }}
-    uses: tdesaules/github-actions/steps/maintenance/update-dependencies@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    uses: tdesaules/github-actions/steps/maintenance/update-dependencies@df88094c33d2d50bb9d7189697fb87f65ac9e31d
     with:
       repository: ${{ github.repository }}
       token: ${{ steps.bot.outputs.token }}
   - name: Select documentation
     id: docs
     if: ${{ !cancelled() && steps.policy.outcome == 'success' }}
-    uses: tdesaules/github-actions/steps/workflow/get-changed-files@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    uses: tdesaules/github-actions/steps/workflow/get-changed-files@df88094c33d2d50bb9d7189697fb87f65ac9e31d
     with:
       full: 'true'
   - name: Check links
     if: ${{ !cancelled() && steps.docs.outputs.lychee-changed == 'true' }}
-    uses: tdesaules/github-actions/steps/lint/lychee@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    uses: tdesaules/github-actions/steps/lint/lychee@df88094c33d2d50bb9d7189697fb87f65ac9e31d
     with:
       files: ${{ steps.docs.outputs.lychee-files }}
   - name: Inventory with Syft
     id: sbom
     if: ${{ !cancelled() && steps.policy.outcome == 'success' }}
     continue-on-error: true
-    uses: tdesaules/github-actions/steps/security/new-sbom@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    uses: tdesaules/github-actions/steps/security/new-sbom@df88094c33d2d50bb9d7189697fb87f65ac9e31d
     with:
       source: dir:.
   - name: Report Grype findings
     id: scan
     if: ${{ steps.sbom.outcome == 'success' }}
     continue-on-error: true
-    uses: tdesaules/github-actions/steps/security/test-vulnerabilities@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    uses: tdesaules/github-actions/steps/security/test-vulnerabilities@df88094c33d2d50bb9d7189697fb87f65ac9e31d
     with:
       sbom: sbom.spdx.json
       fail-on: none
   - name: Summarize advisory results
     if: ${{ always() && steps.sbom.outcome != 'skipped' }}
     continue-on-error: true
-    uses: tdesaules/github-actions/steps/workflow/summarize-security@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    uses: tdesaules/github-actions/steps/workflow/summarize-security@df88094c33d2d50bb9d7189697fb87f65ac9e31d
     with:
       subject: git:${{ github.sha }}
       sbom-outcome: ${{ steps.sbom.outcome }}

@@ -42,7 +42,7 @@ runs:
       path: qualified
   - name: Verify all digests against catalog and receipts
     id: inventory
-    uses: tdesaules/github-actions/steps/oci/inspect-artifact@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    uses: tdesaules/github-actions/steps/oci/inspect-artifact@df88094c33d2d50bb9d7189697fb87f65ac9e31d
     with:
       versions: ${{ inputs.versions }}
       sources: ${{ inputs.sources }}
@@ -52,7 +52,7 @@ runs:
       components: ${{ inputs.components }}
       gh-token: ${{ inputs.token }}
   - name: Create or update GitHub Release
-    uses: tdesaules/github-actions/steps/skills/release@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    uses: tdesaules/github-actions/steps/skills/release@df88094c33d2d50bb9d7189697fb87f65ac9e31d
     with:
       target: ${{ inputs.target }}
       tag: ${{ inputs.tag }}

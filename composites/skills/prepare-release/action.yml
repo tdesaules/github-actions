@@ -18,7 +18,7 @@ runs:
       fetch-depth: '0'
   - name: Calculate and stage versions and release notes
     id: prepare
-    uses: tdesaules/github-actions/steps/skills/prepare@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    uses: tdesaules/github-actions/steps/skills/prepare@df88094c33d2d50bb9d7189697fb87f65ac9e31d
   - name: Mint repository-scoped App token
     id: bot
     if: ${{ steps.prepare.outputs.tag != '' }}
@@ -31,7 +31,7 @@ runs:
       permission-contents: write
   - name: Commit and push annotated tag atomically
     if: ${{ steps.prepare.outputs.tag != '' }}
-    uses: tdesaules/github-actions/steps/git/push-release@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    uses: tdesaules/github-actions/steps/git/push-release@df88094c33d2d50bb9d7189697fb87f65ac9e31d
     with:
       tag: ${{ steps.prepare.outputs.tag }}
       app-token: ${{ steps.bot.outputs.token }}
