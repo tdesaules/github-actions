@@ -1,0 +1,86 @@
+name: Maintain repository dependencies and links
+description: Maintain repository dependencies and links using pinned catalog steps
+inputs:
+  app-id:
+    description: Shared GitHub App ID
+    required: true
+  private-key:
+    description: Shared App PEM key, passed only to the token action
+    required: true
+runs:
+  using: composite
+  steps:
+  - name: Require main
+    id: policy
+    uses: tdesaules/github-actions/steps/check/test-maintenance-event@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+  - name: Checkout exact revision
+    uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+    with:
+      ref: ${{ github.sha }}
+      persist-credentials: 'false'
+      fetch-depth: '0'
+  - name: Mint repository-scoped App token
+    id: bot
+    if: ${{ !cancelled() && steps.policy.outcome == 'success' }}
+    uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
+    with:
+      app-id: ${{ inputs.app-id }}
+      private-key: ${{ inputs.private-key }}
+      owner: ${{ github.repository_owner }}
+      repositories: ${{ github.event.repository.name }}
+  - name: Renovate
+    if: ${{ !cancelled() && steps.bot.outcome == 'success' }}
+    uses: tdesaules/github-actions/steps/maintenance/update-dependencies@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    with:
+      repository: ${{ github.repository }}
+      token: ${{ steps.bot.outputs.token }}
+  - name: Select documentation
+    id: docs
+    if: ${{ !cancelled() && steps.policy.outcome == 'success' }}
+    uses: tdesaules/github-actions/steps/workflow/get-changed-files@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    with:
+      full: 'true'
+  - name: Check links
+    if: ${{ !cancelled() && steps.docs.outputs.lychee-changed == 'true' }}
+    uses: tdesaules/github-actions/steps/lint/lychee@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    with:
+      files: ${{ steps.docs.outputs.lychee-files }}
+  - name: Inventory with Syft
+    id: sbom
+    if: ${{ !cancelled() && steps.policy.outcome == 'success' }}
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/security/new-sbom@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    with:
+      source: dir:.
+  - name: Report Grype findings
+    id: scan
+    if: ${{ steps.sbom.outcome == 'success' }}
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/security/test-vulnerabilities@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    with:
+      sbom: sbom.spdx.json
+      fail-on: none
+  - name: Summarize advisory results
+    if: ${{ always() && steps.sbom.outcome != 'skipped' }}
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/workflow/summarize-security@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    with:
+      subject: git:${{ github.sha }}
+      sbom-outcome: ${{ steps.sbom.outcome }}
+      scan-outcome: ${{ steps.scan.outcome }}
+      sbom: sbom.spdx.json
+      report: grype.json
+      output: summary.json
+  - name: Retain security-maintenance
+    if: ${{ always() && steps.sbom.outcome != 'skipped' }}
+    continue-on-error: true
+    uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+    with:
+      name: security-maintenance
+      path: 'sbom.spdx.json
+
+        grype.json
+
+        summary.json'
+      overwrite: 'true'
+      if-no-files-found: error

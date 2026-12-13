@@ -1,0 +1,37 @@
+name: Prepare a catalog version
+description: Prepare a catalog version using pinned catalog steps
+inputs:
+  app-id:
+    description: Shared GitHub App ID
+    required: true
+  private-key:
+    description: Shared App PEM key, passed only to the token action
+    required: true
+runs:
+  using: composite
+  steps:
+  - name: Checkout exact revision
+    uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+    with:
+      ref: ${{ github.sha }}
+      persist-credentials: 'false'
+      fetch-depth: '0'
+  - name: Calculate and stage versions and release notes
+    id: prepare
+    uses: tdesaules/github-actions/steps/skills/prepare@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+  - name: Mint repository-scoped App token
+    id: bot
+    if: ${{ steps.prepare.outputs.tag != '' }}
+    uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
+    with:
+      app-id: ${{ inputs.app-id }}
+      private-key: ${{ inputs.private-key }}
+      owner: ${{ github.repository_owner }}
+      repositories: ${{ github.event.repository.name }}
+      permission-contents: write
+  - name: Commit and push annotated tag atomically
+    if: ${{ steps.prepare.outputs.tag != '' }}
+    uses: tdesaules/github-actions/steps/git/push-release@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    with:
+      tag: ${{ steps.prepare.outputs.tag }}
+      app-token: ${{ steps.bot.outputs.token }}

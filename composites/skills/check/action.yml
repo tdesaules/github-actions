@@ -1,0 +1,87 @@
+name: Plan and check a skill collection
+description: Plan and check a skill collection using pinned catalog steps
+inputs:
+  before:
+    description: Previous push SHA
+    required: false
+  recovery-tag:
+    description: Existing catalog version for recovery on main
+    required: false
+  token:
+    description: Job-scoped GitHub token
+    required: true
+outputs:
+  target:
+    description: Catalog commit ID
+    value: ${{ steps.plan.outputs.target }}
+  tag:
+    description: Stable catalog version
+    value: ${{ steps.plan.outputs.tag }}
+  sources:
+    description: JSON map of original source revisions
+    value: ${{ steps.plan.outputs.sources }}
+  versions:
+    description: JSON map of skill versions
+    value: ${{ steps.plan.outputs.versions }}
+  lint:
+    description: JSON lists of files selected by the planner
+    value: ${{ steps.plan.outputs.lint }}
+  has-lint:
+    description: Whether static checks are selected
+    value: ${{ steps.plan.outputs.has-lint }}
+  components:
+    description: JSON map of selected jobs
+    value: ${{ steps.registry.outputs.components }}
+  reused:
+    description: JSON map of verified existing GHCR references
+    value: ${{ steps.registry.outputs.reused }}
+  matrix:
+    description: Publication matrix JSON
+    value: ${{ steps.registry.outputs.matrix }}
+  publish:
+    description: Whether publishing is selected
+    value: ${{ steps.registry.outputs.publish }}
+runs:
+  using: composite
+  steps:
+  - name: Checkout exact revision
+    uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+    with:
+      ref: ${{ github.sha }}
+      persist-credentials: 'false'
+      fetch-depth: '0'
+  - name: Verify explicit component jobs
+    uses: tdesaules/github-actions/steps/check/workflow-components@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+  - name: Resolve event and affected sources
+    id: plan
+    uses: tdesaules/github-actions/steps/skills/plan@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    with:
+      before: ${{ inputs.before }}
+      recovery-tag: ${{ inputs.recovery-tag }}
+  - name: Validate commit scopes
+    if: ${{ steps.plan.outputs.tag == '' }}
+    uses: tdesaules/github-actions/steps/check/commit-messages@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    with:
+      before: ${{ steps.plan.outputs.before }}
+  - name: Checkout exact revision
+    if: ${{ github.event_name == 'workflow_dispatch' }}
+    uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+    with:
+      ref: ${{ steps.plan.outputs.target }}
+      persist-credentials: 'false'
+      fetch-depth: '0'
+  - name: Validate tracked sources
+    uses: tdesaules/github-actions/steps/check/source@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    with:
+      before: ${{ steps.plan.outputs.tag == '' && steps.plan.outputs.before || '' }}
+  - name: Check repository links and release configuration
+    uses: tdesaules/github-actions/steps/skills/validate@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+  - name: Select components and verify OCI identities
+    id: registry
+    uses: tdesaules/github-actions/steps/oci/inspect-artifact@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    with:
+      target: ${{ steps.plan.outputs.target }}
+      tag: ${{ steps.plan.outputs.tag }}
+      sources: ${{ steps.plan.outputs.sources }}
+      versions: ${{ steps.plan.outputs.versions }}
+      gh-token: ${{ inputs.token }}

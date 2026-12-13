@@ -1,0 +1,86 @@
+name: Qualify one skill
+description: Qualify one skill using pinned catalog steps
+inputs:
+  name:
+    description: Skill directory name
+    required: true
+  version:
+    description: Individual skill version
+    required: true
+  source:
+    description: Original Git source ID
+    required: true
+runs:
+  using: composite
+  steps:
+  - name: Checkout exact revision
+    uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+    with:
+      ref: ${{ inputs.source }}
+      persist-credentials: 'false'
+      fetch-depth: '0'
+  - name: Validate skill, references and evaluations
+    uses: tdesaules/github-actions/steps/skills/validate@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    with:
+      name: ${{ inputs.name }}
+  - name: Test the portable validator
+    if: ${{ inputs.name == 'skill' }}
+    uses: tdesaules/github-actions/steps/skills/tests@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+  - name: Create deterministic archive
+    uses: tdesaules/github-actions/steps/skills/package@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    with:
+      name: ${{ inputs.name }}
+      version: ${{ inputs.version }}
+      source: ${{ inputs.source }}
+  - name: Verify exact members, modes and bytes
+    id: qualified
+    uses: tdesaules/github-actions/steps/skills/test-package@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    with:
+      name: ${{ inputs.name }}
+      version: ${{ inputs.version }}
+      source: ${{ inputs.source }}
+  - name: Retain qualified-${{ inputs.name }}
+    uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+    with:
+      name: qualified-${{ inputs.name }}
+      path: packages/
+      overwrite: 'true'
+      if-no-files-found: error
+  - name: Inventory with Syft
+    id: sbom
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/security/new-sbom@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    with:
+      source: dir:${{ inputs.name }}
+  - name: Report Grype findings
+    id: scan
+    if: ${{ steps.sbom.outcome == 'success' }}
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/security/test-vulnerabilities@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    with:
+      sbom: sbom.spdx.json
+      fail-on: none
+  - name: Summarize advisory results
+    if: ${{ always() && steps.sbom.outcome != 'skipped' }}
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/workflow/summarize-security@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    with:
+      subject: ${{ steps.qualified.outputs.sha256 }}
+      sbom-outcome: ${{ steps.sbom.outcome }}
+      scan-outcome: ${{ steps.scan.outcome }}
+      sbom: sbom.spdx.json
+      report: grype.json
+      output: summary.json
+  - name: Retain security-${{ inputs.name }}
+    if: ${{ always() && steps.sbom.outcome != 'skipped' }}
+    continue-on-error: true
+    uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+    with:
+      name: security-${{ inputs.name }}
+      path: 'sbom.spdx.json
+
+        grype.json
+
+        summary.json'
+      overwrite: 'true'
+      if-no-files-found: error

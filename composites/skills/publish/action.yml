@@ -1,0 +1,94 @@
+name: Publish one qualified archive
+description: Publish one qualified archive using pinned catalog steps
+inputs:
+  name:
+    description: Skill directory name
+    required: true
+  version:
+    description: Individual skill version
+    required: true
+  source:
+    description: Original Git source ID
+    required: true
+  versions:
+    description: JSON map of skill versions
+    required: true
+  sources:
+    description: JSON map of original source revisions
+    required: true
+  tag:
+    description: Stable catalog version
+    required: true
+  target:
+    description: Catalog commit ID
+    required: true
+  reused:
+    description: JSON map of verified existing GHCR references
+    required: true
+  token:
+    description: Job-scoped GitHub token
+    required: true
+runs:
+  using: composite
+  steps:
+  - name: Retrieve the qualified artifact
+    uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+    with:
+      name: qualified-${{ inputs.name }}
+      path: packages
+  - name: Verify qualified receipt and bytes
+    id: qualified
+    uses: tdesaules/github-actions/steps/skills/test-package@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    with:
+      name: ${{ inputs.name }}
+      version: ${{ inputs.version }}
+      source: ${{ inputs.source }}
+  - name: Reject conflicting registry identities
+    id: prior
+    uses: tdesaules/github-actions/steps/oci/inspect-artifact@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    with:
+      versions: ${{ inputs.versions }}
+      sources: ${{ inputs.sources }}
+      tag: ${{ inputs.tag }}
+      target: ${{ inputs.target }}
+      reused: ${{ inputs.reused }}
+      name: ${{ inputs.name }}
+      checksum: ${{ steps.qualified.outputs.sha256 }}
+      gh-token: ${{ inputs.token }}
+  - name: Verify existing publication
+    if: ${{ steps.prior.outputs.existing != '' }}
+    uses: tdesaules/github-actions/steps/oci/get-artifact@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    with:
+      reference: ${{ steps.prior.outputs.existing }}
+      files: ${{ steps.qualified.outputs.files }}
+      output: verified
+      registry-username: ${{ github.actor }}
+      registry-password: ${{ inputs.token }}
+  - name: Publish with ORAS and verify remote bytes
+    id: push
+    if: ${{ steps.prior.outputs.existing == '' }}
+    uses: tdesaules/github-actions/steps/oci/publish-artifact@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    with:
+      directory: packages
+      files: ${{ steps.qualified.outputs.files }}
+      reference: ghcr.io/${{ github.repository }}/${{ inputs.name }}:${{ inputs.version }}
+      artifact-type: application/vnd.tdesaules.agent-skill.v1
+      registry-username: ${{ github.actor }}
+      registry-password: ${{ inputs.token }}
+  - name: Sign with Cosign
+    if: ${{ steps.push.outcome == 'success' }}
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/oci/new-image-signature@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    with:
+      image: ${{ steps.push.outputs.reference }}
+      registry-username: ${{ github.actor }}
+      registry-password: ${{ inputs.token }}
+  - name: Verify signature
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/oci/test-image-signature@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    with:
+      image: ${{ steps.prior.outputs.existing || steps.push.outputs.reference }}
+      identity: https://github.com/${{ github.repository }}/.github/workflows/development.yaml@${{ github.ref }}
+      issuer: https://token.actions.githubusercontent.com
+      registry-username: ${{ github.actor }}
+      registry-password: ${{ inputs.token }}

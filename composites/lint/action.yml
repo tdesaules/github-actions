@@ -1,0 +1,56 @@
+name: Lint selected files
+description: Lint selected files using pinned catalog steps
+inputs:
+  lint:
+    description: JSON lists of files selected by the planner
+    required: true
+  target:
+    description: Catalog commit ID
+    required: true
+runs:
+  using: composite
+  steps:
+  - name: Checkout exact revision
+    uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+    with:
+      ref: ${{ inputs.target }}
+      persist-credentials: 'false'
+      fetch-depth: '0'
+  - name: Lint actionlint
+    if: ${{ !cancelled() && fromJSON(inputs.lint).actionlint != null }}
+    uses: tdesaules/github-actions/steps/lint/actionlint@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    with:
+      files: ${{ toJSON(fromJSON(inputs.lint).actionlint) }}
+  - name: Lint json
+    if: ${{ !cancelled() && fromJSON(inputs.lint).json != null }}
+    uses: tdesaules/github-actions/steps/lint/json@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    with:
+      files: ${{ toJSON(fromJSON(inputs.lint).json) }}
+  - name: Lint markdownlint
+    if: ${{ !cancelled() && fromJSON(inputs.lint).markdownlint != null }}
+    uses: tdesaules/github-actions/steps/lint/markdownlint@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    with:
+      files: ${{ toJSON(fromJSON(inputs.lint).markdownlint) }}
+  - name: Lint python
+    if: ${{ !cancelled() && fromJSON(inputs.lint).python != null }}
+    uses: tdesaules/github-actions/steps/lint/python@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    with:
+      files: ${{ toJSON(fromJSON(inputs.lint).python) }}
+  - name: Lint renovate
+    if: ${{ !cancelled() && fromJSON(inputs.lint).renovate != null }}
+    uses: tdesaules/github-actions/steps/lint/renovate@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+  - name: Lint shellcheck
+    if: ${{ !cancelled() && fromJSON(inputs.lint).shellcheck != null }}
+    uses: tdesaules/github-actions/steps/lint/shellcheck@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    with:
+      files: ${{ toJSON(fromJSON(inputs.lint).shellcheck) }}
+  - name: Lint toml
+    if: ${{ !cancelled() && fromJSON(inputs.lint).toml != null }}
+    uses: tdesaules/github-actions/steps/lint/toml@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    with:
+      files: ${{ toJSON(fromJSON(inputs.lint).toml) }}
+  - name: Lint yaml
+    if: ${{ !cancelled() && fromJSON(inputs.lint).yaml != null }}
+    uses: tdesaules/github-actions/steps/lint/yaml@addc1bedda5b7625c8f5bdb55eecc0501b4b9bd3
+    with:
+      files: ${{ toJSON(fromJSON(inputs.lint).yaml) }}
