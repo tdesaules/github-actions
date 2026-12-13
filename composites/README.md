@@ -14,7 +14,7 @@ one script. Step-level diagnostics appear inside the job's composite log.
 | `skills/qualify` | Validate one original skill revision, upload `qualified-<name>` and separate advisory reports |
 | `skills/publish` | Match the qualified receipt, verify existing bytes or publish via ORAS with package write and optional OIDC |
 | `skills/release` | Verify receipts and registry digests before writing the global release |
-| `skills/prepare-release` | Stage version metadata; mint a repository App token only for an atomic version commit and tag |
+| `skills/release-prepare` | Stage version metadata; mint a repository App token only for an atomic version commit and tag |
 | `maintenance` | Independently run Renovate, link checks and advisory source scans on main |
 
 Publish the step commit before the composite commit and both before updating

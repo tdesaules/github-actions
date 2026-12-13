@@ -33,6 +33,8 @@
 
 ## Consumer action interfaces
 
+- For compound job IDs and their composite names use `<domain>-<operation>`,
+  e.g. `release-prepare`. Preserve literal component names.
 - Add new fixed-operation Docker actions at `steps/<family>/<operation>` and
   declarative job bundles at `composites/<family>[/<operation>]`. No `run:`
   or local `uses:` in these composites. Keep existing paths compatible.
