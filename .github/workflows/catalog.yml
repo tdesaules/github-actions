@@ -111,7 +111,7 @@ jobs:
         uses: ./lint/markdownlint
         with:
           files: ${{ toJSON(fromJSON(needs.check.outputs.checks).markdownlint) }}
-      - name: Links
+      - name: Local links (offline)
         if: ${{ !cancelled() && toJSON(fromJSON(needs.check.outputs.checks).lychee) != '[]' }}
         uses: ./lint/lychee
         with:

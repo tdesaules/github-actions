@@ -10,7 +10,12 @@ Les linters sont des actions indépendantes sous `lint/` :
 | `lint/yaml` | Syntaxe, clés dupliquées, flux multi-documents |
 | `lint/toml` | Syntaxe et clés dupliquées |
 | `lint/markdownlint` | Markdownlint, chemins explicites |
-| `lint/lychee` | Vérification des liens |
+| `lint/lychee` | Liens locaux bloquants, hors ligne via `lychee.toml` |
+
+Seule la maintenance contacte les sites externes, avec
+`steps/maintenance/check-links`. Les résultats HTTP et les erreurs de l'outil
+sont consultatifs. Le résumé GitHub et l'artefact `external-links` distinguent
+les liens signalés d'un échec de l'analyse.
 
 Chaque action possède son Containerfile, son exécutable Go fixe et son image
 OCI associée. Les références publiées `check-*` sont conservées par digest lors

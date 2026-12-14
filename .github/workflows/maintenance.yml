@@ -41,15 +41,26 @@ jobs:
       - name: Select documentation links
         if: ${{ !cancelled() && steps.policy.outcome == 'success' }}
         id: documents
+        continue-on-error: true
         uses: ./workflow/get-changed-files
         with:
           full: 'true'
-      - name: Lychee
-        if: ${{ !cancelled() && steps.policy.outcome == 'success' && steps.documents.outputs.lychee-changed == 'true' }}
-        uses: ./lint/lychee
+      - name: Check external links (advisory)
+        id: links
+        if: ${{ !cancelled() && steps.documents.outcome == 'success' && steps.documents.outputs.lychee-changed == 'true' }}
+        continue-on-error: true
+        uses: ./steps/maintenance/check-links
         with:
           files: ${{ steps.documents.outputs.lychee-files }}
-          config: lychee.toml
+      - name: Retain external link report
+        if: ${{ !cancelled() && steps.links.outcome != 'skipped' }}
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: external-links
+          path: external-links.json
+          overwrite: 'true'
+          if-no-files-found: warn
       - name: Create shared bot App token
         if: ${{ !cancelled() && steps.policy.outcome == 'success' }}
         id: bot-token

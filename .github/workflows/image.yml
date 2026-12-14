@@ -142,7 +142,7 @@ jobs:
         uses: ./lint/markdownlint
         with:
           files: ${{ needs.check.outputs.markdownlint-files }}
-      - name: Lychee
+      - name: Local links (offline)
         if: ${{ !cancelled() && needs.check.outputs.lychee-changed == 'true' }}
         uses: ./lint/lychee
         with:

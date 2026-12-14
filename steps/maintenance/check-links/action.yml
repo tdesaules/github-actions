@@ -1,0 +1,14 @@
+name: Check external links
+description: Run one advisory Lychee scan and retain document-level HTTP diagnostics
+inputs:
+  files:
+    description: Nonempty JSON array of tracked documentation paths
+    required: true
+  config:
+    description: Optional repository Lychee TOML overrides for external checks
+runs:
+  using: docker
+  image: Dockerfile
+  env:
+    FILES: ${{ inputs.files }}
+    CONFIG: ${{ inputs.config }}

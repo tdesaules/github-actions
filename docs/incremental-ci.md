@@ -7,7 +7,7 @@ commits retain the detector's conservative full-selection fallback.
 
 | Change | Selected work |
 | --- | --- |
-| Documentation only | Markdown and link checks; no image builds or runtime tests |
+| Documentation only | Markdown and offline local links; external HTTP checks only in maintenance |
 | Image recipe or copied build input | Affected images and native AMD64/ARM64 tests |
 | Shared source | Images whose Containerfiles consume that source |
 | Action metadata | Metadata checks and tests against the pinned image |
