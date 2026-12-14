@@ -1,4 +1,4 @@
-FROM docker.io/library/alpine:3.23@sha256:f3d55900449227ae9e237ede521e7b665d53a253b42065ba90b9db9275e198ad AS build
+FROM docker.io/library/alpine:3.23@sha256:469c9ea410b9215eaee7976ba6c0639039b444be8e5d638f7abbada189971eb2 AS build
 RUN apk add --no-cache go=1.25.10-r0
 WORKDIR /src
 COPY main.go ./
@@ -10,7 +10,7 @@ RUN case "$(uname -m)" in \
     wget -qO cliff.tar.gz "https://github.com/orhun/git-cliff/releases/download/v2.14.2/git-cliff-2.14.2-$(uname -m)-unknown-linux-musl.tar.gz" && \
     echo "$sha  cliff.tar.gz" > cliff.sha256 && sha256sum -c cliff.sha256 && tar -xzf cliff.tar.gz --strip-components=1 git-cliff-2.14.2/git-cliff
 
-FROM docker.io/library/alpine:3.23@sha256:f3d55900449227ae9e237ede521e7b665d53a253b42065ba90b9db9275e198ad AS final
+FROM docker.io/library/alpine:3.23@sha256:469c9ea410b9215eaee7976ba6c0639039b444be8e5d638f7abbada189971eb2 AS final
 RUN apk add --no-cache git=2.52.1-r0 \
     && git config --system --add safe.directory /github/workspace
 COPY --from=build /src/git-cliff /usr/local/bin/git-cliff
