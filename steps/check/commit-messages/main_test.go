@@ -60,6 +60,11 @@ func TestReleaseAndRename(t *testing.T) {
 	if err := check(git("rev-parse", "HEAD"), ""); err != nil {
 		t.Fatal(err)
 	}
+	git("rm", "-qr", "beta")
+	git("commit", "-qm", "chore(beta)!: retire beta", "-m", "Remove an obsolete workflow.")
+	if err := check(git("rev-parse", "HEAD"), ""); err != nil {
+		t.Fatal(err)
+	}
 	git("commit", "--allow-empty", "-qm", "chore(release): version 1.2.3", "-m", "Record the catalog snapshot.")
 	sha := git("rev-parse", "HEAD")
 	git("tag", "1.2.3")
