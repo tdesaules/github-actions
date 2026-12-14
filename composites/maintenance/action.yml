@@ -7,6 +7,9 @@ inputs:
   private-key:
     description: Shared App PEM key, passed only to the token action
     required: true
+  link-config:
+    description: Optional repository TOML overrides for external Lychee checks
+    required: false
 runs:
   using: composite
   steps:
@@ -41,14 +44,27 @@ runs:
   - name: Select documentation
     id: docs
     if: ${{ !cancelled() && steps.policy.outcome == 'success' }}
+    continue-on-error: true
     uses: tdesaules/github-actions/steps/workflow/get-changed-files@3cf0e1e1a23bfaa33155a8f974d8da17ae496f24
     with:
       full: 'true'
-  - name: Check links
-    if: ${{ !cancelled() && steps.docs.outputs.lychee-changed == 'true' }}
-    uses: tdesaules/github-actions/steps/lint/lychee@3cf0e1e1a23bfaa33155a8f974d8da17ae496f24
+  - name: Check external links (advisory)
+    id: links
+    if: ${{ !cancelled() && steps.docs.outcome == 'success' && steps.docs.outputs.lychee-changed == 'true' }}
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/maintenance/check-links@7d03fbba5ad1a1e0bb5848de6f56c8e8a14b758e
     with:
       files: ${{ steps.docs.outputs.lychee-files }}
+      config: ${{ inputs.link-config }}
+  - name: Retain external link report
+    if: ${{ !cancelled() && steps.links.outcome != 'skipped' }}
+    continue-on-error: true
+    uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+    with:
+      name: external-links
+      path: external-links.json
+      overwrite: 'true'
+      if-no-files-found: warn
   - name: Inventory with Syft
     id: sbom
     env:
@@ -61,7 +77,7 @@ runs:
       source: dir:.
   - name: Report Grype findings
     id: scan
-    if: ${{ steps.sbom.outcome == 'success' }}
+    if: ${{ !cancelled() && steps.sbom.outcome == 'success' }}
     continue-on-error: true
     uses: tdesaules/github-actions/steps/security/test-vulnerabilities@3cf0e1e1a23bfaa33155a8f974d8da17ae496f24
     with:
