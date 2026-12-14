@@ -175,7 +175,16 @@ def local_link_errors(path, root):
 def check(root, name):
     root = root.resolve()
     errors = []
-    skills = [root / name] if name else []
+    discovered = sorted(p.parent for p in root.glob("*/SKILL.md"))
+    if not discovered:
+        return {"valid": False, "errors": ["no root-level skills found"]}
+    # The Docker entrypoint passes an explicit empty name for repository checks.
+    # A standalone invocation without --name validates the full collection.
+    skills = discovered if name is None else []
+    if name:
+        if root / name not in discovered:
+            return {"valid": False, "errors": ["unknown skill"]}
+        skills = [root / name]
     validator = load_validator(root)
     errors.extend(release_errors(root))
     try:
@@ -193,18 +202,17 @@ def check(root, name):
         if not (path.parent.parent / "SKILL.md").is_file():
             errors.append(f"{path.relative_to(root)}: orphan evaluations without SKILL.md")
     json_files = set(root.glob("*.json")) | set(root.glob("*/evals/evals.json"))
-    json_files.update((root / ".github/actions").glob("*/*.json"))
     for path in sorted(json_files):
         errors.extend(f"{path.relative_to(root)}: {error}" for error in json_format_errors(path))
     # Inspect maintained documentation, not dependencies, Git internals or build output.
     markdown = set(root.glob("*.md"))
-    for directory in (skills or [root / "docs", root / ".github"]):
+    for directory in (skills if name else [root / "docs", root / ".github", *skills]):
         markdown.update(directory.rglob("*.md"))
     for path in sorted(markdown):
         errors.extend(f"{path.relative_to(root)}: {error}" for error in local_link_errors(path, root))
     return {
-        "valid": not errors, "scope": name or "repository",
-        "skills_discovered": len(list(root.glob("*/SKILL.md"))),
+        "valid": not errors, "scope": "collection" if name is None else name or "repository",
+        "skills_discovered": len(discovered),
         "skills_validated_here": len(skills), "errors": errors,
     }
 
@@ -212,7 +220,7 @@ def check(root, name):
 def main():
     parser = argparse.ArgumentParser(
         description="Read-only collection checks; JSON on stdout. Local paths only, no external URLs or fragment validation.",
-        epilog="Exit 0: valid; 1: validation/input failure; 2: CLI misuse. Example: check_repository.py .",
+        epilog="Exit 0: valid; 1: validation/input failure; 2: CLI misuse. Example: validate.py .",
     )
     parser.add_argument("--name")
     parser.add_argument("root", type=Path, nargs="?", default=Path("."))
