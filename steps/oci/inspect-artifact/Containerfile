@@ -3,8 +3,10 @@ RUN apk add --no-cache go=1.25.10-r0
 WORKDIR /src
 COPY steps/oci/inspect-artifact/main.go ./
 RUN CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o /entrypoint main.go
+RUN mkdir -p /runtime/tmp && chmod 1777 /runtime/tmp
 
 FROM scratch AS final
+COPY --from=build /runtime/ /
 COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
 COPY --from=build /entrypoint /entrypoint
 WORKDIR /github/workspace
