@@ -12,7 +12,7 @@ inputs:
     required: true
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-new-catalog-signatures@sha256:22415ae2e3d1fdd67c3a778c353bbe90fd0298bc48df83c52fd1e3ea80860b83
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-new-catalog-signatures@sha256:7d67304b99feb40d6faf244d3100ede216db721d578b8b2d1e7d307a76a9e7b9
   env:
     INPUT_REGISTRY-USERNAME: ${{ inputs.registry-username }}
     INPUT_REGISTRY-PASSWORD: ${{ inputs.registry-password }}
