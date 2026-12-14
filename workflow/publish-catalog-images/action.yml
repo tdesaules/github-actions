@@ -12,7 +12,7 @@ inputs:
     required: true
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-publish-catalog-images@sha256:c81802ccef10312a2c63f5201b7db3d3a2a3816ac0996e6062fa5e7896df12e4
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-publish-catalog-images@sha256:0a2a9efead551118f2f1ace1b2418e181dca58909ef2fe28049bfbc034cf0fab
   env:
     INPUT_REGISTRY-USERNAME: ${{ inputs.registry-username }}
     INPUT_REGISTRY-PASSWORD: ${{ inputs.registry-password }}

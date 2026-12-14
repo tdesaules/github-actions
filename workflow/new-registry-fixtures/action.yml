@@ -19,7 +19,7 @@ outputs:
     description: TLS digest destination transport for publication
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-new-registry-fixtures@sha256:719af9a82dc1c17d02029789295696b563ccb2a7006a1c9846b2add32d9a14fa
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-new-registry-fixtures@sha256:3ef5e079541035beabf5a9dab8a3b6003d9aa2d99904017354bd1c0024f2c826
   args:
     - --directory=${{ inputs.directory }}
     - --seed=${{ inputs.seed }}

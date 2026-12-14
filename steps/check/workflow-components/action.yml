@@ -2,4 +2,4 @@ name: check-workflow-components
 description: Match explicit skill jobs to the checkout inventory
 runs:
   using: docker
-  image: Dockerfile
+  image: docker://ghcr.io/tdesaules/github-actions/check-workflow-components@sha256:3b5a78c2ad2f0fea9c23b22f9715da85219fdd22ea3496d9b977565b265739d5

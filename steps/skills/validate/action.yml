@@ -5,6 +5,6 @@ inputs:
     description: Skill directory name
 runs:
   using: docker
-  image: Dockerfile
+  image: docker://ghcr.io/tdesaules/github-actions/skills-validate@sha256:93ef237976ff84f42f0bf12b9f3ad19b30a2c64cf554ff744f2d822d43879fb7
   env:
     NAME: ${{ inputs.name }}

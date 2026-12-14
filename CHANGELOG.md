@@ -1,5 +1,51 @@
 # Changelog
 
+## 1.12.0
+
+- expose compatible Docker interfaces and skill operations (addc1be)
+
+- compose pinned Docker steps for consumer jobs (1e97ed2)
+
+- validate nested metadata and pin bootstrap packages (df88094)
+
+- select validated step implementations (298fa12)
+
+- name the skills job release-prepare (d7d11fb)
+
+- verify release scopes and report component deltas (2989db2)
+
+- pin scoped preparation and release inventory (90f6f06)
+
+- verify file-level SPDX inventories against archives (a3d13b9)
+
+- scope Git trust to the mounted workspace (2e47f00)
+
+- run repository suites once and report selection (3cf0e1e)
+
+- use Node 24 infrastructure actions in the catalog (4d98bd5)
+
+- qualify once and scan only actionable skill inventories (f4062e5)
+
+- promote verified controls for nested step discovery (f49960b)
+
+- enforce scoped commit messages with a rationale (528f9b8)
+
+- validate branch and release messages on target (4560827)
+
+- plan catalog-only releases and full main checks (cb981a4)
+
+- wire full main checks and catalog-only releases (af201c2)
+
+- test the shipped collection validator directly (1337b1e)
+
+- use the tested validator for both skills checks (6b742c5)
+
+- exercise release and push checks in the catalog (cad478d)
+
+- activate qualified nested image controls (093a816)
+
+- provide a sticky temporary directory in scratch images (256a718)
+
 ## 1.11.0
 
 - retire the Ubuntu runner label bootstrap (1fc25a3)

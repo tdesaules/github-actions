@@ -7,7 +7,7 @@ inputs:
     description: On a tag push, validate only the annotated release commit
 runs:
   using: docker
-  image: Dockerfile
+  image: docker://ghcr.io/tdesaules/github-actions/check-commit-messages@sha256:d1f3360d5f522d5589f07889e95933929c390b415c56c89a6425ed0ce7705039
   env:
     BEFORE: ${{ inputs.before }}
     TAG: ${{ inputs.tag }}

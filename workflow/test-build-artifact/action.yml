@@ -34,7 +34,7 @@ outputs:
     description: Whether the archive matches its expected receipt
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-test-build-artifact@sha256:43dad4553ade0b918b7582ab4124f50184fd2acdc381d48929430aa08c720c33
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-test-build-artifact@sha256:83500c451888648b814081c8e792405fd989048327d09d04be5438f8f371737c
   env:
     QUALIFICATION: ${{ inputs.qualification }}
     TESTED_DIGEST: ${{ inputs.tested-digest }}

@@ -32,7 +32,7 @@ outputs:
     description: Existing immutable reference if present
 runs:
   using: docker
-  image: Dockerfile
+  image: docker://ghcr.io/tdesaules/github-actions/oci-inspect-artifact@sha256:cb398831e3559fc5ecc06a13feca72039a1bd288ca37fe3609f399240b4c8d30
   env:
     VERSIONS: ${{ inputs.versions }}
     SOURCES: ${{ inputs.sources }}

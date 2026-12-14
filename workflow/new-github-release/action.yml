@@ -18,7 +18,7 @@ outputs:
     description: Whether a new release was created
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-new-github-release@sha256:0cc8bd9893706f970b11f3cefba530e157d22df8fc5e0c2b487710ebaf865aae
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-new-github-release@sha256:f84fd310b8787a62389a2fd4509ba12cd565f6a4b9051e7bb4adc398ba1e64ee
   env:
     INPUT_TOKEN: ${{ inputs.token }}
   args:

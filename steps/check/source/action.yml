@@ -5,6 +5,6 @@ inputs:
     description: Previous push SHA
 runs:
   using: docker
-  image: Dockerfile
+  image: docker://ghcr.io/tdesaules/github-actions/check-source@sha256:60f9f5fe63d25b6d526a9720382cfe0bf08673db792217b4ff0a9d263fde183f
   env:
     BEFORE: ${{ inputs.before }}
