@@ -185,8 +185,19 @@ jobs:
       - name: Verify tag catalogue provenance
         if: inputs.mode == 'release'
         uses: ./workflow/test-catalog-publication
+        env:
+          RELEASE_ASSETS: 'true'
         with:
           tag: ${{ github.ref_name }}
+      - name: Transfer verified index and native digests
+        if: inputs.mode == 'release'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: verified-catalog
+          path: .build/verified/catalog.json
+          include-hidden-files: true
+          overwrite: true
+          if-no-files-found: error
       - name: Verify advisory tag signatures
         id: security-signatures-verify-tag
         if: inputs.mode == 'release'
@@ -226,6 +237,7 @@ jobs:
     runs-on: ubuntu-26.04
     permissions:
       contents: write
+      id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -251,10 +263,20 @@ jobs:
         uses: ./workflow/complete-release
         with:
           token: ${{ steps.app.outputs.token }}
-      - name: Publish GitHub Release
+      - name: Download verified image identities
         if: inputs.mode == 'release'
-        uses: ./workflow/new-github-release
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
-          repository: ${{ github.repository }}
-          tag: ${{ github.ref_name }}
+          name: verified-catalog
+          path: verified
+      - name: Download native release reports
+        if: inputs.mode == 'release'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: evidence-*
+          path: reports
+      - name: Publish verified catalog release and assets
+        if: inputs.mode == 'release'
+        uses: ./workflow/catalog-release-assets
+        with:
           token: ${{ github.token }}

@@ -1993,6 +1993,16 @@ jobs:
         with:
           source: oci-archive:.build/${{ matrix.image }}/${{ matrix.arch }}/${{ matrix.rebuild && 'image' || 'scan' }}.oci.tar
           output: .build/${{ matrix.image }}/${{ matrix.arch }}/sbom.spdx.json
+      - name: Generate CycloneDX for the verified tag image
+        id: security-cdx
+        if: inputs.mode == 'release' && matrix.scan
+        continue-on-error: true
+        timeout-minutes: 15
+        uses: ./security/new-sbom
+        with:
+          source: oci-archive:.build/${{ matrix.image }}/${{ matrix.arch }}/scan.oci.tar
+          format: cyclonedx-json
+          output: .build/${{ matrix.image }}/${{ matrix.arch }}/sbom.cdx.json
       - name: Capture candidate package symbols and file hashes
         timeout-minutes: 15
         id: security-sbom
@@ -2076,6 +2086,22 @@ jobs:
             .build/${{ matrix.image }}/${{ matrix.arch }}/metadata.json
           if-no-files-found: error
           include-hidden-files: true
+      - name: Transfer native results for release evidence
+        if: inputs.mode == 'release'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: evidence-${{ matrix.image }}-${{ matrix.arch }}
+          overwrite: true
+          path: |
+            .build/${{ matrix.image }}/${{ matrix.arch }}/runtime-tests.json
+            .build/${{ matrix.image }}/${{ matrix.arch }}/sbom.spdx.json
+            .build/${{ matrix.image }}/${{ matrix.arch }}/sbom.cdx.json
+            .build/${{ matrix.image }}/${{ matrix.arch }}/security-status.json
+            .build/${{ matrix.image }}/${{ matrix.arch }}/grype.json
+            .build/${{ matrix.image }}/${{ matrix.arch }}/grype-db.json
+            .build/${{ matrix.image }}/${{ matrix.arch }}/review-evidence.json
+          include-hidden-files: true
+          if-no-files-found: error
       - name: Retain native test diagnostics
         if: always()
         continue-on-error: true

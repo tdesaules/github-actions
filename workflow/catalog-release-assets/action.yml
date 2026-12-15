@@ -1,0 +1,23 @@
+name: Publish catalog release evidence
+description: Run only on the verified catalog tag checkout after image digest replacement
+inputs:
+  token:
+    description: GitHub job token with contents write permission
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Assemble verified release evidence
+      uses: ./steps/release/evidence
+    - name: Sign release checksums
+      continue-on-error: true
+      uses: ./steps/release/sign-checksums
+    - name: Publish GitHub Release
+      uses: ./workflow/new-github-release
+      env:
+        RELEASE_ASSETS: 'true'
+      with:
+        repository: ${{ github.repository }}
+        tag: ${{ github.ref_name }}
+        notes: release-assets/release-notes.md
+        token: ${{ inputs.token }}
