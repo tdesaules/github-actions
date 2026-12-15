@@ -58,6 +58,18 @@ runs:
     with:
       source: dir:${{ inputs.name }}
       output: syft.spdx.json
+  - name: Generate CycloneDX from the original skill revision
+    if: ${{ !cancelled() && github.ref_type == 'tag' && steps.qualified.outcome == 'success' }}
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/security/new-sbom@df10d45633631007bd00e56227406bf36f84a159
+    env:
+      SYFT_SOURCE_NAME: ${{ inputs.name }}
+      SYFT_SOURCE_VERSION: ${{ inputs.version }}
+      SYFT_FILE_METADATA_SELECTION: all
+    with:
+      source: dir:${{ inputs.name }}
+      format: cyclonedx-json
+      output: sbom.cdx.json
   - name: Bind SPDX inventory to qualified archive
     id: inventory
     if: ${{ steps.sbom.outcome == 'success' }}
@@ -91,6 +103,7 @@ runs:
       path: |
         syft.spdx.json
         sbom.spdx.json
+        sbom.cdx.json
         grype.json
         summary.json
       overwrite: 'true'
