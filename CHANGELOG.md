@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.13.0
+
+- report external links without gating delivery (7d03fbb)
+
+- isolate link reports from maintenance scans (e63b2b7)
+
 ## 1.12.0
 
 - expose compatible Docker interfaces and skill operations (addc1be)
