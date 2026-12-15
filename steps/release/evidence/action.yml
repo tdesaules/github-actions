@@ -1,0 +1,19 @@
+name: Assemble release evidence
+description: Bind verified subjects and qualification reports to the current tag
+inputs:
+  references:
+    description: Optional JSON map of verified OCI references for portable packages
+  versions:
+    description: Package versions keyed by name
+  sources:
+    description: Original package Git revisions
+  components:
+    description: Map of packages qualified by this run
+runs:
+  using: docker
+  image: Containerfile
+  env:
+    REFERENCES: ${{ inputs.references }}
+    VERSIONS: ${{ inputs.versions }}
+    SOURCES: ${{ inputs.sources }}
+    COMPONENTS: ${{ inputs.components }}

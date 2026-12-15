@@ -3,6 +3,7 @@ package main
 import (
 	"flag"
 	"fmt"
+	"github.com/tdesaules/github-actions/shared/catalog"
 	"github.com/tdesaules/github-actions/shared/publication"
 	"github.com/tdesaules/github-actions/shared/workflow"
 	"os"
@@ -19,7 +20,15 @@ func run() error {
 		return err
 	}
 	defer cleanup()
-	_, err = publication.ValidateTagCatalog(*tag)
-	return err
+	state, err := publication.ValidateTagCatalog(*tag)
+	if err != nil || os.Getenv("RELEASE_ASSETS") != "true" {
+		return err
+	}
+	state.Version = *tag
+	state.Revision, err = publication.Revision()
+	if err != nil {
+		return err
+	}
+	return catalog.Write(".build/verified/catalog.json", state)
 }
 func main() { workflow.Main("test-catalog-publication 1", run) }

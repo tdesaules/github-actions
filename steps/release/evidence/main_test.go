@@ -1,0 +1,101 @@
+package main
+
+import (
+	"encoding/json"
+	"os"
+	"strings"
+	"testing"
+)
+
+func TestCatalogEvidence(t *testing.T) {
+	t.Chdir(t.TempDir())
+	for _, arch := range []string{"amd64", "arm64"} {
+		dir := "reports/evidence-example-" + arch
+		if err := os.MkdirAll(dir, 0755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(dir+"/runtime-tests.json", []byte(`[{"name":"check <input>","passed":true}]`), 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.Mkdir("verified", 0755); err != nil {
+		t.Fatal(err)
+	}
+	sha := strings.Repeat("a", 40)
+	digest := "sha256:" + strings.Repeat("b", 64)
+	state := object{"version": "1.0.0", "revision": sha, "images": object{"example": object{"reference": "ghcr.io/a/b/example@" + digest, "published": true, "platforms": object{"amd64": digest, "arm64": digest}}}}
+	data, _ := json.Marshal(state)
+	if err := os.WriteFile("verified/catalog.json", data, 0644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := images("1.0.1", sha); err == nil {
+		t.Fatal("accepted wrong release")
+	}
+	items, err := images("1.0.0", sha)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = render("a/b", "1.0.0", sha, sha, "run", "notes", items); err != nil {
+		t.Fatal(err)
+	}
+	var results suite
+	if err = read(output+"/test-report.json", &results); err != nil || results.Count != 2 {
+		t.Fatal(err, results)
+	}
+	body, err := os.ReadFile(output + "/SHA256SUMS")
+	if err != nil || strings.Contains(string(body), "SHA256SUMS") || !strings.Contains(string(body), "  release-evidence.json") {
+		t.Fatal(err, string(body))
+	}
+	if err = os.WriteFile(items[0].dir+"/runtime-tests.json", []byte(`[{"name":"bad","passed":false}]`), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if items[0].tests(&suite{}, files{}) == nil {
+		t.Fatal("accepted failing qualification")
+	}
+}
+
+func TestSingleReceiptAndReuse(t *testing.T) {
+	t.Chdir(t.TempDir())
+	src := strings.Repeat("a", 40)
+	digest := "sha256:" + strings.Repeat("b", 64)
+	for key, v := range map[string]any{
+		"COMPONENTS": object{"a": true, "b": false}, "VERSIONS": object{"a": "1.0.0", "b": "1.0.0"},
+		"SOURCES": object{"a": src, "b": src}, "REFERENCES": object{"a": "ghcr.io/x/y/a@" + digest, "b": "ghcr.io/x/y/b@" + digest}} {
+		b, _ := json.Marshal(v)
+		t.Setenv(key, string(b))
+	}
+	dir := "qualified/qualified-a"
+	if err := os.MkdirAll(dir, 0755); err != nil {
+		t.Fatal(err)
+	}
+	path := dir + "/a-1.0.0.tar.gz"
+	if err := os.WriteFile(path, []byte("archive"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	sum, _ := hash(path)
+	b, _ := json.Marshal(object{"name": "a", "version": "1.0.0", "source": src, "sha256": sum, "tested": true})
+	if err := os.WriteFile(dir+"/receipt.json", b, 0644); err != nil {
+		t.Fatal(err)
+	}
+	items, err := packages()
+	if err != nil || len(items) != 2 {
+		t.Fatal(err)
+	}
+	b, _ = json.Marshal([]object{{"name": "repository tests", "source": src, "passed": true}})
+	if err = os.WriteFile("repository-tests.json", b, 0644); err != nil {
+		t.Fatal(err)
+	}
+	if err = render("x/y", "1.0.0", src, src, "run", "notes", items); err != nil {
+		t.Fatal(err)
+	}
+	var tests suite
+	if err = read(output+"/test-report.json", &tests); err != nil || tests.Count != 2 {
+		t.Fatal("reused package counted as a test")
+	}
+	if err = os.WriteFile(path, []byte("changed"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = packages(); err == nil {
+		t.Fatal("accepted changed archive")
+	}
+}

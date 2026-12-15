@@ -1,0 +1,5 @@
+name: Sign release checksums
+description: Sign the qualified SHA256SUMS with GitHub OIDC and retain the Sigstore bundle
+runs:
+  using: docker
+  image: Containerfile

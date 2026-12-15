@@ -12,6 +12,8 @@ import (
 	"sort"
 	"strings"
 	"time"
+
+	"github.com/tdesaules/github-actions/shared/binaryrelease"
 )
 
 type release struct {
@@ -164,4 +166,7 @@ func main() {
 		path = fmt.Sprintf("/%d", old.ID)
 	}
 	fmt.Println(api(method, path, body).URL)
+	if err := binaryrelease.AttachEvidence(os.Getenv("GITHUB_REPOSITORY"), os.Getenv("GH_TOKEN"), tag); err != nil {
+		log.Fatal(err)
+	}
 }

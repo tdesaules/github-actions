@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/tdesaules/github-actions/shared/binaryrelease"
 	"github.com/tdesaules/github-actions/shared/publication"
 	"github.com/tdesaules/github-actions/shared/workflow"
 )
@@ -52,6 +53,9 @@ func run() error {
 	}
 	existing.Body.Close()
 	if existing.StatusCode == 200 {
+		if err = binaryrelease.AttachEvidence(*repo, token, *tag); err != nil {
+			return err
+		}
 		return workflow.Output("created", false)
 	}
 	if existing.StatusCode != 404 {
@@ -69,6 +73,9 @@ func run() error {
 	defer response.Body.Close()
 	if response.StatusCode != 201 {
 		return fmt.Errorf("release creation returned HTTP %d", response.StatusCode)
+	}
+	if err = binaryrelease.AttachEvidence(*repo, token, *tag); err != nil {
+		return err
 	}
 	return workflow.Output("created", true)
 }
