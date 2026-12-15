@@ -18,8 +18,7 @@ one script. Step-level diagnostics appear inside the job's composite log.
 | `maintenance` | Independently run Renovate, link checks and advisory source scans on main |
 
 Publish the step commit before the composite commit and both before updating
-consumers. Preserve the commit history (no squash). The initial consumer pin
-uses source bootstrap for new actions. Once their native images are qualified,
-update literal step references to the digest-bearing commit, validate the
-contracts, and repin consumers. Do not roll back shared actions used by older
-repositories. Do not pass App keys into other composites.
+consumers. Preserve the commit history (no squash). Pin each nested step to
+a revision whose `action.yml` references its verified multi-platform GHCR
+digest. Check the metadata at that literal commit, not just at HEAD. Validate
+the contracts and then repin consumers. Do not pass App keys into other composites.

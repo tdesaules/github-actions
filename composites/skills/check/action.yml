@@ -55,10 +55,10 @@ runs:
       persist-credentials: 'false'
       fetch-depth: '0'
   - name: Verify explicit component jobs
-    uses: tdesaules/github-actions/steps/check/workflow-components@3cf0e1e1a23bfaa33155a8f974d8da17ae496f24
+    uses: tdesaules/github-actions/steps/check/workflow-components@df10d45633631007bd00e56227406bf36f84a159
   - name: Resolve event and affected sources
     id: plan
-    uses: tdesaules/github-actions/steps/skills/plan@cb981a4c1d1366f0d64ce0c8ae655909f4a603cf
+    uses: tdesaules/github-actions/steps/skills/plan@df10d45633631007bd00e56227406bf36f84a159
     with:
       before: ${{ inputs.before }}
       recovery-tag: ${{ inputs.recovery-tag }}
@@ -74,22 +74,22 @@ runs:
       persist-credentials: 'false'
       fetch-depth: '0'
   - name: Validate scoped subjects and reason bodies
-    uses: tdesaules/github-actions/steps/check/commit-messages@528f9b8dc5c76bce7f92be52df7589dd7f075754
+    uses: tdesaules/github-actions/steps/check/commit-messages@df10d45633631007bd00e56227406bf36f84a159
     with:
       before: ${{ steps.plan.outputs.before }}
       tag: ${{ steps.plan.outputs.tag }}
   - name: Validate tracked sources
-    uses: tdesaules/github-actions/steps/check/source@3cf0e1e1a23bfaa33155a8f974d8da17ae496f24
+    uses: tdesaules/github-actions/steps/check/source@df10d45633631007bd00e56227406bf36f84a159
     with:
       before: ${{ steps.plan.outputs.full-checks == 'false' && steps.plan.outputs.before || '' }}
   - name: Check repository links and release configuration
-    uses: tdesaules/github-actions/steps/skills/validate@1337b1e634ebfb49ba932713d448aedc914eec53
+    uses: tdesaules/github-actions/steps/skills/validate@df10d45633631007bd00e56227406bf36f84a159
   - name: Run validator, repository and release regression suites
     if: ${{ steps.plan.outputs.test-suite == 'true' }}
-    uses: tdesaules/github-actions/steps/skills/tests@3cf0e1e1a23bfaa33155a8f974d8da17ae496f24
+    uses: tdesaules/github-actions/steps/skills/tests@df10d45633631007bd00e56227406bf36f84a159
   - name: Select components and verify OCI identities
     id: registry
-    uses: tdesaules/github-actions/steps/oci/inspect-artifact@3cf0e1e1a23bfaa33155a8f974d8da17ae496f24
+    uses: tdesaules/github-actions/steps/oci/inspect-artifact@df10d45633631007bd00e56227406bf36f84a159
     with:
       target: ${{ steps.plan.outputs.target }}
       tag: ${{ steps.plan.outputs.tag }}
