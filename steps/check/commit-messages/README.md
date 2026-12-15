@@ -12,4 +12,4 @@ skill folder name for a single skill, `skills` for a coupled multi-skill edit,
 or an allowed repository scope when no skill is touched. These ownership rules
 are specific to `tdesaules/skills`; do not assume other projects use them.
 
-Run `go test ./steps/check/commit-messages` at the catalog root. The source loader uses Dockerfile until the tested native images are pinned.
+Run `go test ./steps/check/commit-messages` at the catalog root.

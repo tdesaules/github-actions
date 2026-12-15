@@ -38,8 +38,8 @@
 - Add new fixed-operation Docker actions at `steps/<family>/<operation>` and
   declarative job bundles at `composites/<family>[/<operation>]`. No `run:`
   or local `uses:` in these composites. Keep existing paths compatible.
-- Read `steps/README.md` for source bootstrap and metadata-only aliases. Build
-  from the root with Containerfile and exercise Dockerfile in the step context.
-  Update the latter together until the reference is pinned. Keep tag validation
+- Read `steps/README.md` for image owners and metadata-only aliases. Build
+  from the root with Containerfile. Consumer composites require published
+  digests; do not duplicate recipes in step-local Dockerfiles. Keep tag validation
   strict. Commit the step changes before pinning their full SHA in composites;
   then commit the composite before pinning it in consumers. Never push automatically.

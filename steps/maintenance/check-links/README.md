@@ -11,5 +11,4 @@ Upload `external-links.json` even on failure. `clean` and `findings` exit zero;
 `tool_error` exits nonzero. Use step-level `continue-on-error` for maintenance.
 Keep local links blocking in the normal lint workflow.
 
-Run `go test ./steps/maintenance/check-links`. The bootstrap Dockerfile uses
-the same checksum-verified static binaries as the catalog Containerfile.
+Run `go test ./steps/maintenance/check-links`.

@@ -1,4 +1,4 @@
-"""Exercise nested discovery and the two supported Docker build contexts."""
+"""Exercise nested discovery and the published consumer step contract."""
 from pathlib import Path
 import sys
 import unittest
@@ -9,7 +9,7 @@ import ci
 
 
 class StepCatalog(unittest.TestCase):
-    def test_owner_and_bootstrap_contexts(self):
+    def test_owner_and_published_steps(self):
         _, owners = ci.discover(ROOT)
         for path in (ROOT / 'steps').glob('*/*/action.yml'):
             directory = path.parent.relative_to(ROOT)
@@ -18,9 +18,11 @@ class StepCatalog(unittest.TestCase):
                 recipe = path.with_name('Containerfile')
                 if recipe.exists():
                     self.assertEqual(owners[image], str(directory))
-                    expected = recipe.read_text().replace(f'COPY {directory}/', 'COPY ')
-                    self.assertEqual(path.with_name('Dockerfile').read_text(), expected)
-                    self.assertIn('image: docker://', ci.pinned_metadata(path, 'ghcr.io/test/' + image + '@sha256:' + 'b'*64))
+                    self.assertFalse(path.with_name('Dockerfile').exists())
+                    if not ref:
+                        # A new owner may be qualified from the root recipe before release.
+                        self.assertIn('  image: Containerfile\n', path.read_text())
+                        continue
                 else:
                     self.assertEqual(owners[image], str(directory.relative_to('steps')))
-                    self.assertIn('@sha256:', ref)
+                self.assertRegex(ref, rf'^ghcr\.io/tdesaules/github-actions/{image}@sha256:[a-f0-9]{{64}}$')
