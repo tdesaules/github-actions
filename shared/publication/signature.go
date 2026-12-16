@@ -1,6 +1,7 @@
 package publication
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -163,7 +164,9 @@ func Verify(directory, tag, repository string) (result error) {
 			return err
 		}
 	}
-	identity := "https://github.com/" + repository + "/.github/workflows/release.yml@refs/heads/main"
+	// Fulcio records the workflow that actually runs the signing job. Keep
+	// historical image.yml identities valid for reused immutable digests.
+	identity := "^" + regexp.QuoteMeta("https://github.com/"+repository+"/.github/workflows/") + `(image\.yml|release\.yml|release\.yaml)@refs/heads/main$`
 	reports := map[string]*signatureResult{}
 	for _, image := range state.Images {
 		for _, reference := range References(image) {
@@ -175,6 +178,7 @@ func Verify(directory, tag, repository string) (result error) {
 			result = err
 		}
 	}()
+	var failures []error
 	for _, owner := range owners {
 		image := state.Images[owner.Name]
 		if state.Image != "" && owner.Name != state.Image {
@@ -183,30 +187,33 @@ func Verify(directory, tag, repository string) (result error) {
 		if !image.Published {
 			return fmt.Errorf("cannot verify unpublished image")
 		}
+		verified := true
 		for _, reference := range References(image) {
 			report := reports[reference]
 			report.Status, report.Reason = "error", "Verification did not complete; see step diagnostics"
-			cmd := exec.Command("cosign", "verify", "--output=json", "--certificate-identity", identity, "--certificate-oidc-issuer", "https://token.actions.githubusercontent.com", reference)
+			cmd := exec.Command("cosign", "verify", "--output=json", "--certificate-identity-regexp", identity, "--certificate-oidc-issuer", "https://token.actions.githubusercontent.com", reference)
 			cmd.Stderr = os.Stderr
 			data, err := cmd.Output()
-			if err != nil {
-				return err
-			}
 			path := filepath.Join(directory, "signatures", owner.Name+"-"+strings.Split(reference, "sha256:")[1]+".json")
-			if err = os.MkdirAll(filepath.Dir(path), 0755); err != nil {
-				return err
+			if err == nil {
+				err = os.MkdirAll(filepath.Dir(path), 0755)
 			}
-			if err = os.WriteFile(path, data, 0644); err != nil {
-				return err
+			if err == nil {
+				err = os.WriteFile(path, data, 0644)
+			}
+			if err != nil {
+				verified = false
+				failures = append(failures, fmt.Errorf("%s: %w", reference, err))
+				continue
 			}
 			report.Status, report.Reason = "verified", ""
 		}
-		image.Signed = true
+		image.Signed = verified
 		if tag == "" {
 			if err = Save(directory, state); err != nil {
 				return err
 			}
 		}
 	}
-	return nil
+	return errors.Join(failures...)
 }

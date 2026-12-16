@@ -103,6 +103,10 @@ func TestSignatureStages(t *testing.T) {
 				t.Fatal("missing platform or index signature", string(data))
 			}
 			err = Verify(directory, "", "fixture/catalog")
+			calls, _ = os.ReadFile(log)
+			if strings.Count(string(calls), "verify --output=json") != 3 || !strings.Contains(string(calls), `--certificate-identity-regexp ^https://github\.com/fixture/catalog/\.github/workflows/(image\.yml|release\.yml|release\.yaml)@refs/heads/main$`) {
+				t.Fatal("expected every digest and exact workflow identity constraints", string(calls))
+			}
 			if (err != nil) != (scenario == "verification-fails") {
 				t.Fatal(err)
 			}

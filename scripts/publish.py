@@ -112,7 +112,7 @@ def main():
                 children = {m['platform']['architecture']: m['digest'] for m in json.loads(index)['manifests']}
                 if set(children) != {'amd64', 'arm64'}:
                     raise ValueError('reused image is missing an architecture')
-                identity = f"https://github.com/{os.environ.get('GITHUB_REPOSITORY', '')}/.github/workflows/main.yml@refs/heads/main"
+                identity = f"https://github.com/{os.environ.get('GITHUB_REPOSITORY', '')}/.github/workflows/{'release.yaml' if (ROOT / '.github/workflows/release.yaml').exists() else 'image.yml'}@refs/heads/main"
                 verified = True
                 for value in [reference, *[reference.split('@')[0]+'@'+d for d in children.values()]]:
                     passed = advisory_call('test-image-signature', {'image': value, 'identity': identity, 'issuer': 'https://token.actions.githubusercontent.com', 'output': f'signatures/{image}-{value.split(":")[-1]}.json'})
@@ -150,7 +150,7 @@ def main():
             verified = False
             if args.sign:
                 verified = True
-                identity = f"https://github.com/{os.environ.get('GITHUB_REPOSITORY', '')}/.github/workflows/main.yml@refs/heads/main"
+                identity = f"https://github.com/{os.environ.get('GITHUB_REPOSITORY', '')}/.github/workflows/{'release.yaml' if (ROOT / '.github/workflows/release.yaml').exists() else 'image.yml'}@refs/heads/main"
                 for value in [*child_digests.values(), digest]:
                     reference = repository+"@"+value
                     advisory_call("new-image-signature", {"image": reference})
