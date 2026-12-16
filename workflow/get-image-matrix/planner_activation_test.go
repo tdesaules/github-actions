@@ -12,6 +12,9 @@ import (
 // substitute an older selector or another run's artifacts.
 func TestPublicationPlannerActivationPreservesVerification(t *testing.T) {
 	data, err := os.ReadFile("../../.github/workflows/image.yml")
+	if os.IsNotExist(err) {
+		data, err = os.ReadFile("../../templates/catalog/image.yml")
+	}
 	if err != nil {
 		t.Fatal(err)
 	}

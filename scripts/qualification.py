@@ -66,7 +66,14 @@ def applies(step, image):
 
 def select(root, actions, paths, before, build_dependency):
     selected = set()
-    workflow_path = '.github/workflows/image.yml' if (root / '.github/workflows/image.yml').exists() else '.github/workflows/main.yml'
+    if (root / '.github/workflows/development.yaml').is_file():
+        if any(not p.endswith(('.md', '.markdown')) and p.startswith(
+                ('.github/workflows/', 'tests/fixtures/', 'workflow/catalog-native/', 'composites/catalog/oci/'))
+               for p in paths):
+            selected.update(actions)
+        workflow_path = 'templates/catalog/image.yml'
+    else:
+        workflow_path = '.github/workflows/image.yml' if (root / '.github/workflows/image.yml').exists() else '.github/workflows/main.yml'
     source = root / workflow_path
     current = parse(source.read_text()) if source.exists() else None
     if current is None:
@@ -89,6 +96,8 @@ def select(root, actions, paths, before, build_dependency):
                 continue
             match = re.search(r'^\s*(?:- )?uses:\s*([^\s]+)', step, re.M)
             helper = match[1].removeprefix('./') if match and match[1].startswith('./') else ''
+            if helper and 'steps/' + helper in actions:
+                helper = 'steps/' + helper
             if helper.startswith('.candidate-actions/'):
                 helper = ''
             for path in paths:

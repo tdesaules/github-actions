@@ -40,6 +40,8 @@ def discover(root=ROOT):
     actions = {}
     owners = {}
     for path in sorted([*root.glob("steps/*/*/action.yml"), *root.glob("oci/*/action.yml"), *root.glob("security/*/action.yml"), *root.glob("check/*/action.yml"), *root.glob("lint/*/action.yml"), *root.glob("workflow/*/action.yml"), *root.glob("maintenance/*/action.yml")]):
+        if not path.is_relative_to(root / 'steps') and (root / 'steps' / path.relative_to(root)).with_name('Containerfile').is_file():
+            continue
         if (path.parent.parent.name == 'workflow' or path.is_relative_to(root / 'steps')) and not (path.parent / 'Containerfile').exists():
             continue
         image, reference = image_reference(path)
@@ -106,13 +108,14 @@ def release_metadata_commit(before, head, root=ROOT):
             return False
         actions, _ = discover(root)
         owners = {directory+'/action.yml': image for directory, image in actions.items()}
+        owners.update({path.removeprefix('steps/'): image for path, image in owners.items() if path.startswith('steps/')})
         paths = revision('diff', '--name-only', '--no-renames', '-z', before, head, '--').strip('\0').split('\0')
         def normalize(text):
             text = IMAGE.sub(lambda m: m[0].split(': docker://', 1)[0]+': <catalog-image>', text)
             return text.replace('  image: Dockerfile\n', '  image: Containerfile\n').replace('  image: Containerfile\n', '  image: <catalog-image>\n')
         changed = False
         for path in paths:
-            if path == 'CHANGELOG.md':
+            if path == 'CHANGELOG.md' or (path.startswith(('steps/', 'composites/')) and path.endswith('/CHANGELOG.md')):
                 continue
             if path not in owners:
                 return False
@@ -123,7 +126,7 @@ def release_metadata_commit(before, head, root=ROOT):
                     re.escape('ghcr.io/tdesaules/github-actions/'+owners[path])+r'@sha256:[a-f0-9]{64}', pin[1]):
                 return False
             changed = True
-        return changed
+        return changed or (subject.startswith('chore(release): version ') and bool(paths))
     except (OSError, ValueError, subprocess.CalledProcessError):
         return False
 
@@ -153,6 +156,8 @@ def unreleased_changes(head, root=ROOT):
 
 def select(paths, full=False, root=ROOT, unreleased=(), rebuild_selected=False, baseline='', before='', qualify_all=False):
     actions, owners = discover(root)
+    if (root / "steps/oci/build-image/Containerfile").exists():
+        paths = ["steps/" + p if "steps/" + str(Path(p).parent) in actions else p for p in paths]
     ignore_paths = {'.containerignore', '.dockerignore'}
     ignore_impacts = {image: True for image in owners}
     if baseline and ignore_paths.intersection([*paths, *unreleased]):

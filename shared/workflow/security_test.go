@@ -54,7 +54,7 @@ func TestSecurityContinuationDoesNotRelaxFunctionalGates(t *testing.T) {
 	}
 	checks := map[string]bool{}
 	for _, file := range []string{"catalog.yml", "image.yml", "maintenance.yml"} {
-		data, err := os.ReadFile("../../.github/workflows/" + file)
+		data, err := sourceGraph(file)
 		if err != nil {
 			t.Fatal(err)
 		}

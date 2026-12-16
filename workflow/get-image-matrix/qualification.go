@@ -12,9 +12,135 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/tdesaules/github-actions/shared/catalog"
 	"github.com/tdesaules/github-actions/shared/workflow"
 	"go.yaml.in/yaml/v3"
 )
+
+// Ensure a directory cannot ship without a job, or be silently omitted from
+// the publication gate. Read the actual caller, not a second component list.
+func validateProducts(components []catalog.Component) error {
+	for _, entry := range []string{"development", "release"} {
+		data, err := os.ReadFile(".github/workflows/" + entry + ".yaml")
+		if err != nil {
+			return err
+		}
+		var graph struct {
+			Jobs map[string]struct {
+				Needs []string
+				If    string
+				Steps []struct {
+					Uses string
+					Run  string
+				}
+			}
+		}
+		if err = yaml.Unmarshal(data, &graph); err != nil {
+			return err
+		}
+		expected := map[string]bool{"check": true, "lint": true, "publish": true}
+		final := "release"
+		if entry == "release" {
+			final = "release-prepare"
+		}
+		expected[final] = true
+		for _, c := range components {
+			if c.Image == "" && entry == "release" {
+				continue
+			}
+			key := c.Scope()
+			expected[key] = true
+			if !strings.Contains(graph.Jobs[key].If, "['"+key+"']") {
+				return fmt.Errorf("%s: wrong selector for %s", entry, key)
+			}
+			for _, gate := range []string{"publish", final} {
+				ok := false
+				for _, need := range graph.Jobs[gate].Needs {
+					if need == key {
+						ok = true
+						break
+					}
+				}
+				if !ok {
+					return fmt.Errorf("%s: %s missing from %s", entry, key, gate)
+				}
+			}
+		}
+		if len(graph.Jobs) != len(expected) {
+			return fmt.Errorf("unexpected %s job count", entry)
+		}
+		for key, j := range graph.Jobs {
+			if !expected[key] || len(j.Steps) != 1 || j.Steps[0].Run != "" || !regexp.MustCompile(`^tdesaules/github-actions/composites/catalog/[a-z-]+@[0-9a-f]{40}$`).MatchString(j.Steps[0].Uses) {
+				return fmt.Errorf("%s: invalid catalog job %s", entry, key)
+			}
+		}
+	}
+	// All custom dependencies are in this repository. Validate the action
+	// contract at the pinned revision even when HEAD has a newer interface.
+	for _, c := range components {
+		if c.Image != "" {
+			continue
+		}
+		data, err := os.ReadFile(c.Directory + "/action.yml")
+		if err != nil {
+			return err
+		}
+		var composite struct {
+			Runs struct {
+				Using string
+				Steps []struct {
+					Uses string
+					Run  string
+					With map[string]string
+				}
+			}
+		}
+		if err = yaml.Unmarshal(data, &composite); err != nil {
+			return err
+		}
+		if composite.Runs.Using != "composite" || len(composite.Runs.Steps) == 0 {
+			return fmt.Errorf("invalid composite %s", c.Directory)
+		}
+		for _, s := range composite.Runs.Steps {
+			path, sha, _ := strings.Cut(s.Uses, "@")
+			if s.Run != "" || !regexp.MustCompile(`^[0-9a-f]{40}$`).MatchString(sha) {
+				return fmt.Errorf("%s: expected pinned uses", c.Directory)
+			}
+			if regexp.MustCompile(`^actions/(checkout|download-artifact|upload-artifact|create-github-app-token)$`).MatchString(path) {
+				continue
+			}
+			if !regexp.MustCompile(`^tdesaules/github-actions/(steps/[a-z0-9-]+/[a-z0-9-]+|workflow/catalog-(native|promote|release-assets))$`).MatchString(path) {
+				return fmt.Errorf("unsupported composite dependency %s", path)
+			}
+			target := strings.TrimPrefix(path, "tdesaules/github-actions/")
+			source, err := workflow.Git("show", sha+":"+target+"/action.yml")
+			if err != nil {
+				return err
+			}
+			var metadata struct {
+				Inputs map[string]struct{ Required bool }
+				Runs   struct{ Using, Image string }
+			}
+			if err = yaml.Unmarshal([]byte(source), &metadata); err != nil {
+				return err
+			}
+			if strings.HasPrefix(target, "steps/") && target != "steps/oci/build-image" && (metadata.Runs.Using != "docker" || !catalog.Pinned.MatchString(strings.TrimPrefix(metadata.Runs.Image, "docker://"))) {
+				return fmt.Errorf("missing published dependency: %s", s.Uses)
+			}
+			for k := range s.With {
+				if _, ok := metadata.Inputs[k]; !ok {
+					return fmt.Errorf("unknown input %s for %s", k, s.Uses)
+				}
+			}
+			for k, v := range metadata.Inputs {
+				if v.Required && s.With[k] == "" {
+					return fmt.Errorf("missing input %s for %s", k, s.Uses)
+				}
+			}
+		}
+	}
+	return nil
+}
 
 type qualificationWorkflow struct {
 	Jobs        map[string]map[string]any `yaml:"jobs"`
@@ -170,6 +296,18 @@ func referencedFixture(step map[string]any, path string) bool {
 func qualificationChanges(components []component, paths []string, before string) (map[string]bool, error) {
 	selected := map[string]bool{}
 	workflowPath := ".github/workflows/image.yml"
+	if _, err := os.Stat(".github/workflows/development.yaml"); err == nil {
+		// In the explicit graph a change to the shared qualification
+		// harness, its pin or its fixtures must select all affected owners.
+		for _, p := range paths {
+			if sourcePath(p) && (strings.HasPrefix(p, ".github/workflows/") || strings.HasPrefix(p, "tests/fixtures/") || strings.HasPrefix(p, "workflow/catalog-native/") || strings.HasPrefix(p, "composites/catalog/oci/")) {
+				for _, c := range components {
+					selected[c.image] = true
+				}
+			}
+		}
+		workflowPath = "templates/catalog/image.yml"
+	}
 	if _, err := os.Stat(workflowPath); os.IsNotExist(err) {
 		workflowPath = ".github/workflows/main.yml"
 	}
@@ -230,6 +368,14 @@ func qualificationChanges(components []component, paths []string, before string)
 			}
 			directory := strings.TrimPrefix(uses, "./")
 			harness := qualificationHarness(step)
+			if _, e := os.Stat("steps/oci/build-image/Containerfile"); e == nil {
+				if strings.HasPrefix(uses, "./") && !strings.HasPrefix(directory, "steps/") {
+					directory = "steps/" + directory
+				}
+				if harness != "" && !strings.HasPrefix(harness, "steps/") {
+					harness = "steps/" + harness
+				}
+			}
 			var harnessDeps dependencies
 			harnessExists := false
 			if harness != "" {

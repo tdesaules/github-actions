@@ -7,6 +7,14 @@ import (
 	"go.yaml.in/yaml/v3"
 )
 
+func sourceGraph(name string) ([]byte, error) {
+	data, err := os.ReadFile("../../.github/workflows/" + name)
+	if os.IsNotExist(err) {
+		return os.ReadFile("../../templates/catalog/" + name)
+	}
+	return data, err
+}
+
 func TestEntryWorkflowRouting(t *testing.T) {
 	type job struct {
 		Uses        string            `yaml:"uses"`
@@ -24,7 +32,7 @@ func TestEntryWorkflowRouting(t *testing.T) {
 	}
 	read := func(name string) document {
 		t.Helper()
-		data, err := os.ReadFile("../../.github/workflows/" + name + ".yml")
+		data, err := sourceGraph(name + ".yml")
 		if err != nil {
 			t.Fatal(err)
 		}

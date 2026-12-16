@@ -2,7 +2,10 @@ import importlib.util
 from pathlib import Path
 import unittest
 
-path = Path(__file__).resolve().parents[2] / 'workflow/build-pantavisor/build_config.py'
+root = Path(__file__).resolve().parents[2]
+path = root / 'steps/workflow/build-pantavisor/build_config.py'
+if not path.exists():
+    path = root / 'workflow/build-pantavisor/build_config.py'
 spec = importlib.util.spec_from_file_location('build_config', path)
 config = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(config)

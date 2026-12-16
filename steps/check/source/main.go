@@ -48,6 +48,11 @@ func main() {
 		if e != nil {
 			log.Fatal(e)
 		}
+		// In unified diffs a single space is the required prefix of an
+		// empty context line. Check the rest of the patch normally.
+		if filepath.Ext(path) == ".patch" {
+			b = regexp.MustCompile(`(?m)^ $`).ReplaceAll(b, nil)
+		}
 		if e = check(b); e != nil {
 			log.Fatal(path, ": ", e)
 		}

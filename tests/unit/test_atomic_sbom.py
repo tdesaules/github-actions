@@ -15,11 +15,13 @@ class AtomicSBOMContracts(unittest.TestCase):
         owned = [row for row in rows if row["image"] == "oci-new-atomic-sbom"]
         self.assertEqual({row["arch"] for row in owned}, {"amd64", "arm64"})
         self.assertTrue(all(row["rebuild"] for row in owned))
-        self.assertTrue(ci.build_dependency(ROOT, "oci/new-atomic-sbom", "oci/new-atomic-sbom/coverage.go"))
-        self.assertFalse(ci.build_dependency(ROOT, "oci/new-atomic-sbom", "security/new-sbom/main.go"))
+        directory = ci.discover()[1]["oci-new-atomic-sbom"]
+        self.assertTrue(ci.build_dependency(ROOT, directory, directory + "/coverage.go"))
+        self.assertFalse(ci.build_dependency(ROOT, directory, "security/new-sbom/main.go"))
 
     def test_real_qualification_is_scoped_to_new_row(self):
-        text = (ROOT / ".github/workflows/image.yml").read_text()
+        path = ROOT / ".github/workflows/image.yml"
+        text = (path if path.exists() else ROOT / "templates/catalog/image.yml").read_text()
         start = text.index("      - name: Export real native Atomic SBOM subject")
         end = text.index("      - name: Check out immutable Atomic recipe fixture", start)
         block = text[start:end]
@@ -42,8 +44,9 @@ class AtomicSBOMContracts(unittest.TestCase):
         self.assertFalse(qualification.applies("        if: matrix.image == 'oci-new-atomic-sbom'", "oci-new-sbom"))
 
     def test_generic_runtime_can_invoke_version_without_new_dispatch(self):
-        runtime = (ROOT / "workflow/test-candidate-runtime/main.go").read_text()
-        entrypoint = (ROOT / "oci/new-atomic-sbom/main.go").read_text()
+        owners = ci.discover()[1]
+        runtime = (ROOT / owners["workflow-test-candidate-runtime"] / "main.go").read_text()
+        entrypoint = (ROOT / owners["oci-new-atomic-sbom"] / "main.go").read_text()
         self.assertIn('versionArg := "--tool-version"', runtime)
         self.assertIn('test("native tool version", "/entrypoint"', runtime)
         self.assertIn('os.Args[1] == "--tool-version"', entrypoint)

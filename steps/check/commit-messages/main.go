@@ -125,7 +125,49 @@ func check(sha, tag string) error {
 		}
 		return nil
 	}
+	if os.Getenv("EXPLICIT_COMPONENTS") == "true" {
+		return catalogScope(sha, scope)
+	}
 	return validateScope(scope, affected(sha))
+}
+
+func catalogScope(sha, scope string) error {
+	owners := map[string]bool{}
+	paths := strings.Split(git("diff-tree", "--root", "--no-commit-id", "--no-renames", "-r", "-z", "--name-only", sha), "\x00")
+	for _, ref := range strings.Fields(git("rev-list", "--parents", "-1", sha)) {
+		for _, p := range strings.Split(git("ls-tree", "-rz", "--name-only", ref), "\x00") {
+			dir, ok := strings.CutSuffix(p, "/cliff.toml")
+			if !ok {
+				continue
+			}
+			kind, rel, ok := strings.Cut(dir, "/")
+			if !ok || (kind != "steps" && kind != "composites") {
+				continue
+			}
+			for _, file := range paths {
+				if strings.HasPrefix(file, dir+"/") || kind == "steps" && strings.HasPrefix(file, rel+"/") {
+					owners[strings.TrimSuffix(kind, "s")+"-"+strings.ReplaceAll(rel, "/", "-")] = true
+					break
+				}
+			}
+		}
+	}
+	if len(owners) == 0 {
+		if !strings.Contains(" actions agents bootstrap build catalog ci deps docs lint maintenance oci readme release repo scripts security shared tests workflow ", " "+scope+" ") {
+			return fmt.Errorf("unknown repository scope %s", scope)
+		}
+		return nil
+	}
+	want := "catalog"
+	if len(owners) == 1 {
+		for owner := range owners {
+			want = owner
+		}
+	}
+	if scope != want {
+		return fmt.Errorf("expected scope (%s) for %d component(s)", want, len(owners))
+	}
+	return nil
 }
 
 func main() {
@@ -138,6 +180,9 @@ func main() {
 	commits := []string{head}
 	if tag == "" {
 		base := os.Getenv("BEFORE")
+		if os.Getenv("EXPLICIT_COMPONENTS") == "true" && objectID.MatchString(base) && strings.Trim(base, "0") == "" {
+			base = git("merge-base", "origin/main", head)
+		}
 		if !objectID.MatchString(base) || len(base) != len(head) || strings.Trim(base, "0") == "" {
 			log.Fatal("expected resolved base SHA for this checkout")
 		}

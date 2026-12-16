@@ -20,6 +20,7 @@ var semver = regexp.MustCompile(`^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((
 
 type component struct{ directory, image, reference string }
 type job struct {
+	Candidate      string   `json:"candidate,omitempty"`
 	Image          string   `json:"image"`
 	Directory      string   `json:"directory"`
 	Arch           string   `json:"arch"`
@@ -282,6 +283,9 @@ func releaseMetadataCommit(before, head string, components []component) bool {
 	owners := map[string]component{}
 	for _, c := range components {
 		owners[c.directory+"/action.yml"] = c
+		if strings.HasPrefix(c.directory, "steps/") {
+			owners[strings.TrimPrefix(c.directory, "steps/")+"/action.yml"] = c
+		}
 	}
 	paths, err := workflow.Paths(before, head)
 	if err != nil {
@@ -296,7 +300,7 @@ func releaseMetadataCommit(before, head string, components []component) bool {
 	}
 	changedPins := false
 	for _, path := range paths {
-		if path == "CHANGELOG.md" {
+		if path == "CHANGELOG.md" || ((strings.HasPrefix(path, "steps/") || strings.HasPrefix(path, "composites/")) && strings.HasSuffix(path, "/CHANGELOG.md")) {
 			continue
 		}
 		c, ok := owners[path]
@@ -318,7 +322,7 @@ func releaseMetadataCommit(before, head string, components []component) bool {
 		}
 		changedPins = true
 	}
-	return changedPins
+	return changedPins || (strings.HasPrefix(strings.TrimSpace(subject), "chore(release): version ") && len(paths) > 0)
 }
 
 func run() error {
@@ -480,7 +484,7 @@ func run() error {
 		return err
 	}
 	for _, c := range allComponents {
-		if c.directory == "workflow/start-test-registry" {
+		if strings.TrimPrefix(c.directory, "steps/") == "workflow/start-test-registry" {
 			registry = c.reference
 		}
 	}
@@ -528,11 +532,90 @@ func run() error {
 			return err
 		}
 	}
+	if os.Getenv("EXPLICIT_COMPONENTS") == "true" {
+		if err := productOutputs(m, mode, head, paths, *full, releaseMetadata); err != nil {
+			return err
+		}
+	}
 	for name, value := range map[string]any{"mode": mode, "version": version, "runtime-test": runtimeTest, "source-sha": head, "image-matrix": imageMatrix, "matrix": m, "build-matrix": builds, "has-build": len(builds.Include) > 0, "has-work": len(m.Include) > 0, "test-registry-image": registry} {
 		if err := workflow.Output(name, value); err != nil {
 			return err
 		}
 	}
 	return nil
+}
+
+func productOutputs(m matrix, mode, head string, paths []string, full, generated bool) error {
+	products := map[string]any{}
+	publication := []map[string]any{}
+	components, err := catalog.Components()
+	if err != nil {
+		return err
+	}
+	if err = validateProducts(components); err != nil {
+		return err
+	}
+	byImage := map[string][]job{}
+	for _, j := range m.Include {
+		j.Reasons = nil
+		j.Candidate = j.Directory
+		if _, err := os.Stat(strings.TrimPrefix(j.Directory, "steps/") + "/action.yml"); err == nil {
+			j.Candidate = strings.TrimPrefix(j.Directory, "steps/")
+		}
+		byImage[j.Image] = append(byImage[j.Image], j)
+	}
+	for _, c := range components {
+		if c.Image != "" {
+			rows := byImage[c.Image]
+			if len(rows) == 0 {
+				continue
+			}
+			if len(rows) != 2 || rows[0].Arch == rows[1].Arch {
+				return fmt.Errorf("incomplete native plan: %s", c.Image)
+			}
+			products[c.Scope()] = matrix{Include: rows}
+			if mode != "development" {
+				publication = append(publication, map[string]any{"name": c.Name, "image": c.Image, "kind": "step", "rebuild": rows[0].Rebuild})
+			}
+			continue
+		}
+		if generated || mode == "prepare" {
+			continue
+		}
+		selectIt := full || mode == "release"
+		for _, p := range paths {
+			if strings.HasPrefix(p, c.Directory+"/") {
+				selectIt = true
+			}
+		}
+		if !selectIt {
+			continue
+		}
+		source := head
+		if mode == "release" {
+			if c.Version == "" {
+				return fmt.Errorf("unversioned composite %s", c.Name)
+			}
+			ref, e := workflow.Git("log", "-1", "--format=%H", "--", c.Directory+"/CHANGELOG.md")
+			if e != nil {
+				return e
+			}
+			source = strings.TrimSpace(ref)
+			if source == "" {
+				return fmt.Errorf("missing original source for %s", c.Name)
+			}
+		} else if c.Version == "" {
+			c.Version = "0.1.0"
+		}
+		entry := map[string]any{"name": c.Name, "directory": c.Directory, "kind": "composite", "version": c.Version, "source": source}
+		products[c.Scope()] = entry
+		if mode == "release" {
+			publication = append(publication, entry)
+		}
+	}
+	if err = workflow.Output("products", products); err != nil {
+		return err
+	}
+	return workflow.Output("publication", map[string]any{"include": publication})
 }
 func main() { workflow.Main("get-image-matrix 1", run) }

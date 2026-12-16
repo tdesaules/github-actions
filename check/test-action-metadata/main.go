@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -103,6 +104,12 @@ func validate(path string) error {
 			if e != nil {
 				return e
 			}
+			if builder {
+				if !bytes.Equal(b, data) {
+					return fmt.Errorf("builder interface differs from its qualified launcher")
+				}
+				return nil
+			}
 			image, _, e := catalog.Reference(b, owner)
 			if e != nil {
 				return e
@@ -114,6 +121,14 @@ func validate(path string) error {
 		}
 	}
 	if metadata.Runs.Using == "docker" || builder {
+		if alias, err := filepath.Rel(cwd, full); err == nil && !strings.HasPrefix(alias, "steps/") && filepath.IsLocal(alias) {
+			if _, err = os.Stat(filepath.Join(directory, "Containerfile")); os.IsNotExist(err) {
+				canonical, e := os.ReadFile(filepath.Join("steps", alias, "action.yml"))
+				if e == nil && bytes.Equal(data, canonical) {
+					return nil
+				}
+			}
+		}
 		for _, name := range []string{"Containerfile", "main.go"} {
 			info, err := os.Stat(filepath.Join(directory, name))
 			if err != nil {

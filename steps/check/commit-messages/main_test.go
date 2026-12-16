@@ -38,6 +38,34 @@ func TestScope(t *testing.T) {
 		}
 	}
 }
+
+func TestCatalogOwnership(t *testing.T) {
+	t.Chdir(t.TempDir())
+	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)
+	t.Setenv("EXPLICIT_COMPONENTS", "true")
+	git("init", "-q", "-b", "main")
+	git("config", "user.name", "Test")
+	git("config", "user.email", "test@example.org")
+	for _, dir := range []string{"steps/lint/lychee", "composites/maintenance"} {
+		if err := os.MkdirAll(dir, 0755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(dir+"/cliff.toml", nil, 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	git("add", ".")
+	git("commit", "-qm", "feat(catalog): register components", "-m", "Test shared ownership.")
+	if err := check(git("rev-parse", "HEAD"), ""); err != nil {
+		t.Fatal(err)
+	}
+	git("rm", "-qr", "steps/lint/lychee")
+	git("commit", "-qm", "fix(composite-maintenance): wrong owner", "-m", "Exercise deletions.")
+	sha := git("rev-parse", "HEAD")
+	if check(sha, "") == nil || catalogScope(sha, "step-lint-lychee") != nil {
+		t.Fatal("incorrect deleted component ownership")
+	}
+}
 func TestReleaseAndRename(t *testing.T) {
 	t.Chdir(t.TempDir())
 	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)

@@ -47,7 +47,9 @@ def validate(path):
         for step in runs['steps']:
             if 'run' in step or not isinstance(step.get('uses'), str):
                 raise ValueError(f'{path}: orchestration composites must use actions')
-            if step['uses'].startswith('./') and not (Path(step['uses']) / 'action.yml').is_file():
+            native_candidate = (path.parent in (Path('workflow/catalog-native'), Path('workflow/catalog-promote'))
+                                and step['uses'].startswith('./.candidate-actions/'))
+            if step['uses'].startswith('./') and not native_candidate and not (Path(step['uses']) / 'action.yml').is_file():
                 raise ValueError(f'{path}: missing local action {step["uses"]}')
     elif runs.get("using") != "docker" or not (runs.get("image", "").startswith("docker://") or
             (os.environ.get("ALLOW_SOURCE_ACTIONS") == "true" and runs.get("image") in ("Containerfile", "Dockerfile"))):
@@ -59,18 +61,25 @@ def validate(path):
     if alias:
         owner = path.relative_to('steps')
         original = yaml.load(owner.read_text(), Loader=UniqueLoader)
-        if not re.fullmatch(r'docker://.+@sha256:[a-f0-9]{64}', runs['image']):
-            raise ValueError(f'{path}: interface needs immutable digest')
-        original['runs']['image'] = runs['image']
+        if not builder:
+            if not re.fullmatch(r'docker://.+@sha256:[a-f0-9]{64}', runs['image']):
+                raise ValueError(f'{path}: interface needs immutable digest')
+            original['runs']['image'] = runs['image']
         if original != data:
             raise ValueError(f'{path}: interface differs from {owner}')
     if path.is_relative_to('composites'):
         if not composite:
             raise ValueError(f'{path}: expected a composite')
         for step in runs['steps']:
+            if path.is_relative_to('composites/catalog') and re.fullmatch(
+                    r'tdesaules/github-actions/workflow/catalog-(?:native|promote|release-assets)@[a-f0-9]{40}',step['uses']):
+                continue
             if not re.fullmatch(r'(?:tdesaules/github-actions/steps/[a-z0-9/-]+|actions/(?:checkout|upload-artifact|download-artifact|create-github-app-token))@[a-f0-9]{40}',step['uses']):
                 raise ValueError(f'{path}: expected a pinned catalog step or official infrastructure action')
-    for filename in (() if composite or alias else ('Containerfile', 'main.go')):
+    legacy = not path.is_relative_to('steps') and (Path('steps') / path).with_name('Containerfile').is_file()
+    if legacy and path.read_bytes() != (Path('steps') / path).read_bytes():
+        raise ValueError(f'{path}: stale compatibility metadata')
+    for filename in (() if composite or alias or legacy else ('Containerfile', 'main.go')):
         if not (path.parent / filename).is_file():
             raise ValueError(f'{path}: action must own {filename}')
     for field in ("inputs", "outputs"):

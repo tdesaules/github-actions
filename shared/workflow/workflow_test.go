@@ -18,7 +18,7 @@ import (
 // Evaluate the workflow's actual status gates rather than a second routing
 // implementation. These gates intentionally use only Boolean/string expressions.
 func TestIncrementalJobGates(t *testing.T) {
-	data, err := os.ReadFile("../../.github/workflows/image.yml")
+	data, err := sourceGraph("image.yml")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -95,7 +95,7 @@ func TestIncrementalJobGates(t *testing.T) {
 }
 
 func TestParentRejectsIncompleteImageChains(t *testing.T) {
-	data, err := os.ReadFile("../../.github/workflows/catalog.yml")
+	data, err := sourceGraph("catalog.yml")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -145,7 +145,7 @@ func TestParentRejectsIncompleteImageChains(t *testing.T) {
 }
 
 func TestImageHasExactlyOneArtifactProducer(t *testing.T) {
-	data, err := os.ReadFile("../../.github/workflows/image.yml")
+	data, err := sourceGraph("image.yml")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -192,7 +192,7 @@ func TestImageHasExactlyOneArtifactProducer(t *testing.T) {
 // Keep migrated jobs action-composed: host execution must not creep back in.
 func TestMigratedJobsUsePublishedActions(t *testing.T) {
 	root := filepath.Join("..", "..")
-	data, err := os.ReadFile(filepath.Join(root, ".github/workflows/image.yml"))
+	data, err := sourceGraph("image.yml")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -275,7 +275,7 @@ func TestMigratedJobsUsePublishedActions(t *testing.T) {
 }
 
 func TestBuildAndQualificationAreSeparate(t *testing.T) {
-	data, err := os.ReadFile("../../.github/workflows/image.yml")
+	data, err := sourceGraph("image.yml")
 	if err != nil {
 		t.Fatal(err)
 	}

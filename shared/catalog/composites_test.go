@@ -51,7 +51,9 @@ func TestCompositeInterfaces(t *testing.T) {
 			case "actions/checkout", "actions/create-github-app-token", "actions/upload-artifact", "actions/download-artifact":
 				continue
 			}
-			if !strings.HasPrefix(name, "tdesaules/github-actions/steps/") {
+			internal := strings.HasPrefix(path, filepath.Join(root, "composites/catalog")+"/") &&
+				regexp.MustCompile(`^tdesaules/github-actions/workflow/catalog-(native|promote|release-assets)$`).MatchString(name)
+			if !internal && !strings.HasPrefix(name, "tdesaules/github-actions/steps/") {
 				t.Errorf("unknown action %s", name)
 				continue
 			}
@@ -66,7 +68,7 @@ func TestCompositeInterfaces(t *testing.T) {
 			if e = yaml.Unmarshal(data, &action); e != nil {
 				return e
 			}
-			if action.Runs.Using != "docker" {
+			if action.Runs.Using != "docker" && !(internal && action.Runs.Using == "composite") {
 				t.Errorf("not a Docker action: %s", name)
 			}
 			docker++
