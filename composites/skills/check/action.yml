@@ -86,7 +86,17 @@ runs:
     uses: tdesaules/github-actions/steps/skills/validate@df10d45633631007bd00e56227406bf36f84a159
   - name: Run validator, repository and release regression suites
     if: ${{ steps.plan.outputs.test-suite == 'true' }}
-    uses: tdesaules/github-actions/steps/skills/tests@df10d45633631007bd00e56227406bf36f84a159
+    uses: tdesaules/github-actions/steps/skills/tests@7b77797a59f29e6ef9445f64fd37e957959597e9
+    env:
+      RECORD_RELEASE_TESTS: ${{ github.ref_type == 'tag' }}
+  - name: Retain shared qualification
+    if: ${{ github.ref_type == 'tag' }}
+    uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+    with:
+      name: repository-tests
+      path: repository-tests.json
+      overwrite: 'true'
+      if-no-files-found: error
   - name: Select components and verify OCI identities
     id: registry
     uses: tdesaules/github-actions/steps/oci/inspect-artifact@df10d45633631007bd00e56227406bf36f84a159

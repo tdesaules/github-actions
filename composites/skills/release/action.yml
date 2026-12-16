@@ -59,8 +59,31 @@ runs:
       reused: ${{ inputs.reused }}
       components: ${{ inputs.components }}
       gh-token: ${{ inputs.token }}
+  - name: Download shared qualification
+    uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+    with:
+      name: repository-tests
+  - name: Retrieve skill security reports
+    if: ${{ inputs.publish == 'true' }}
+    continue-on-error: true
+    uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+    with:
+      pattern: security-*
+      path: ${{ fromJSON(inputs.matrix).include[0].name && !fromJSON(inputs.matrix).include[1].name && format('security/security-{0}', fromJSON(inputs.matrix).include[0].name) || 'security' }}
+  - name: Assemble verified release evidence
+    uses: tdesaules/github-actions/steps/release/evidence@7b77797a59f29e6ef9445f64fd37e957959597e9
+    with:
+      references: ${{ steps.inventory.outputs.reused }}
+      versions: ${{ inputs.versions }}
+      sources: ${{ inputs.sources }}
+      components: ${{ inputs.components }}
+  - name: Sign release checksums
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/release/sign-checksums@7b77797a59f29e6ef9445f64fd37e957959597e9
   - name: Create or update GitHub Release
-    uses: tdesaules/github-actions/steps/skills/release@df10d45633631007bd00e56227406bf36f84a159
+    env:
+      RELEASE_ASSETS: 'true'
+    uses: tdesaules/github-actions/steps/skills/release@7b77797a59f29e6ef9445f64fd37e957959597e9
     with:
       target: ${{ inputs.target }}
       tag: ${{ inputs.tag }}

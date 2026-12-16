@@ -10,4 +10,5 @@ Use as the sole step of a Linux job. See [the contract](action.yml) for inputs a
 - Validate tracked sources
 - Check repository links and release configuration
 - Run the applicable validator, repository and integration suites once
+- On tags, transfer `repository-tests.json` as the required `repository-tests` artifact
 - Select components and verify OCI identities

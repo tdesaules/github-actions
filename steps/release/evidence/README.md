@@ -19,10 +19,9 @@ outputs are not clean results. Sign checksums separately before publication.
 
 Run `go test ./steps/release/evidence` from the catalog root.
 
-The catalog tag consumes local digest-pinned actions. After its GitHub Release
-succeeds, run `python3 scripts/activate_skill_evidence.py X.Y.Z` from a clean
-catalog checkout with the published tag fetched. It verifies the native
-indexes via ORAS and prepares the two consumer composites for review.
-Commit and push those changes before referencing the new SHA in `skills`.
+The catalog tag consumes local digest-pinned actions. For upgrades, verify
+the native indexes at the tagged revision via ORAS before pinning the
+shared test, evidence, checksum signing and release publisher steps.
+Commit and push the composites before referencing the new SHA in `skills`.
 The consumer must pin `check`, `qualify` and `release` together, pass the
 publication matrix and grant `id-token: write` to the release job.
