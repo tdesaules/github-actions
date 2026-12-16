@@ -9,7 +9,10 @@
 
 ## Wiring and contracts
 
-- CI orchestration lives in Go actions under `workflow/`, invoked by `.github/workflows/main.yml`. Local Task commands use `scripts/*.py`; these are separate implementations. For selection/publication changes, inspect both paths rather than assuming the Python scripts drive CI.
+- Read `docs/component-topology.md` before changing orchestration. The migration
+  switches from `main.yml` and reusable workflows to explicit component jobs
+  after the new controls have been published. Local Task commands use `scripts/*.py`;
+  these are separate implementations. Inspect both paths for selection changes.
 - Actions are discovered from `action.yml` and adjacent `Containerfile` files, not a central catalog. Each image has one owner. Image IDs normally use `<family>-<action>`; moved `lint/` actions retain their published IDs. Workflow composites without a Containerfile are excluded from image discovery.
 - Discovery parses image references with indentation-sensitive regexes: preserve two leading spaces for `image: docker://...` and eight for `BUILDER_IMAGE: docker://...`.
 - OCI `main.go` files delegate to `shared/runtime`; changing shared behavior can affect multiple action images. Other action families also use shared Go packages in the single root module.
@@ -28,7 +31,10 @@
 ## Publication
 
 - Publication requires tested AMD64 and ARM64 OCI archives with verified checksums. Keep publication archives unchanged; Docker-load conversion is only an ephemeral execution transport.
-- Published actions reference GHCR images by digest. SemVer versions are Git tags without a `v` prefix and GitHub Releases, not OCI SemVer tags. Unchanged images retain their digests.
+- Published actions reference GHCR images by digest. The global catalog SemVer
+  is a Git tag without `v`, never an OCI alias. The component graph also publishes
+  independent immutable component versions under `steps/` and `composites/`.
+  Unchanged images retain their digests.
 - Security reports (SBOMs, vulnerability reviews/scans, signing and verification) are advisory, including tool errors. Preserve real outcomes separately from functional qualification. Build/test failures, archive/source/platform mismatches and publication failures remain blocking.
 
 ## Consumer action interfaces
@@ -38,6 +44,9 @@
 - Add new fixed-operation Docker actions at `steps/<family>/<operation>` and
   declarative job bundles at `composites/<family>[/<operation>]`. No `run:`
   or local `uses:` in these composites. Keep existing paths compatible.
+- Use `step-<family>-<operation>` and `composite-<path-with-hyphens>` scopes.
+  Split unrelated changes. Reserve `catalog` for indivisible migrations. Each
+  product owns `cliff.toml` and `CHANGELOG.md`; release automation writes versions.
 - Read `steps/README.md` for image owners and metadata-only aliases. Build
   from the root with Containerfile. Consumer composites require published
   digests; do not duplicate recipes in step-local Dockerfiles. Keep tag validation

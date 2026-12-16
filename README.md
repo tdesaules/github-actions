@@ -10,6 +10,9 @@ utilise Docker et Python 3, présents sur les runners Ubuntu GitHub.
 
 ## Catalogue consommateur
 
+Voir le [guide de migration des composants](docs/component-topology.md) pour
+la qualification des contrôleurs, les trois workflows et la publication ORAS.
+
 Le dépôt `tdesaules/skills` inaugure deux interfaces : une [composite](composites/README.md)
 par job et des [steps Docker](steps/README.md) spécialisées. Les workflows des
 consommateurs gardent le graphe, les sélections, les permissions et les runners.
