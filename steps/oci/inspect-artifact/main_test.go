@@ -51,3 +51,16 @@ func TestDigest(t *testing.T) {
 		t.Fatal("manifest identity")
 	}
 }
+
+func TestCompositeManifestTypeAndChecksum(t *testing.T) {
+	t.Setenv("COMPOSITE_PATH", "composites/skills/check")
+	checksum := strings.Repeat("b", 64)
+	data := []byte(`{"artifactType":"application/vnd.tdesaules.github-action.composite.v1","layers":[{"mediaType":"application/gzip","digest":"sha256:` + checksum + `","annotations":{"org.opencontainers.image.title":"skills-check-1.0.0.tar.gz"}}]}`)
+	if validate(data, "skills-check", "1.0.0", checksum) != nil || validate(data, "skills-check", "1.0.1", checksum) == nil || validate(data, "skills-check", "1.0.0", strings.Repeat("0", 64)) == nil {
+		t.Fatal("composite manifest contract")
+	}
+	t.Setenv("COMPOSITE_PATH", "")
+	if validate(data, "skills-check", "1.0.0", checksum) == nil {
+		t.Fatal("composite accepted as a skill")
+	}
+}

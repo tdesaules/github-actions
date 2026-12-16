@@ -98,7 +98,14 @@ func inventory(doc object, r receipt, archive []byte) (int, int, error) {
 		if err != nil {
 			return 0, 0, err
 		}
-		name := strings.TrimPrefix(h.Name, r.Name+"/")
+		prefix := r.Name
+		if dir := os.Getenv("COMPOSITE_PATH"); dir != "" {
+			if strings.ReplaceAll(dir, "/", "-") != "composites-"+r.Name {
+				return 0, 0, fmt.Errorf("wrong composite")
+			}
+			prefix = dir
+		}
+		name := strings.TrimPrefix(h.Name, prefix+"/")
 		file := byName[name]
 		if h.Typeflag != tar.TypeReg || file == nil || name == h.Name {
 			return 0, 0, fmt.Errorf("unexpected or unlisted file %s", h.Name)
@@ -121,6 +128,9 @@ func inventory(doc object, r receipt, archive []byte) (int, int, error) {
 		}
 		sums = append(sums, sha1sum)
 		checked = append(checked, file)
+		if name == "action.yml" && os.Getenv("COMPOSITE_PATH") != "" {
+			license = "NOASSERTION"
+		}
 		rels = append(rels, object{"spdxElementId": root["SPDXID"], "relationshipType": "CONTAINS", "relatedSpdxElement": file["SPDXID"]})
 		if name == "SKILL.md" {
 			var meta struct {

@@ -11,6 +11,7 @@ import (
 	"log"
 	"os"
 	"os/exec"
+	"regexp"
 	"strings"
 )
 
@@ -67,18 +68,27 @@ func main() {
 	if e != nil || json.Unmarshal(b, &r) != nil || r.Name != os.Getenv("NAME") || r.Version != os.Getenv("VERSION") || r.Source != os.Getenv("SOURCE") {
 		log.Fatal("wrong package receipt")
 	}
+	dir := os.Getenv("COMPOSITE_PATH")
+	if dir == "" {
+		dir = r.Name
+	} else if !regexp.MustCompile(`^composites/[a-z0-9-]+(/[a-z0-9-]+)?$`).MatchString(dir) || strings.ReplaceAll(dir, "/", "-") != "composites-"+r.Name {
+		log.Fatal("invalid composite path")
+	}
 	path := r.Name + "-" + r.Version + ".tar.gz"
 	data, e := os.ReadFile("packages/" + path)
 	if e != nil {
 		log.Fatal(e)
 	}
 	sum := fmt.Sprintf("%x", sha256.Sum256(data))
-	if os.Getenv("GITHUB_JOB") == "publish" {
+	if os.Getenv("GITHUB_JOB") == "publish" && os.Getenv("COMPOSITE_PATH") == "" {
 		if !r.Tested || r.SHA != sum {
 			log.Fatal("unqualified or corrupt package")
 		}
 	} else {
-		tree, e := exec.Command("git", "ls-tree", "-rz", r.Source, "--", r.Name).Output()
+		if os.Getenv("GITHUB_JOB") == "publish" && (!r.Tested || r.SHA != sum) {
+			log.Fatal("unqualified or corrupt composite")
+		}
+		tree, e := exec.Command("git", "ls-tree", "-rz", r.Source, "--", dir).Output()
 		if e != nil {
 			log.Fatal(e)
 		}

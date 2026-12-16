@@ -56,8 +56,12 @@ func validate(data []byte, name, v, checksum string) error {
 	if e := json.Unmarshal(data, &m); e != nil {
 		return e
 	}
-	if m.ArtifactType != "application/vnd.tdesaules.agent-skill.v1" || len(m.Layers) != 1 {
-		return fmt.Errorf("not a single skill archive")
+	media := "application/vnd.tdesaules.agent-skill.v1"
+	if os.Getenv("COMPOSITE_PATH") != "" {
+		media = "application/vnd.tdesaules.github-action.composite.v1"
+	}
+	if m.ArtifactType != media || len(m.Layers) != 1 {
+		return fmt.Errorf("not a single %s archive", media)
 	}
 	l := m.Layers[0]
 	if l.MediaType != "application/gzip" || l.Annotations["org.opencontainers.image.title"] != name+"-"+v+".tar.gz" || !regexp.MustCompile(`^sha256:[0-9a-f]{64}$`).MatchString(l.Digest) || checksum != "" && l.Digest != "sha256:"+checksum {
@@ -67,6 +71,12 @@ func validate(data []byte, name, v, checksum string) error {
 }
 func resolve(name, v, checksum string) string {
 	repo := strings.ToLower(os.Getenv("GITHUB_REPOSITORY")) + "/" + name
+	if dir := os.Getenv("COMPOSITE_PATH"); dir != "" {
+		if !regexp.MustCompile(`^composites/[a-z0-9-]+(/[a-z0-9-]+)?$`).MatchString(dir) || strings.ReplaceAll(dir, "/", "-") != "composites-"+name {
+			log.Fatal("invalid composite identity")
+		}
+		repo = strings.ToLower(os.Getenv("GITHUB_REPOSITORY")) + "/" + dir
+	}
 	b, _ := read("https://ghcr.io/token?service=ghcr.io&scope=repository:"+repo+":pull", "")
 	var auth struct{ Token string }
 	if json.Unmarshal(b, &auth) != nil || auth.Token == "" {
@@ -157,6 +167,18 @@ func main() {
 	}
 	if name != "" && versions[name] == "" {
 		log.Fatal("unknown component")
+	}
+	if dir := os.Getenv("COMPOSITE_PATH"); dir != "" && os.Getenv("REQUIRE_PUBLICATION") == "true" {
+		if name == "" || existing == "" || os.Getenv("CHECKSUM") == "" {
+			log.Fatal("missing composite publication")
+		}
+		b, err := json.Marshal(map[string]string{"name": name, "directory": dir, "source": sources[name], "version": versions[name], "reference": existing, "archive_sha256": os.Getenv("CHECKSUM")})
+		if err != nil {
+			log.Fatal(err)
+		}
+		if err = os.WriteFile("composite-publication.json", b, 0644); err != nil {
+			log.Fatal(err)
+		}
 	}
 	if name == "" && os.Getenv("COMPONENTS") == "" {
 		var choices []string

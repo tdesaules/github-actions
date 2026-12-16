@@ -30,8 +30,14 @@ func main() {
 	if e = os.Mkdir("packages", 0755); e != nil {
 		log.Fatal(e)
 	}
+	dir := os.Getenv("COMPOSITE_PATH")
+	if dir == "" {
+		dir = n
+	} else if !regexp.MustCompile(`^composites/[a-z0-9-]+(/[a-z0-9-]+)?$`).MatchString(dir) || strings.ReplaceAll(dir, "/", "-") != "composites-"+n {
+		log.Fatal("invalid composite source")
+	}
 	p := "packages/" + n + "-" + v + ".tar.gz"
-	cmd := exec.Command("python3", "-I", "/opt/archive.py", n, p)
+	cmd := exec.Command("python3", "-I", "/opt/archive.py", dir, p)
 	cmd.Stderr = os.Stderr
 	if e = cmd.Run(); e != nil {
 		log.Fatal(e)
