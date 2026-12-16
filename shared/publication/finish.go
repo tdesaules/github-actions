@@ -6,7 +6,9 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"sort"
 	"strings"
+	"time"
 
 	"github.com/tdesaules/github-actions/shared/catalog"
 )
@@ -73,6 +75,57 @@ func Finish(directory string) error {
 		return err
 	}
 	paths := []string{}
+	if plan.Components != nil {
+		components, e := catalog.Components()
+		if e != nil {
+			return e
+		}
+		for _, c := range components {
+			change, selected := plan.Components[c.Directory]
+			if c.Image != "" {
+				next := state.Images[c.Image]
+				if next == nil {
+					return fmt.Errorf("missing image %s", c.Image)
+				}
+				// A changed shared build input can advance an image without
+				// a direct component commit. Do not silently retag old bytes.
+				var old string
+				for _, owner := range owners {
+					if owner.Name == c.Image {
+						old = owner.Reference
+					}
+				}
+				if !selected && old != next.Reference {
+					var x, y, z int
+					if _, err := fmt.Sscanf(c.Version, "%d.%d.%d", &x, &y, &z); err != nil {
+						return err
+					}
+					change.Previous = c.Version
+					change.Version = fmt.Sprintf("%d.%d.%d", x, y, z+1)
+					change.Notes = "- Updated shared build inputs"
+					plan.Components[c.Directory] = change
+					selected = true
+				}
+			}
+			if !selected {
+				continue
+			}
+			if change.Previous != c.Version || !Stable.MatchString(change.Version) || change.Notes == "" {
+				return fmt.Errorf("invalid release delta for %s", c.Directory)
+			}
+			path := c.Directory + "/CHANGELOG.md"
+			data, err := os.ReadFile(path)
+			if err != nil {
+				return err
+			}
+			const header = "# Changelog\n\n## Unreleased\n"
+			section := fmt.Sprintf("\n## %s - %s\n\n%s\n", change.Version, time.Now().UTC().Format(time.DateOnly), change.Notes)
+			if err = os.WriteFile(path, []byte(header+section+strings.TrimPrefix(string(data), header)), 0644); err != nil {
+				return err
+			}
+			paths = append(paths, path)
+		}
+	}
 	for _, owner := range owners {
 		path := filepath.Join(owner.Directory, "action.yml")
 		data, err := os.ReadFile(path)
@@ -94,6 +147,22 @@ func Finish(directory string) error {
 			return err
 		}
 		paths = append(paths, path)
+		if plan.Components != nil && !strings.HasPrefix(owner.Directory, "steps/") {
+			alias := "steps/" + path
+			if err = os.WriteFile(alias, []byte(updated), 0644); err != nil {
+				return err
+			}
+			paths = append(paths, alias)
+		}
+		if plan.Components != nil && strings.HasPrefix(owner.Directory, "steps/") {
+			alias := strings.TrimPrefix(path, "steps/")
+			if _, err := os.Stat(alias); err == nil {
+				if err = os.WriteFile(alias, []byte(updated), 0644); err != nil {
+					return err
+				}
+				paths = append(paths, alias)
+			}
+		}
 	}
 	patch, err := git(append([]string{"diff", "--"}, paths...)...)
 	if err != nil {
@@ -117,6 +186,27 @@ func Finish(directory string) error {
 	notes, err := cliff.Output()
 	if err != nil {
 		return err
+	}
+	if plan.Components != nil {
+		var rows []string
+		for dir, c := range plan.Components {
+			from, to := c.Previous, c.Version
+			if from == "" {
+				from = "new"
+			}
+			if to == "" {
+				to = "removed"
+			}
+			rows = append(rows, fmt.Sprintf("- **%s** %s → %s", dir, from, to))
+		}
+		sort.Strings(rows)
+		if len(rows) > 0 {
+			header := "## " + plan.Version + "\n"
+			if !strings.Contains(string(notes), header) {
+				return fmt.Errorf("missing global release heading")
+			}
+			notes = []byte(strings.Replace(string(notes), header, header+"\n### Components\n\n"+strings.Join(rows, "\n")+"\n\n### Changes\n", 1))
+		}
 	}
 	if err = os.WriteFile("CHANGELOG.md", append([]byte(strings.TrimSpace(string(notes))), '\n'), 0644); err != nil {
 		return err

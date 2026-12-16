@@ -17,6 +17,7 @@ commit_parsers = [
   { message = "^chore\\(release\\):", skip = true },
   { message = "^feat", group = "Features" },
   { message = "^fix", group = "Fixes" },
+  { message = "^perf", group = "Performance" },
   { message = ".*", group = "Changes" },
 ]
 

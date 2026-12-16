@@ -34,6 +34,8 @@ type subject struct {
 	Platform      string `json:"platform,omitempty"`
 	Digest        string `json:"digest"`
 	Version       string `json:"version,omitempty"`
+	Previous      string `json:"previous,omitempty"`
+	Distribution  string `json:"distribution,omitempty"`
 	Source        string `json:"source,omitempty"`
 	Archive       string `json:"archive_sha256,omitempty"`
 	Reused        bool   `json:"reused"`
@@ -110,6 +112,7 @@ func packages() ([]subject, error) {
 }
 func images(tag, sha string) ([]subject, error) {
 	var inventory struct {
+		Components        []struct{ Name, Image, Version, Directory string }
 		Version, Revision string
 		Images            map[string]struct {
 			Reference string
@@ -136,6 +139,63 @@ func images(tag, sha string) ([]subject, error) {
 			}
 			d := "reports/evidence-" + name + "-" + arch
 			result = append(result, subject{Name: name, Reference: image.Reference, Platform: "linux/" + arch, Digest: child, dir: d, security: d})
+		}
+	}
+	if len(inventory.Components) > 0 {
+		versions := map[string]string{}
+		dirs := map[string]string{}
+		for _, c := range inventory.Components {
+			if !nameRE.MatchString(c.Name) || !versionRE.MatchString(c.Version) {
+				return nil, fmt.Errorf("invalid component %s", c.Name)
+			}
+			if c.Image != "" {
+				versions[c.Image] = c.Version
+				dirs[c.Image] = c.Directory
+				continue
+			}
+			dirs["composite-"+c.Name] = c.Directory
+			var receipt struct {
+				Name, Directory, Version, Source, Reference string
+				SHA                                         string `json:"archive_sha256"`
+			}
+			path := "published/published-composite-" + c.Name + "/composite-publication.json"
+			if err := read(path, &receipt); err != nil {
+				return nil, err
+			}
+			_, digest, _ := strings.Cut(receipt.Reference, "@")
+			if receipt.Name != c.Name || receipt.Directory != c.Directory || receipt.Version != c.Version || !shaRE.MatchString(receipt.Source) || !digestRE.MatchString(digest) || receipt.Reference != "ghcr.io/"+strings.ToLower(os.Getenv("GITHUB_REPOSITORY"))+"/"+c.Directory+"@"+digest {
+				return nil, fmt.Errorf("wrong publication for %s", c.Name)
+			}
+			dir := "qualified/qualified-" + c.Name
+			var q struct {
+				Name, Version, Source, SHA256 string
+				Tested                        bool
+			}
+			if err := read(dir+"/receipt.json", &q); err != nil {
+				return nil, err
+			}
+			sum, e := hash(dir + "/" + c.Name + "-" + c.Version + ".tar.gz")
+			if e != nil || !q.Tested || q.Name != c.Name || q.Version != c.Version || q.Source != receipt.Source || sum != q.SHA256 || sum != receipt.SHA {
+				return nil, fmt.Errorf("invalid composite receipt: %s", c.Name)
+			}
+			result = append(result, subject{Name: "composite-" + c.Name, Version: c.Version, Source: receipt.Source, Reference: receipt.Reference, Digest: digest, Archive: sum, dir: dir, security: "security/security-" + c.Name})
+		}
+		for i, s := range result {
+			if s.Platform != "" {
+				result[i].Version = versions[s.Name]
+				_, index, _ := strings.Cut(s.Reference, "@")
+				result[i].Distribution = "ghcr.io/" + strings.ToLower(os.Getenv("GITHUB_REPOSITORY")) + "/" + dirs[s.Name] + "@" + index
+				if result[i].Version == "" {
+					return nil, fmt.Errorf("missing step version for %s", s.Name)
+				}
+			}
+			b, e := exec.Command("git", "show", "HEAD^:"+dirs[s.Name]+"/CHANGELOG.md").Output()
+			if e != nil {
+				return nil, e
+			}
+			if m := regexp.MustCompile(`(?m)^## ([0-9]+\.[0-9]+\.[0-9]+) - `).FindSubmatch(b); m != nil {
+				result[i].Previous = string(m[1])
+			}
 		}
 	}
 	return result, nil
@@ -317,6 +377,31 @@ func render(repo, tag, sha, parent, run, notes string, items []subject) error {
 		}
 		reports = append(reports, s.diagnostics(sboms, security))
 		subjects = append(subjects, object{"name": s.key(), "digest": object{"sha256": strings.TrimPrefix(s.Digest, "sha256:")}})
+	}
+	if os.Getenv("REFERENCES") == "" {
+		var rows strings.Builder
+		rows.WriteString("\n### Components and immutable references\n\n| Component | Previous | Version | Platforms | Reference |\n| --- | --- | --- | --- | --- |\n")
+		for _, s := range items {
+			if s.Platform == "linux/arm64" || s.Version == "" {
+				continue
+			}
+			platforms := "portable"
+			if s.Platform != "" {
+				platforms = "amd64, arm64"
+			}
+			ref := s.Distribution
+			if ref == "" {
+				ref = s.Reference
+			}
+			prior := s.Previous
+			if prior == "" {
+				prior = "new"
+			}
+			fmt.Fprintf(&rows, "| %s | %s | %s | %s | `%s` |\n", s.Name, prior, s.Version, platforms, ref)
+		}
+		if len(items) > 0 && items[0].Version != "" {
+			notes += rows.String()
+		}
 	}
 	tests.Count = len(tests.Cases)
 	if err := os.Mkdir(output, 0755); err != nil {

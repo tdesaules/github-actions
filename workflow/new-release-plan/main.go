@@ -73,6 +73,7 @@ func run() error {
 		}
 	}
 	version := previous
+	var changes map[string]delta
 	if changed {
 		// libgit2 (used by git-cliff) does not inherit Git CLI -c options.
 		// Trust only this checkout in a private, disposable configuration.
@@ -99,6 +100,12 @@ func run() error {
 			return err
 		}
 		version = strings.TrimSpace(string(data))
+		if os.Getenv("EXPLICIT_COMPONENTS") == "true" {
+			changes, version, err = componentPlan(previous, rangeRef, cmd.Env)
+			if err != nil {
+				return err
+			}
+		}
 	}
 	if !stable.MatchString(version) {
 		return fmt.Errorf("git-cliff did not produce stable SemVer")
@@ -108,7 +115,7 @@ func run() error {
 	if previous != "" {
 		previousValue = previous
 	}
-	data, err := json.MarshalIndent(map[string]any{"base": base, "previous": previousValue, "version": version, "changed": changed}, "", "  ")
+	data, err := json.MarshalIndent(map[string]any{"base": base, "previous": previousValue, "version": version, "changed": changed, "components": changes}, "", "  ")
 	if err != nil {
 		return err
 	}

@@ -25,6 +25,12 @@ func run() error {
 		return err
 	}
 	state.Version = *tag
+	if os.Getenv("EXPLICIT_COMPONENTS") == "true" {
+		state.Components, err = catalog.Components()
+		if err != nil {
+			return err
+		}
+	}
 	state.Revision, err = publication.Revision()
 	if err != nil {
 		return err

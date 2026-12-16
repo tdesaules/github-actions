@@ -10,3 +10,18 @@ func TestStableTags(t *testing.T) {
 		t.Fatal("prerelease selected")
 	}
 }
+
+func TestIndependentBumps(t *testing.T) {
+	for _, tc := range []struct {
+		prior string
+		level int
+		want  string
+	}{
+		{"", 2, "1.0.0"}, {"1.9.9", 0, "1.9.9"}, {"1.9.9", 1, "1.9.10"},
+		{"1.9.9", 2, "1.10.0"}, {"1.9.9", 3, "2.0.0"},
+	} {
+		if got := bumpComponent(tc.prior, tc.level); got != tc.want {
+			t.Fatal(tc, got)
+		}
+	}
+}

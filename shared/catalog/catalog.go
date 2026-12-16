@@ -49,6 +49,10 @@ func Reference(data []byte, directory string) (name, reference string, err error
 // compatibility interfaces as new images.
 func Families(root string) []string {
 	families := []string{"oci", "security", "check", "lint", "workflow", "maintenance"}
+	// Legacy action.yml paths remain executable aliases after relocation.
+	if _, err := os.Stat(filepath.Join(root, "steps/oci/build-image/Containerfile")); err == nil {
+		families = nil
+	}
 	paths, _ := filepath.Glob(filepath.Join(root, "steps", "*"))
 	for _, dir := range paths {
 		families = append(families, "steps/"+filepath.Base(dir))

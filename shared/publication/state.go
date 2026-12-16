@@ -33,17 +33,19 @@ type Image struct {
 	Signed    bool               `json:"signed"`
 }
 type State struct {
-	Image    string            `json:"image,omitempty"`
-	RunID    string            `json:"run_id,omitempty"`
-	Version  string            `json:"version"`
-	Revision string            `json:"revision"`
-	Images   map[string]*Image `json:"images"`
+	Components []catalog.Component `json:"components,omitempty"`
+	Image      string              `json:"image,omitempty"`
+	RunID      string              `json:"run_id,omitempty"`
+	Version    string              `json:"version"`
+	Revision   string              `json:"revision"`
+	Images     map[string]*Image   `json:"images"`
 }
 type ReleasePlan struct {
-	Base     string `json:"base"`
-	Version  string `json:"version"`
-	Previous string `json:"previous"`
-	Changed  bool   `json:"changed"`
+	Base       string                                               `json:"base"`
+	Version    string                                               `json:"version"`
+	Previous   string                                               `json:"previous"`
+	Changed    bool                                                 `json:"changed"`
+	Components map[string]struct{ Previous, Version, Notes string } `json:"components,omitempty"`
 }
 
 var Stable = regexp.MustCompile(`^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$`)

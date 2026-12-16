@@ -15,6 +15,9 @@ func Publish(directory string) error {
 		return err
 	}
 	defer cleanup()
+	if name := os.Getenv("PUBLISH_STEP"); name != "" {
+		return publishStep(name)
+	}
 	state, err := Load(directory)
 	if err != nil {
 		return err
@@ -102,4 +105,66 @@ func Publish(directory string) error {
 		}
 	}
 	return nil
+}
+
+// Keep the original digest-addressed repository intact for existing users.
+// Only verified tag jobs may introduce an immutable per-component alias.
+func publishStep(name string) error {
+	tag := os.Getenv("GITHUB_REF_NAME")
+	if !Stable.MatchString(tag) || os.Getenv("GITHUB_REF") != "refs/tags/"+tag || os.Getenv("GITHUB_EVENT_NAME") != "push" {
+		return fmt.Errorf("expected tag push")
+	}
+	sha, err := Revision()
+	if err != nil || sha != os.Getenv("GITHUB_SHA") {
+		return fmt.Errorf("wrong checkout")
+	}
+	components, err := catalog.Components()
+	if err != nil {
+		return err
+	}
+	for _, c := range components {
+		if c.Image == "" || c.Name != name {
+			continue
+		}
+		if !Stable.MatchString(c.Version) {
+			return fmt.Errorf("missing component version")
+		}
+		b, err := os.ReadFile(c.Owner + "/action.yml")
+		if err != nil {
+			return err
+		}
+		_, ref, err := catalog.Reference(b, c.Owner)
+		if err != nil || !catalog.Pinned.MatchString(ref) {
+			return fmt.Errorf("invalid verified step")
+		}
+		target := "ghcr.io/" + strings.ToLower(os.Getenv("GITHUB_REPOSITORY")) + "/" + c.Directory + ":" + c.Version
+		raw, err := rawOptional(target)
+		if err != nil {
+			return err
+		}
+		if raw == nil {
+			if err = catalog.Run("skopeo", "copy", "--all", "--preserve-digests", "docker://"+ref, "docker://"+target); err != nil {
+				return err
+			}
+			raw, err = Raw(target)
+			if err != nil {
+				return err
+			}
+		}
+		if Hash(raw) != strings.Split(ref, "@")[1] {
+			return fmt.Errorf("conflicting component version %s", target)
+		}
+		children, err := Children(raw)
+		if err != nil {
+			return err
+		}
+		for _, digest := range children {
+			child, err := Raw(strings.Split(target, ":")[0] + "@" + digest)
+			if err != nil || Hash(child) != digest {
+				return fmt.Errorf("unverified child %s", digest)
+			}
+		}
+		return nil
+	}
+	return fmt.Errorf("unknown step %q", name)
 }
