@@ -13,7 +13,7 @@ inputs:
     description: Job-scoped GitHub token
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/skills-release@sha256:0d5c4c94aad90141d2c1905c6aae1941c00c0c354250675e13625c37a7d53ae0
+  image: docker://ghcr.io/tdesaules/github-actions/skills-release@sha256:097632193bfbd5706ff56162335d162d2ba3cab47cf13846fbb34afe0e195ac7
   env:
     VERSIONS: ${{ inputs.versions }}
     REFERENCES: ${{ inputs.references }}

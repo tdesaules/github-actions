@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.14.0
+
+- align changed-file discovery with catalog 1.13.0 (5c840fc)
+
+- run published catalog images in consumer jobs (056fc38)
+
+- retire temporary step builds and control promotion (3014a6c)
+
+- preserve the single skill receipt directory (fb328f3)
+
+- assemble and verify durable qualification evidence (962161f)
+
+- attach verified platform evidence on catalog tags (9c4934f)
+
+- stage release evidence activation after publication (da42972)
+
 ## 1.13.0
 
 - report external links without gating delivery (7d03fbb)
