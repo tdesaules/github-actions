@@ -271,7 +271,7 @@ func releaseMetadataCommit(before, head string, components []component) bool {
 	if err != nil {
 		return false
 	}
-	match := regexp.MustCompile(`^chore\(release\): (?:prepare )?((?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*))$`).FindStringSubmatch(strings.TrimSpace(subject))
+	match := regexp.MustCompile(`^chore\(release\): (?:(?:prepare|version) )?((?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*))$`).FindStringSubmatch(strings.TrimSpace(subject))
 	if match == nil {
 		return false
 	}
@@ -474,9 +474,6 @@ func run() error {
 			fmt.Fprintf(os.Stderr, "build cache unavailable; rebuilding candidates: %v\n", err)
 		}
 	}
-	if len(m.Include) > 256 {
-		return fmt.Errorf("matrix exceeds 256 jobs")
-	}
 	registry := ""
 	allComponents, err := discover()
 	if err != nil {
@@ -517,8 +514,10 @@ func run() error {
 		}
 	}
 	fmt.Fprintf(os.Stderr, "Image plan: %d qualification jobs, %d build jobs, %d reused build archives, %d published variants\n", len(m.Include), len(builds.Include), reusedBuilds, published)
-	if len(builds.Include) > 256 {
-		return fmt.Errorf("build matrix exceeds 256 jobs")
+	// The catalog plan is not a GitHub matrix. Only the legacy parent
+	// expands image-matrix; explicit jobs expand their two native rows.
+	if len(imageMatrix.Include) > 256 && os.Getenv("EXPLICIT_COMPONENTS") != "true" {
+		return fmt.Errorf("legacy parent image matrix exceeds 256 jobs")
 	}
 	if *output != "" {
 		if err := catalog.Write(*output, map[string]any{

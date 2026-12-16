@@ -209,7 +209,10 @@ func TestAtomicReleaseAndRecovery(t *testing.T) {
 					t.Fatal(err)
 				}
 				main := gitTest(t, "--git-dir", remote, "rev-parse", "refs/heads/main")
-				tag := gitTest(t, "--git-dir", remote, "rev-parse", "refs/tags/0.1.0")
+				if gitTest(t, "--git-dir", remote, "cat-file", "-t", "refs/tags/0.1.0") != "tag" {
+					t.Fatal("expected annotated release")
+				}
+				tag := gitTest(t, "--git-dir", remote, "rev-parse", "refs/tags/0.1.0^{commit}")
 				if main != tag || main == base {
 					t.Fatal("refs not published atomically")
 				}

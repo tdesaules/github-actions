@@ -124,10 +124,10 @@ func Finish(directory string) error {
 	if _, err = git(append([]string{"add", "CHANGELOG.md"}, paths...)...); err != nil {
 		return err
 	}
-	if _, err = git("-c", "user.name=github-actions[bot]", "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com", "commit", "-m", "chore(release): "+plan.Version); err != nil {
+	if _, err = git("-c", "user.name=github-actions[bot]", "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com", "commit", "-m", "chore(release): version "+plan.Version, "-m", "Bind qualified component versions and their immutable digests to one catalog revision."); err != nil {
 		return err
 	}
-	if _, err = git("tag", plan.Version); err != nil {
+	if _, err = git("-c", "user.name=github-actions[bot]", "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com", "tag", "-a", plan.Version, "-m", "Catalog "+plan.Version); err != nil {
 		return err
 	}
 	_, err = git("push", "--atomic", "origin", "HEAD:refs/heads/main", "refs/tags/"+plan.Version)

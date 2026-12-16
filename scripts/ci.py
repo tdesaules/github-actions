@@ -101,7 +101,7 @@ def release_metadata_commit(before, head, root=ROOT):
         if revision('rev-list', '--parents', '-n', '1', head).strip() != f'{head} {before}':
             return False
         subject = revision('log', '-1', '--format=%s', head).strip()
-        match = re.fullmatch(r'chore\(release\): (?:prepare )?((?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*))', subject)
+        match = re.fullmatch(r'chore\(release\): (?:(?:prepare|version) )?((?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*))', subject)
         if not match or revision('rev-parse', '--verify', f'refs/tags/{match[1]}^{{commit}}').strip() != head:
             return False
         actions, _ = discover(root)
@@ -196,8 +196,7 @@ def select(paths, full=False, root=ROOT, unreleased=(), rebuild_selected=False, 
             matrix.append({"image": image, "directory": owners[image], "arch": arch,
                            "runner": "ubuntu-26.04" if arch == "amd64" else "ubuntu-26.04-arm",
                             "rebuild": rebuild, "scan": scan})
-    if len(matrix) > 256:
-        raise ValueError("GitHub supports at most 256 matrix jobs")
+    # This is the aggregate plan, not an individual job's strategy.matrix.
     return {"include": matrix}
 
 

@@ -26,7 +26,9 @@ type sourceRun struct {
 }
 
 func validate(run sourceRun, revision, checkout string) error {
-	if checkout != revision || run.Revision != revision || run.Branch != "main" || run.Path != ".github/workflows/main.yml" || (run.Event != "push" && run.Event != "workflow_dispatch") || run.Status != "completed" || run.Conclusion != "success" || run.Attempt < 1 {
+	legacy := run.Path == ".github/workflows/main.yml" && (run.Event == "push" || run.Event == "workflow_dispatch")
+	development := run.Path == ".github/workflows/development.yaml" && run.Event == "push"
+	if checkout != revision || run.Revision != revision || run.Branch != "main" || !(legacy || development) || run.Status != "completed" || run.Conclusion != "success" || run.Attempt < 1 {
 		return fmt.Errorf("artifact source must be a successful catalogue run at this exact main commit")
 	}
 	return nil

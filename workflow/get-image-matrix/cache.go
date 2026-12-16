@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"os"
 	"regexp"
 	"strconv"
 
@@ -171,12 +172,16 @@ func (c buildCache) reuse(plan *matrix, head, branch string) error {
 		Runs []cacheRun `json:"workflow_runs"`
 	}
 	// Bounded cache window; a miss rebuilds rather than trusting an older artifact.
-	if err := c.get("/actions/workflows/main.yml/runs?event=push&status=completed&per_page=20&branch="+url.QueryEscape(branch), &response); err != nil {
+	entry := "main.yml"
+	if _, err := os.Stat(".github/workflows/development.yaml"); err == nil {
+		entry = "development.yaml"
+	}
+	if err := c.get("/actions/workflows/"+entry+"/runs?event=push&status=completed&per_page=20&branch="+url.QueryEscape(branch), &response); err != nil {
 		return err
 	}
 	entries := append([]job(nil), plan.Include...)
 	for _, run := range response.Runs {
-		if run.ID < 1 || run.Attempt < 1 || !regexp.MustCompile(`^[a-f0-9]{40}$`).MatchString(run.SHA) || run.Status != "completed" || run.Event != "push" || run.Path != ".github/workflows/main.yml" || run.Branch != branch || run.HeadRepository.FullName != c.repository {
+		if run.ID < 1 || run.Attempt < 1 || !regexp.MustCompile(`^[a-f0-9]{40}$`).MatchString(run.SHA) || run.Status != "completed" || run.Event != "push" || run.Path != ".github/workflows/"+entry || run.Branch != branch || run.HeadRepository.FullName != c.repository {
 			continue
 		}
 		if _, err := workflow.Git("merge-base", "--is-ancestor", run.SHA, head); err != nil {
