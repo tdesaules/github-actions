@@ -10,6 +10,13 @@ inputs:
   registry-password:
     description: GHCR write token
     required: true
+outputs:
+  index:
+    description: Verified component index reference on a versioned tag publication
+  amd64:
+    description: Verified component AMD64 manifest reference
+  arm64:
+    description: Verified component ARM64 manifest reference
 runs:
   using: docker
   image: docker://ghcr.io/tdesaules/github-actions/workflow-publish-catalog-images@sha256:0a2a9efead551118f2f1ace1b2418e181dca58909ef2fe28049bfbc034cf0fab

@@ -264,12 +264,24 @@ def composites(rev):
     for step in artifact:
         condition = step.get("if", "${{ true }}").removeprefix("${{").removesuffix("}}").strip()
         step["if"] = "${{ inputs.kind == 'composite' && (" + condition + ") }}"
+    signatures = []
+    auth = {"registry-username": "${{ github.actor }}", "registry-password": "${{ github.token }}"}
+    for role in ("index", "amd64", "arm64"):
+        subject = {"image": "${{ steps.distribution.outputs." + role + " }}", **auth}
+        guard = {"if": "inputs.kind == 'step' && steps.distribution.outcome == 'success'", "continue-on-error": True}
+        signatures.append(call("Sign " + role, action("steps/oci/new-image-signature", rev), subject, **guard))
+        signatures.append(call("Verify " + role, action("steps/oci/test-image-signature", rev), {
+            **subject, "identity": "https://github.com/${{ github.repository }}/.github/workflows/development.yaml@${{ github.ref }}",
+            "issuer": "https://token.actions.githubusercontent.com", "output": f"signatures/{role}.json"}, **guard))
+    signatures.append(call("Retain verification results", UPLOAD, {
+        "name": "signatures-${{ inputs.name }}", "path": "signatures", "overwrite": True, "if-no-files-found": "warn"},
+        **{"if": "always() && inputs.kind == 'step'", "continue-on-error": True}))
     bundle(root / "publish", ["kind", "name", "source", "directory", "version"], [
         {**checkout(), "if": "inputs.kind == 'step'"},
         call("Verify and publish component version", action("steps/workflow/publish-catalog-images", rev),
              {"registry-username": "${{ github.actor }}", "registry-password": "${{ github.token }}"},
-             env={"PUBLISH_STEP": "${{ inputs.name }}"}, **{"if": "inputs.kind == 'step'"}),
-        *artifact])
+             id="distribution", env={"PUBLISH_STEP": "${{ inputs.name }}"}, **{"if": "inputs.kind == 'step'"}),
+        *signatures, *artifact])
     final = jobs["release"]["steps"]
     verify = jobs["test"]["steps"]
     credentials = {"secrets.BOT_APP_PRIVATE_KEY": "inputs.private-key", "vars.BOT_APP_ID": "inputs.app-id"}
@@ -293,6 +305,21 @@ def composites(rev):
                                  **{"continue-on-error": path == "security"}))
     bundle(root / "release", [], pinned(release, rev))
     maintenance = source("maintenance")["maintenance"]["steps"]
+    maintenance[1]["env"] = {"EXPLICIT_COMPONENTS": "true"}
+    tag = "${{ steps.policy.outputs.maintenance-tag }}"
+    guard = {"if": "!cancelled() && steps.policy.outcome == 'success' && steps.policy.outputs.maintenance-tag != ''",
+             "continue-on-error": True}
+    maintenance.extend([
+        {**checkout(tag), **guard, "id": "snapshot"},
+        call("Verify published provenance", "./workflow/test-catalog-publication", {"tag": tag},
+             **{"if": "!cancelled() && steps.snapshot.outcome == 'success'", "continue-on-error": True}),
+        call("Verify published signatures", "./workflow/test-catalog-signatures",
+             {"tag": tag, "repository": "${{ github.repository }}"},
+             **{"if": "!cancelled() && steps.snapshot.outcome == 'success'", "continue-on-error": True}),
+        call("Retain signature coverage", UPLOAD, {"name": "maintenance-signatures",
+             "path": ".build/publication/verification-status.json", "include-hidden-files": True,
+             "if-no-files-found": "warn", "overwrite": True}, **guard),
+    ])
     bundle(root / "maintenance", ["app-id", "private-key"], pinned(maintenance, rev, credentials))
     for path in root.glob("*/action.yml"):
         initialize(path.parent)

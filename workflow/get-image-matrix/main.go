@@ -365,6 +365,20 @@ func run() error {
 			return fmt.Errorf("maintenance must target main")
 		}
 		mode = "maintenance"
+		if os.Getenv("EXPLICIT_COMPONENTS") == "true" {
+			tags, e := workflow.Git("tag", "--merged", head, "--sort=-version:refname")
+			if e != nil {
+				return e
+			}
+			for _, tag := range strings.Fields(tags) {
+				if semver.MatchString(tag) && !strings.ContainsAny(tag, "-+") {
+					if e = workflow.Output("maintenance-tag", tag); e != nil {
+						return e
+					}
+					break
+				}
+			}
+		}
 		// Maintenance validates only its entry policy. Unpublished actions are
 		// reported by advisory scanners and must not prevent Renovate or links.
 		return workflow.Output("mode", mode)

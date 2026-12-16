@@ -7,6 +7,7 @@ import (
 
 	"github.com/tdesaules/github-actions/shared/catalog"
 	action "github.com/tdesaules/github-actions/shared/runtime"
+	"github.com/tdesaules/github-actions/shared/workflow"
 )
 
 func Publish(directory string) error {
@@ -164,7 +165,13 @@ func publishStep(name string) error {
 				return fmt.Errorf("unverified child %s", digest)
 			}
 		}
-		return nil
+		repo := strings.Split(target, ":")[0]
+		for arch, digest := range children {
+			if err = workflow.Output(arch, repo+"@"+digest); err != nil {
+				return err
+			}
+		}
+		return workflow.Output("index", repo+"@"+Hash(raw))
 	}
 	return fmt.Errorf("unknown step %q", name)
 }

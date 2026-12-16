@@ -41,6 +41,8 @@ inputs:
     description: Previous push commit for identifying affected qualification steps
     default: ''
 outputs:
+  maintenance-tag:
+    description: Reachable stable catalog tag for read-only maintenance verification
   products:
     description: Job-scoped architecture matrices and portable composite sources
   publication:
