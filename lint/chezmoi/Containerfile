@@ -23,7 +23,7 @@ RUN case "$(uname -m)" in \
     && mkdir /opt/nu && tar -xzf /tmp/nu.tar.gz --strip-components=1 -C /opt/nu
 FROM quay.io/fedora/fedora:45 AS final
 # hadolint ignore=DL3041
-RUN dnf install -y --setopt=install_weak_deps=False python3 git jq chezmoi-2.73.0-1.fc45 ShellCheck-0.11.0-5.fc45 niri-26.04-2.fc45 desktop-file-utils systemd podman sudo && dnf clean all
+RUN dnf install -y --setopt=install_weak_deps=False python3 git jq chezmoi-2.75.0-2.fc45 ShellCheck-0.11.0-5.fc45 niri-26.04-2.fc45 desktop-file-utils systemd podman sudo && dnf clean all
 COPY --from=nushell /opt/nu/nu /usr/local/bin/nu
 COPY --from=nushell /opt/nu/LICENSE /usr/share/licenses/nushell/LICENSE
 RUN nu --version && niri --version

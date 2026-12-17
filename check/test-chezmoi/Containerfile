@@ -19,7 +19,7 @@ RUN case "$(uname -m)" in \
 
 FROM quay.io/fedora/fedora:45 AS final
 # hadolint ignore=DL3041
-RUN dnf install -y --setopt=install_weak_deps=False python3 git jq chezmoi-2.73.0-1.fc45 util-linux-core findutils diffutils && dnf clean all
+RUN dnf install -y --setopt=install_weak_deps=False python3 git jq chezmoi-2.75.0-2.fc45 util-linux-core findutils diffutils && dnf clean all
 COPY --from=build /cliff/git-cliff /usr/local/bin/git-cliff
 COPY --from=build /cliff/LICENSE-APACHE /usr/share/licenses/git-cliff/LICENSE-APACHE
 COPY --from=build /cliff/LICENSE-MIT /usr/share/licenses/git-cliff/LICENSE-MIT
