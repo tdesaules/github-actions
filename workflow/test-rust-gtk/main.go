@@ -112,8 +112,8 @@ func qualify(v rustgtk.Inputs) error {
 		} else if !os.IsNotExist(err) {
 			return err
 		}
-	} else if rustgtk.Component == "niri-tonic-viewer" {
-		if e = rustgtk.Run("", env, "desktop-file-validate", filepath.Join(extracted, "share/applications/io.github.tdesaules.NiriTonicViewer.desktop")); e != nil {
+	} else if desktop := rustgtk.ViewerDesktopID(rustgtk.Component); desktop != "" {
+		if e = rustgtk.Run("", env, "desktop-file-validate", filepath.Join(extracted, "share/applications", desktop+".desktop")); e != nil {
 			return e
 		}
 		// Fedora's xvfb-run defaults to 640x480. Pointer tests must reach both

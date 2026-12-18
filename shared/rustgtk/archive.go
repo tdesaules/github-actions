@@ -38,10 +38,26 @@ func sourceGit(root string, args ...string) ([]byte, error) {
 	return cmd.Output()
 }
 
+// ViewerDesktopID keeps packaging and GTK qualification aligned across the rename.
+func ViewerDesktopID(component string) string {
+	switch component {
+	case "niri-tonic-viewers":
+		return "io.github.tdesaules.NiriTonicViewers"
+	case "niri-tonic-viewer":
+		return "io.github.tdesaules.NiriTonicViewer"
+	default:
+		return ""
+	}
+}
+
 // Package writes only explicit public resources, never recursive checkout data.
 func Package(root, binary, dest string, epoch int64) error {
 	files := map[string]string{"bin/" + Component: binary, "share/doc/" + Component + "/Cargo.lock": "Cargo.lock"}
-	desktop := map[string]string{"niri-tonic-viewer": "io.github.tdesaules.NiriTonicViewer", "niri-tonic-files": "io.github.tdesaules.NiriTonicFiles"}[Component]
+	desktop := ViewerDesktopID(Component)
+	isViewer := desktop != ""
+	if Component == "niri-tonic-files" {
+		desktop = "io.github.tdesaules.NiriTonicFiles"
+	}
 	if desktop != "" {
 		files["share/applications/"+desktop+".desktop"] = "data/" + desktop + ".desktop"
 		files["share/icons/hicolor/scalable/apps/"+desktop+".svg"] = "data/" + desktop + ".svg"
@@ -51,7 +67,7 @@ func Package(root, binary, dest string, epoch int64) error {
 	}
 	// The shipped Markdown demo opens this one relative image. Do not copy the
 	// whole test fixture tree (which also contains intentional symlinks).
-	if Component == "niri-tonic-viewer" {
+	if isViewer {
 		files["share/doc/"+Component+"/tests/fixtures/pixel.png"] = "tests/fixtures/pixel.png"
 	}
 	// Resolve names and immutable blob IDs from the committed tree. Never package
@@ -110,7 +126,7 @@ func Package(root, binary, dest string, epoch int64) error {
 			if Component == "niri-tonic-files" {
 				data = []byte(InstallREADME)
 			}
-			if Component == "niri-tonic-viewer" {
+			if isViewer {
 				data = []byte("Extract into ~/.local. Requires Fedora 44-compatible glibc and GTK4. Install poppler-utils for PDF and ImageMagick 7 with LibRaw for RAW. See README.md.\n")
 			}
 		} else if name != "bin/"+Component {

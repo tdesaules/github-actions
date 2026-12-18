@@ -231,11 +231,22 @@ func TestSourceRejectsTrackedAndIndexChanges(t *testing.T) {
 }
 
 func TestViewerArchiveInstallsDesktopAndLinkedDemoImage(t *testing.T) {
+	for component, desktop := range map[string]string{
+		"niri-tonic-viewer":  "io.github.tdesaules.NiriTonicViewer",
+		"niri-tonic-viewers": "io.github.tdesaules.NiriTonicViewers",
+	} {
+		t.Run(component, func(t *testing.T) {
+			testViewerArchive(t, component, desktop)
+		})
+	}
+}
+
+func testViewerArchive(t *testing.T, component, desktop string) {
 	old := Component
 	t.Cleanup(func() { Component = old })
-	Component = "niri-tonic-viewer"
+	Component = component
 	root := t.TempDir()
-	for _, p := range []string{"app", "Cargo.lock", "LICENSE", "README.md", "config.example.yaml", "data/io.github.tdesaules.NiriTonicViewer.desktop", "data/io.github.tdesaules.NiriTonicViewer.svg", "docs/markdown.md", "tests/fixtures/pixel.png", "tests/fixtures/unrelated.png"} {
+	for _, p := range []string{"app", "Cargo.lock", "LICENSE", "README.md", "config.example.yaml", "data/" + desktop + ".desktop", "data/" + desktop + ".svg", "docs/markdown.md", "tests/fixtures/pixel.png", "tests/fixtures/unrelated.png"} {
 		dst := filepath.Join(root, p)
 		if e := os.MkdirAll(filepath.Dir(dst), 0755); e != nil {
 			t.Fatal(e)
@@ -254,7 +265,11 @@ func TestViewerArchiveInstallsDesktopAndLinkedDemoImage(t *testing.T) {
 		t.Fatal(e)
 	}
 	docs := filepath.Join(prefix, "share/doc", Component)
-	for _, path := range []string{filepath.Join(docs, "docs", "..", "tests/fixtures/pixel.png"), filepath.Join(prefix, "share/applications/io.github.tdesaules.NiriTonicViewer.desktop")} {
+	for _, path := range []string{
+		filepath.Join(docs, "tests/fixtures/pixel.png"),
+		filepath.Join(prefix, "share/applications", desktop+".desktop"),
+		filepath.Join(prefix, "share/icons/hicolor/scalable/apps", desktop+".svg"),
+	} {
 		if _, e := os.Stat(path); e != nil {
 			t.Fatal(e)
 		}
