@@ -1,0 +1,53 @@
+name: Lint agentic sources
+description: Validate selected files and offline documentation links
+inputs:
+  checks:
+    description: File lists from the agentic check job
+    required: true
+  json:
+    description: JSON inputs for this product
+    required: true
+runs:
+  using: composite
+  steps:
+  - name: Checkout pushed revision
+    uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+    with:
+      ref: ${{ github.sha }}
+      persist-credentials: false
+  - name: Validate workflows
+    if: ${{ fromJSON(inputs.checks).actionlint[0] != null }}
+    uses: tdesaules/github-actions/steps/lint/actionlint@70c4639017e66080ff762fca437bf33dce3cfc98
+    with:
+      files: ${{ toJSON(fromJSON(inputs.checks).actionlint) }}
+  - name: Validate YAML
+    if: ${{ fromJSON(inputs.checks).yaml[0] != null }}
+    uses: tdesaules/github-actions/steps/lint/yaml@70c4639017e66080ff762fca437bf33dce3cfc98
+    with:
+      files: ${{ toJSON(fromJSON(inputs.checks).yaml) }}
+  - name: Validate product configuration and lockfile
+    uses: tdesaules/github-actions/steps/lint/json@70c4639017e66080ff762fca437bf33dce3cfc98
+    with:
+      files: ${{ inputs.json }}
+  - name: Validate Renovate
+    uses: tdesaules/github-actions/steps/lint/renovate@70c4639017e66080ff762fca437bf33dce3cfc98
+  - name: Check shell scripts
+    if: ${{ fromJSON(inputs.checks).shellcheck[0] != null }}
+    uses: tdesaules/github-actions/steps/lint/shellcheck@70c4639017e66080ff762fca437bf33dce3cfc98
+    with:
+      files: ${{ toJSON(fromJSON(inputs.checks).shellcheck) }}
+  - name: Check image recipes
+    if: ${{ fromJSON(inputs.checks).hadolint[0] != null }}
+    uses: tdesaules/github-actions/steps/lint/hadolint@70c4639017e66080ff762fca437bf33dce3cfc98
+    with:
+      files: ${{ toJSON(fromJSON(inputs.checks).hadolint) }}
+  - name: Check Markdown
+    if: ${{ fromJSON(inputs.checks).markdownlint[0] != null }}
+    uses: tdesaules/github-actions/steps/lint/markdownlint@70c4639017e66080ff762fca437bf33dce3cfc98
+    with:
+      files: ${{ toJSON(fromJSON(inputs.checks).markdownlint) }}
+  - name: Check local links including targets deleted by this push
+    uses: tdesaules/github-actions/steps/lint/lychee@70c4639017e66080ff762fca437bf33dce3cfc98
+    with:
+      files: '["README.md"]'
+      config: lychee.toml
