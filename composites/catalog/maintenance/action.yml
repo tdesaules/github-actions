@@ -1,0 +1,123 @@
+name: maintenance
+description: Catalog maintenance job
+inputs:
+  app-id:
+    description: app id
+    required: true
+  private-key:
+    description: private key
+    required: true
+runs:
+  using: composite
+  steps:
+  - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+    with:
+      fetch-depth: 0
+      persist-credentials: false
+  - name: Validate maintenance ref
+    id: policy
+    uses: tdesaules/github-actions/steps/workflow/get-image-matrix@d3b42a5602f10306091492a34cfe991554dfdb23
+    with:
+      event: maintenance
+      ref: ${{ github.ref }}
+    env:
+      EXPLICIT_COMPONENTS: 'true'
+  - name: Generate published catalogue SBOMs
+    if: ${{ !cancelled() && steps.policy.outcome == 'success' }}
+    id: security-sboms
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/maintenance/new-catalog-sboms@d3b42a5602f10306091492a34cfe991554dfdb23
+  - name: Rescan published catalogue
+    if: ${{ !cancelled() && steps.policy.outcome == 'success' }}
+    id: security-catalog-scan
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/maintenance/test-catalog-vulnerabilities@d3b42a5602f10306091492a34cfe991554dfdb23
+  - name: Select documentation links
+    if: ${{ !cancelled() && steps.policy.outcome == 'success' }}
+    id: documents
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/workflow/get-changed-files@d3b42a5602f10306091492a34cfe991554dfdb23
+    with:
+      full: 'true'
+  - name: Check external links (advisory)
+    id: links
+    if: ${{ !cancelled() && steps.documents.outcome == 'success' && steps.documents.outputs.lychee-changed == 'true' }}
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/maintenance/check-links@d3b42a5602f10306091492a34cfe991554dfdb23
+    with:
+      files: ${{ steps.documents.outputs.lychee-files }}
+  - name: Retain external link report
+    if: ${{ !cancelled() && steps.links.outcome != 'skipped' }}
+    continue-on-error: true
+    uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+    with:
+      name: external-links
+      path: external-links.json
+      overwrite: 'true'
+      if-no-files-found: warn
+  - name: Create shared bot App token
+    if: ${{ !cancelled() && steps.policy.outcome == 'success' }}
+    id: bot-token
+    uses: actions/create-github-app-token@f8d387b68d61c58ab83c6c016672934102569859
+    with:
+      app-id: ${{ inputs.app-id }}
+      private-key: ${{ inputs.private-key }}
+      owner: ${{ github.repository_owner }}
+      repositories: ${{ github.event.repository.name }}
+  - name: Renovate
+    if: ${{ !cancelled() && steps.policy.outcome == 'success' && steps.bot-token.outcome == 'success' }}
+    uses: tdesaules/github-actions/steps/maintenance/update-dependencies@d3b42a5602f10306091492a34cfe991554dfdb23
+    with:
+      repository: ${{ github.repository }}
+      token: ${{ steps.bot-token.outputs.token }}
+      dry-run: 'false'
+  - name: Summarize security outcomes
+    if: always()
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/workflow/test-step-outcomes@d3b42a5602f10306091492a34cfe991554dfdb23
+    env:
+      SECURITY_SUBJECT: ${{ github.sha }}
+      SECURITY_OUTPUT: .build/maintenance/security-status.json
+    with:
+      outcomes: ${{ toJSON(steps) }}
+  - name: Retain diagnostics
+    if: always()
+    continue-on-error: true
+    uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+    with:
+      name: maintenance-${{ github.run_id }}-${{ github.run_attempt }}
+      path: .build/maintenance
+      include-hidden-files: true
+      if-no-files-found: warn
+  - name: Checkout exact revision
+    uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+    with:
+      ref: ${{ steps.policy.outputs.maintenance-tag }}
+      fetch-depth: 0
+      persist-credentials: false
+    if: '!cancelled() && steps.policy.outcome == ''success'' && steps.policy.outputs.maintenance-tag != '''''
+    continue-on-error: true
+    id: snapshot
+  - name: Verify published provenance
+    uses: tdesaules/github-actions/steps/workflow/test-catalog-publication@d3b42a5602f10306091492a34cfe991554dfdb23
+    with:
+      tag: ${{ steps.policy.outputs.maintenance-tag }}
+    if: '!cancelled() && steps.snapshot.outcome == ''success'''
+    continue-on-error: true
+  - name: Verify published signatures
+    uses: tdesaules/github-actions/steps/workflow/test-catalog-signatures@d3b42a5602f10306091492a34cfe991554dfdb23
+    with:
+      tag: ${{ steps.policy.outputs.maintenance-tag }}
+      repository: ${{ github.repository }}
+    if: '!cancelled() && steps.snapshot.outcome == ''success'''
+    continue-on-error: true
+  - name: Retain signature coverage
+    uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+    with:
+      name: maintenance-signatures
+      path: .build/publication/verification-status.json
+      include-hidden-files: true
+      if-no-files-found: warn
+      overwrite: true
+    if: '!cancelled() && steps.policy.outcome == ''success'' && steps.policy.outputs.maintenance-tag != '''''
+    continue-on-error: true

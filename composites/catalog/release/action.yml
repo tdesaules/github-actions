@@ -1,0 +1,78 @@
+name: release
+description: Catalog release job
+inputs: {}
+runs:
+  using: composite
+  steps:
+  - name: Checkout exact revision
+    uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+    with:
+      ref: ${{ github.sha }}
+      fetch-depth: 0
+      persist-credentials: false
+  - name: Verify tag catalogue provenance
+    uses: tdesaules/github-actions/steps/workflow/test-catalog-publication@d3b42a5602f10306091492a34cfe991554dfdb23
+    env:
+      RELEASE_ASSETS: 'true'
+      EXPLICIT_COMPONENTS: 'true'
+    with:
+      tag: ${{ github.ref_name }}
+  - name: Transfer verified index and native digests
+    uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+    with:
+      name: verified-catalog
+      path: .build/verified/catalog.json
+      include-hidden-files: true
+      overwrite: true
+      if-no-files-found: error
+  - name: Download verified image identities
+    uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+    with:
+      name: verified-catalog
+      path: verified
+  - name: Verify advisory tag signatures
+    id: security-signatures-verify-tag
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/workflow/test-catalog-signatures@d3b42a5602f10306091492a34cfe991554dfdb23
+    with:
+      tag: ${{ github.ref_name }}
+      repository: ${{ github.repository }}
+  - name: Retain tag signature diagnostics
+    continue-on-error: true
+    uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+    with:
+      name: tag-signatures-${{ github.run_id }}-${{ github.run_attempt }}
+      path: '.build/publication/verification-status.json
+
+        .build/publication/signatures
+
+        '
+      include-hidden-files: true
+      if-no-files-found: warn
+  - name: Download native release reports
+    uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+    with:
+      pattern: evidence-*
+      path: reports
+  - name: Download published
+    uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+    with:
+      pattern: published-composite-*
+      path: published
+    continue-on-error: false
+  - name: Download qualified
+    uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+    with:
+      pattern: qualified-*
+      path: qualified
+    continue-on-error: false
+  - name: Download security
+    uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+    with:
+      pattern: security-*
+      path: security
+    continue-on-error: true
+  - name: Publish verified catalog release and assets
+    uses: tdesaules/github-actions/workflow/catalog-release-assets@d3b42a5602f10306091492a34cfe991554dfdb23
+    with:
+      token: ${{ github.token }}

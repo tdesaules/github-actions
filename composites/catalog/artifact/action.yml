@@ -1,0 +1,124 @@
+name: artifact
+description: Catalog artifact job
+inputs:
+  name:
+    description: name
+    required: true
+  source:
+    description: source
+    required: true
+  directory:
+    description: directory
+    required: true
+  version:
+    description: version
+    required: true
+runs:
+  using: composite
+  steps:
+  - name: Checkout exact revision
+    env:
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: init.defaultBranch
+      GIT_CONFIG_VALUE_0: main
+    uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+    with:
+      ref: ${{ inputs.source }}
+      persist-credentials: 'false'
+      fetch-depth: '0'
+  - name: Validate composite contract
+    uses: tdesaules/github-actions/steps/check/test-action-metadata@d3b42a5602f10306091492a34cfe991554dfdb23
+    with:
+      files: ${{ format('["{0}/action.yml"]', inputs.directory) }}
+  - name: Create deterministic archive
+    uses: tdesaules/github-actions/steps/skills/package@d3b42a5602f10306091492a34cfe991554dfdb23
+    with:
+      name: ${{ inputs.name }}
+      version: ${{ inputs.version }}
+      source: ${{ inputs.source }}
+    env:
+      COMPOSITE_PATH: ${{ inputs.directory }}
+  - name: Verify exact members, modes and bytes
+    id: qualified
+    uses: tdesaules/github-actions/steps/skills/test-package@d3b42a5602f10306091492a34cfe991554dfdb23
+    with:
+      name: ${{ inputs.name }}
+      version: ${{ inputs.version }}
+      source: ${{ inputs.source }}
+    env:
+      COMPOSITE_PATH: ${{ inputs.directory }}
+  - name: Retain qualified-${{ inputs.name }}
+    uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+    with:
+      name: qualified-${{ inputs.name }}
+      path: packages/
+      overwrite: 'true'
+      if-no-files-found: error
+  - name: Inventory with Syft
+    id: sbom
+    env:
+      SYFT_SOURCE_NAME: ${{ inputs.name }}
+      SYFT_SOURCE_VERSION: ${{ inputs.version }}
+      SYFT_FILE_METADATA_SELECTION: all
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/security/new-sbom@d3b42a5602f10306091492a34cfe991554dfdb23
+    with:
+      source: dir:${{ inputs.directory }}
+      output: syft.spdx.json
+  - name: Generate CycloneDX from the original skill revision
+    if: ${{ !cancelled() && github.ref_type == 'tag' && steps.qualified.outcome == 'success' }}
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/security/new-sbom@d3b42a5602f10306091492a34cfe991554dfdb23
+    env:
+      SYFT_SOURCE_NAME: ${{ inputs.name }}
+      SYFT_SOURCE_VERSION: ${{ inputs.version }}
+      SYFT_FILE_METADATA_SELECTION: all
+    with:
+      source: dir:${{ inputs.directory }}
+      format: cyclonedx-json
+      output: sbom.cdx.json
+  - name: Bind SPDX inventory to qualified archive
+    id: inventory
+    if: ${{ steps.sbom.outcome == 'success' }}
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/skills/inventory@d3b42a5602f10306091492a34cfe991554dfdb23
+    env:
+      COMPOSITE_PATH: ${{ inputs.directory }}
+  - name: Report Grype findings
+    id: scan
+    if: ${{ steps.inventory.outcome == 'success' && steps.inventory.outputs.scan == 'true' }}
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/security/test-vulnerabilities@d3b42a5602f10306091492a34cfe991554dfdb23
+    with:
+      sbom: sbom.spdx.json
+      fail-on: none
+  - name: Summarize advisory results
+    if: ${{ always() && steps.sbom.outcome != 'skipped' && !(steps.inventory.outcome == 'success' && steps.inventory.outputs.scan == 'false') }}
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/workflow/summarize-security@d3b42a5602f10306091492a34cfe991554dfdb23
+    with:
+      subject: ${{ steps.qualified.outputs.sha256 }}
+      sbom-outcome: ${{ steps.sbom.outcome == 'success' && steps.inventory.outcome || steps.sbom.outcome }}
+      scan-outcome: ${{ steps.scan.outcome }}
+      sbom: sbom.spdx.json
+      report: grype.json
+      output: summary.json
+  - name: Retain security-${{ inputs.name }}
+    if: ${{ always() && steps.sbom.outcome != 'skipped' }}
+    continue-on-error: true
+    uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+    with:
+      name: security-${{ inputs.name }}
+      path: 'syft.spdx.json
+
+        sbom.spdx.json
+
+        sbom.cdx.json
+
+        grype.json
+
+        summary.json
+
+        '
+      overwrite: 'true'
+      if-no-files-found: error

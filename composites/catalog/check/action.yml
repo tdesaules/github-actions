@@ -1,0 +1,104 @@
+name: check
+description: Catalog check job
+inputs:
+  mode:
+    description: mode
+    required: true
+outputs:
+  checks:
+    description: checks
+    value: ${{ steps.lint.outputs.checks }}
+  products:
+    description: products
+    value: ${{ steps.images.outputs.products }}
+  publication:
+    description: publication
+    value: ${{ steps.images.outputs.publication }}
+  version:
+    description: version
+    value: ${{ steps.images.outputs.version }}
+  registry:
+    description: registry
+    value: ${{ steps.images.outputs.test-registry-image }}
+  changed:
+    description: changed
+    value: ${{ steps.plan.outputs.release-changed }}
+runs:
+  using: composite
+  steps:
+  - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+    with:
+      fetch-depth: 0
+      persist-credentials: false
+  - name: Select source checks
+    id: sources
+    uses: tdesaules/github-actions/steps/workflow/get-changed-files@d3b42a5602f10306091492a34cfe991554dfdb23
+    with:
+      before: ${{ github.event.before }}
+      after: ${{ github.sha }}
+      full: ${{ inputs.mode != 'development' }}
+      common: 'false'
+  - name: Select all applicable checks on main and tags
+    id: lint
+    uses: tdesaules/github-actions/steps/workflow/get-changed-files@d3b42a5602f10306091492a34cfe991554dfdb23
+    with:
+      before: ${{ github.event.before }}
+      after: ${{ github.sha }}
+      full: ${{ github.ref == 'refs/heads/main' || github.ref_type == 'tag' }}
+      common: 'false'
+  - name: Plan release version
+    id: plan
+    if: inputs.mode == 'prepare'
+    uses: tdesaules/github-actions/steps/workflow/new-release-plan@d3b42a5602f10306091492a34cfe991554dfdb23
+    env:
+      EXPLICIT_COMPONENTS: 'true'
+  - name: Retain source-bound release plan
+    if: inputs.mode == 'prepare'
+    uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+    with:
+      name: release-plan
+      path: .build/publication/release-plan.json
+      include-hidden-files: true
+      if-no-files-found: error
+  - name: Select independent image chains
+    id: images
+    uses: tdesaules/github-actions/steps/workflow/get-image-matrix@d3b42a5602f10306091492a34cfe991554dfdb23
+    with:
+      files: ${{ steps.sources.outputs.files }}
+      full: ${{ steps.sources.outputs.full }}
+      before: ${{ github.event.before }}
+      event: ${{ github.event_name }}
+      ref: ${{ github.ref }}
+      release-plan: ${{ inputs.mode == 'prepare' && '.build/publication/release-plan.json' || '' }}
+      output: .build/ci/plan.json
+    env:
+      EXPLICIT_COMPONENTS: 'true'
+  - name: Retain execution plan and selection reasons
+    uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+    with:
+      name: execution-plan-${{ github.run_id }}
+      path: .build/ci/plan.json
+      include-hidden-files: true
+      if-no-files-found: error
+  - name: Validate catalogue ownership
+    uses: tdesaules/github-actions/steps/check/test-catalog@d3b42a5602f10306091492a34cfe991554dfdb23
+    with:
+      allow-source: ${{ inputs.mode != 'release' }}
+  - name: Check tracked sources
+    uses: tdesaules/github-actions/steps/check/source@d3b42a5602f10306091492a34cfe991554dfdb23
+    with:
+      before: ${{ github.ref != 'refs/heads/main' && github.ref_type == 'branch' && !startsWith(github.event.before, '0000000000000000000000000000000000000000') && github.event.before || '' }}
+  - name: Validate scoped push
+    uses: tdesaules/github-actions/steps/check/commit-messages@d3b42a5602f10306091492a34cfe991554dfdb23
+    with:
+      before: ${{ github.event.before }}
+      tag: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+    env:
+      EXPLICIT_COMPONENTS: 'true'
+    if: github.event_name == 'push'
+  - name: Run Go contracts
+    uses: tdesaules/github-actions/steps/check/test-go@d3b42a5602f10306091492a34cfe991554dfdb23
+    if: steps.lint.outputs.go-changed == 'true'
+  - name: Run Python contracts
+    uses: tdesaules/github-actions/steps/check/test-python@d3b42a5602f10306091492a34cfe991554dfdb23
+    if: steps.lint.outputs.python-changed == 'true'

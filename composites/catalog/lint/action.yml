@@ -1,0 +1,58 @@
+name: lint
+description: Catalog lint job
+inputs:
+  checks:
+    description: checks
+    required: true
+  mode:
+    description: mode
+    required: true
+runs:
+  using: composite
+  steps:
+  - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+    with:
+      persist-credentials: false
+  - name: Actionlint
+    if: ${{ !cancelled() && toJSON(fromJSON(inputs.checks).actionlint) != '[]' }}
+    uses: tdesaules/github-actions/steps/lint/actionlint@d3b42a5602f10306091492a34cfe991554dfdb23
+    with:
+      files: ${{ toJSON(fromJSON(inputs.checks).actionlint) }}
+  - name: Hadolint
+    if: ${{ !cancelled() && toJSON(fromJSON(inputs.checks).hadolint) != '[]' }}
+    uses: tdesaules/github-actions/steps/lint/hadolint@d3b42a5602f10306091492a34cfe991554dfdb23
+    with:
+      files: ${{ toJSON(fromJSON(inputs.checks).hadolint) }}
+  - name: ShellCheck
+    if: ${{ !cancelled() && toJSON(fromJSON(inputs.checks).shellcheck) != '[]' }}
+    uses: tdesaules/github-actions/steps/lint/shellcheck@d3b42a5602f10306091492a34cfe991554dfdb23
+    with:
+      files: ${{ toJSON(fromJSON(inputs.checks).shellcheck) }}
+  - name: YAML
+    if: ${{ !cancelled() && toJSON(fromJSON(inputs.checks).yaml) != '[]' }}
+    uses: tdesaules/github-actions/steps/lint/yaml@d3b42a5602f10306091492a34cfe991554dfdb23
+    with:
+      files: ${{ toJSON(fromJSON(inputs.checks).yaml) }}
+  - name: TOML
+    if: ${{ !cancelled() && toJSON(fromJSON(inputs.checks).toml) != '[]' }}
+    uses: tdesaules/github-actions/steps/lint/toml@d3b42a5602f10306091492a34cfe991554dfdb23
+    with:
+      files: ${{ toJSON(fromJSON(inputs.checks).toml) }}
+  - name: Markdown
+    if: ${{ !cancelled() && toJSON(fromJSON(inputs.checks).markdownlint) != '[]' }}
+    uses: tdesaules/github-actions/steps/lint/markdownlint@d3b42a5602f10306091492a34cfe991554dfdb23
+    with:
+      files: ${{ toJSON(fromJSON(inputs.checks).markdownlint) }}
+  - name: Local links (offline)
+    if: ${{ !cancelled() && toJSON(fromJSON(inputs.checks).lychee) != '[]' }}
+    uses: tdesaules/github-actions/steps/lint/lychee@d3b42a5602f10306091492a34cfe991554dfdb23
+    with:
+      files: ${{ toJSON(fromJSON(inputs.checks).lychee) }}
+      config: lychee.toml
+  - name: Action metadata
+    if: ${{ !cancelled() && toJSON(fromJSON(inputs.checks)['action-metadata']) != '[]' }}
+    uses: tdesaules/github-actions/steps/check/test-action-metadata@d3b42a5602f10306091492a34cfe991554dfdb23
+    env:
+      ALLOW_SOURCE_ACTIONS: ${{ inputs.mode != 'release' }}
+    with:
+      files: ${{ toJSON(fromJSON(inputs.checks)['action-metadata']) }}

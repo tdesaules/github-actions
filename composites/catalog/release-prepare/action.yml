@@ -1,0 +1,46 @@
+name: release-prepare
+description: Catalog release-prepare job
+inputs:
+  app-id:
+    description: app id
+    required: true
+  private-key:
+    description: private key
+    required: true
+runs:
+  using: composite
+  steps:
+  - name: Checkout exact revision
+    uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+    with:
+      ref: ${{ github.sha }}
+      fetch-depth: 0
+      persist-credentials: false
+  - name: Download per-image publication receipts
+    uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+    with:
+      pattern: publication-*-${{ github.run_id }}
+      path: .build/image-publications
+  - name: Download release plan
+    uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+    with:
+      name: release-plan
+      path: .build/publication
+  - name: Verify complete published image set
+    uses: tdesaules/github-actions/steps/workflow/new-publication-plan@d3b42a5602f10306091492a34cfe991554dfdb23
+    with:
+      receipts: .build/image-publications
+      release-plan: .build/publication/release-plan.json
+      owner: ${{ github.repository_owner }}
+  - name: Create release App token
+    id: app
+    uses: actions/create-github-app-token@f8d387b68d61c58ab83c6c016672934102569859
+    with:
+      app-id: ${{ inputs.app-id }}
+      private-key: ${{ inputs.private-key }}
+      owner: ${{ github.repository_owner }}
+      repositories: ${{ github.event.repository.name }}
+  - name: Finalize references and atomic catalogue tag
+    uses: tdesaules/github-actions/steps/workflow/complete-release@d3b42a5602f10306091492a34cfe991554dfdb23
+    with:
+      token: ${{ steps.app.outputs.token }}

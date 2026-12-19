@@ -1,0 +1,203 @@
+name: publish
+description: Catalog publish job
+inputs:
+  kind:
+    description: kind
+    required: true
+  name:
+    description: name
+    required: true
+  source:
+    description: source
+    required: true
+  directory:
+    description: directory
+    required: true
+  version:
+    description: version
+    required: true
+runs:
+  using: composite
+  steps:
+  - name: Checkout exact revision
+    uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+    with:
+      ref: ${{ github.sha }}
+      fetch-depth: 0
+      persist-credentials: false
+    if: inputs.kind == 'step'
+  - name: Verify and publish component version
+    uses: tdesaules/github-actions/steps/workflow/publish-catalog-images@d3b42a5602f10306091492a34cfe991554dfdb23
+    with:
+      registry-username: ${{ github.actor }}
+      registry-password: ${{ github.token }}
+    id: distribution
+    env:
+      PUBLISH_STEP: ${{ inputs.name }}
+    if: inputs.kind == 'step'
+  - name: Sign index
+    uses: tdesaules/github-actions/steps/oci/new-image-signature@d3b42a5602f10306091492a34cfe991554dfdb23
+    with:
+      image: ${{ steps.distribution.outputs.index }}
+      registry-username: ${{ github.actor }}
+      registry-password: ${{ github.token }}
+    if: inputs.kind == 'step' && steps.distribution.outcome == 'success'
+    continue-on-error: true
+  - name: Verify index
+    uses: tdesaules/github-actions/steps/oci/test-image-signature@d3b42a5602f10306091492a34cfe991554dfdb23
+    with:
+      image: ${{ steps.distribution.outputs.index }}
+      registry-username: ${{ github.actor }}
+      registry-password: ${{ github.token }}
+      identity: https://github.com/${{ github.repository }}/.github/workflows/development.yaml@${{ github.ref }}
+      issuer: https://token.actions.githubusercontent.com
+      output: signatures/index.json
+    if: inputs.kind == 'step' && steps.distribution.outcome == 'success'
+    continue-on-error: true
+  - name: Sign amd64
+    uses: tdesaules/github-actions/steps/oci/new-image-signature@d3b42a5602f10306091492a34cfe991554dfdb23
+    with:
+      image: ${{ steps.distribution.outputs.amd64 }}
+      registry-username: ${{ github.actor }}
+      registry-password: ${{ github.token }}
+    if: inputs.kind == 'step' && steps.distribution.outcome == 'success'
+    continue-on-error: true
+  - name: Verify amd64
+    uses: tdesaules/github-actions/steps/oci/test-image-signature@d3b42a5602f10306091492a34cfe991554dfdb23
+    with:
+      image: ${{ steps.distribution.outputs.amd64 }}
+      registry-username: ${{ github.actor }}
+      registry-password: ${{ github.token }}
+      identity: https://github.com/${{ github.repository }}/.github/workflows/development.yaml@${{ github.ref }}
+      issuer: https://token.actions.githubusercontent.com
+      output: signatures/amd64.json
+    if: inputs.kind == 'step' && steps.distribution.outcome == 'success'
+    continue-on-error: true
+  - name: Sign arm64
+    uses: tdesaules/github-actions/steps/oci/new-image-signature@d3b42a5602f10306091492a34cfe991554dfdb23
+    with:
+      image: ${{ steps.distribution.outputs.arm64 }}
+      registry-username: ${{ github.actor }}
+      registry-password: ${{ github.token }}
+    if: inputs.kind == 'step' && steps.distribution.outcome == 'success'
+    continue-on-error: true
+  - name: Verify arm64
+    uses: tdesaules/github-actions/steps/oci/test-image-signature@d3b42a5602f10306091492a34cfe991554dfdb23
+    with:
+      image: ${{ steps.distribution.outputs.arm64 }}
+      registry-username: ${{ github.actor }}
+      registry-password: ${{ github.token }}
+      identity: https://github.com/${{ github.repository }}/.github/workflows/development.yaml@${{ github.ref }}
+      issuer: https://token.actions.githubusercontent.com
+      output: signatures/arm64.json
+    if: inputs.kind == 'step' && steps.distribution.outcome == 'success'
+    continue-on-error: true
+  - name: Retain verification results
+    uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+    with:
+      name: signatures-${{ inputs.name }}
+      path: signatures
+      overwrite: true
+      if-no-files-found: warn
+    if: always() && inputs.kind == 'step'
+    continue-on-error: true
+  - name: Checkout exact revision
+    uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+    with:
+      ref: ${{ inputs.source }}
+      fetch-depth: 0
+      persist-credentials: false
+    if: ${{ inputs.kind == 'composite' && (true) }}
+  - name: Retrieve the qualified artifact
+    uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+    with:
+      name: qualified-${{ inputs.name }}
+      path: packages
+    if: ${{ inputs.kind == 'composite' && (true) }}
+  - name: Verify qualified receipt and bytes
+    id: qualified
+    uses: tdesaules/github-actions/steps/skills/test-package@d3b42a5602f10306091492a34cfe991554dfdb23
+    with:
+      name: ${{ inputs.name }}
+      version: ${{ inputs.version }}
+      source: ${{ inputs.source }}
+    env:
+      COMPOSITE_PATH: ${{ inputs.directory }}
+    if: ${{ inputs.kind == 'composite' && (true) }}
+  - name: Reject conflicting registry identities
+    id: prior
+    uses: tdesaules/github-actions/steps/oci/inspect-artifact@d3b42a5602f10306091492a34cfe991554dfdb23
+    with:
+      versions: ${{ format('{{"{0}":"{1}"}}', inputs.name, inputs.version) }}
+      sources: ${{ format('{{"{0}":"{1}"}}', inputs.name, inputs.source) }}
+      tag: ${{ github.ref_name }}
+      target: ${{ github.sha }}
+      reused: '{}'
+      name: ${{ inputs.name }}
+      checksum: ${{ steps.qualified.outputs.sha256 }}
+      gh-token: ${{ github.token }}
+    env:
+      COMPOSITE_PATH: ${{ inputs.directory }}
+    if: ${{ inputs.kind == 'composite' && (true) }}
+  - name: Verify existing publication
+    if: ${{ inputs.kind == 'composite' && (steps.prior.outputs.existing != '') }}
+    uses: tdesaules/github-actions/steps/oci/get-artifact@d3b42a5602f10306091492a34cfe991554dfdb23
+    with:
+      reference: ${{ steps.prior.outputs.existing }}
+      files: ${{ steps.qualified.outputs.files }}
+      output: verified
+      registry-username: ${{ github.actor }}
+      registry-password: ${{ github.token }}
+  - name: Publish with ORAS and verify remote bytes
+    id: push
+    if: ${{ inputs.kind == 'composite' && (steps.prior.outputs.existing == '') }}
+    uses: tdesaules/github-actions/steps/oci/publish-artifact@d3b42a5602f10306091492a34cfe991554dfdb23
+    with:
+      directory: packages
+      files: ${{ steps.qualified.outputs.files }}
+      reference: ghcr.io/${{ github.repository }}/${{ inputs.directory }}:${{ inputs.version }}
+      artifact-type: application/vnd.tdesaules.github-action.composite.v1
+      registry-username: ${{ github.actor }}
+      registry-password: ${{ github.token }}
+  - name: Sign with Cosign
+    if: ${{ inputs.kind == 'composite' && (steps.push.outcome == 'success') }}
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/oci/new-image-signature@d3b42a5602f10306091492a34cfe991554dfdb23
+    with:
+      image: ${{ steps.push.outputs.reference }}
+      registry-username: ${{ github.actor }}
+      registry-password: ${{ github.token }}
+  - name: Verify signature
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/oci/test-image-signature@d3b42a5602f10306091492a34cfe991554dfdb23
+    with:
+      image: ${{ steps.prior.outputs.existing || steps.push.outputs.reference }}
+      identity: https://github.com/${{ github.repository }}/.github/workflows/development.yaml@${{ github.ref }}
+      issuer: https://token.actions.githubusercontent.com
+      registry-username: ${{ github.actor }}
+      registry-password: ${{ github.token }}
+    if: ${{ inputs.kind == 'composite' && (true) }}
+  - name: Recheck immutable composite publication
+    id: verified
+    uses: tdesaules/github-actions/steps/oci/inspect-artifact@d3b42a5602f10306091492a34cfe991554dfdb23
+    with:
+      versions: ${{ format('{{"{0}":"{1}"}}', inputs.name, inputs.version) }}
+      sources: ${{ format('{{"{0}":"{1}"}}', inputs.name, inputs.source) }}
+      tag: ${{ github.ref_name }}
+      target: ${{ github.sha }}
+      reused: '{}'
+      name: ${{ inputs.name }}
+      checksum: ${{ steps.qualified.outputs.sha256 }}
+      gh-token: ${{ github.token }}
+    env:
+      COMPOSITE_PATH: ${{ inputs.directory }}
+      REQUIRE_PUBLICATION: 'true'
+    if: ${{ inputs.kind == 'composite' && (true) }}
+  - name: Retain publication receipt
+    uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+    with:
+      name: published-composite-${{ inputs.name }}
+      path: composite-publication.json
+      overwrite: true
+      if-no-files-found: error
+    if: ${{ inputs.kind == 'composite' && (true) }}
