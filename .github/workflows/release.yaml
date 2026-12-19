@@ -611,6 +611,32 @@ jobs:
       packages: read
     env:
       VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-git-prepare-agentic:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@4fd940a01aa3c6abf8f7f8814e22d3b6648b00f0
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-git-prepare-agentic (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-git-prepare-agentic'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-git-prepare-agentic'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
   step-git-push-release:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
@@ -3415,6 +3441,7 @@ jobs:
     - step-lint-toml
     - step-lint-yaml
     - step-check-workflow-components
+    - step-git-prepare-agentic
     - step-git-push-release
     - step-lint-chezmoi
     - step-lint-json
@@ -3568,6 +3595,7 @@ jobs:
     - step-lint-toml
     - step-lint-yaml
     - step-check-workflow-components
+    - step-git-prepare-agentic
     - step-git-push-release
     - step-lint-chezmoi
     - step-lint-json
