@@ -1,0 +1,32 @@
+name: Check agentic sources
+description: Check the pushed tree and select files from the complete push
+outputs:
+  checks:
+    description: Static check file lists
+    value: ${{ steps.diff.outputs.checks }}
+  files:
+    description: Net changed paths including deletions
+    value: ${{ steps.diff.outputs.files }}
+  full:
+    description: All tracked files were selected
+    value: ${{ steps.diff.outputs.full }}
+runs:
+  using: composite
+  steps:
+  - name: Checkout push history
+    uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+    with:
+      ref: ${{ github.sha }}
+      fetch-depth: 0
+      persist-credentials: false
+  - name: Select push paths
+    id: diff
+    uses: tdesaules/github-actions/steps/workflow/get-changed-files@70c4639017e66080ff762fca437bf33dce3cfc98
+    with:
+      before: ${{ github.event.before }}
+      after: ${{ github.sha }}
+      full: ${{ github.ref == 'refs/heads/main' || github.ref_type == 'tag' }}
+  - name: Check source integrity
+    uses: tdesaules/github-actions/steps/check/source@70c4639017e66080ff762fca437bf33dce3cfc98
+    with:
+      before: ${{ steps.diff.outputs.full != 'true' && github.event.before || '' }}
