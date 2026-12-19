@@ -1,0 +1,11 @@
+name: Lint rendered dotfiles
+description: Render isolated profiles and validate generated configuration
+inputs:
+  directory:
+    description: Trusted consumer checkout relative to the workspace
+    default: .
+runs:
+  using: docker
+  image: docker://ghcr.io/tdesaules/github-actions/lint-chezmoi@sha256:490251a9b005f9450eb5b1712c30d048a6fe5772b9aa6161cbe01268a3a0d61d
+  env:
+    INPUT_DIRECTORY: ${{ inputs.directory }}

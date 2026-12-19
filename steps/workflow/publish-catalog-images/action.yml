@@ -1,0 +1,27 @@
+name: Publish catalog images
+description: Publish exact tested archives and verify immutable platform and index digests
+inputs:
+  directory:
+    description: Validated publication plan directory
+    default: .build/publication
+  registry-username:
+    description: GHCR username
+    required: true
+  registry-password:
+    description: GHCR write token
+    required: true
+outputs:
+  index:
+    description: Verified component index reference on a versioned tag publication
+  amd64:
+    description: Verified component AMD64 manifest reference
+  arm64:
+    description: Verified component ARM64 manifest reference
+runs:
+  using: docker
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-publish-catalog-images@sha256:421aaf022e2726c07a205f61e71630bd126d31c9b674d135e46a68d78c9765c1
+  env:
+    INPUT_REGISTRY-USERNAME: ${{ inputs.registry-username }}
+    INPUT_REGISTRY-PASSWORD: ${{ inputs.registry-password }}
+  args:
+    - --directory=${{ inputs.directory }}

@@ -1,0 +1,18 @@
+name: Read published binary release
+description: Retrieve and verify public release archives for scheduled rescans
+inputs:
+  token:
+    description: Repository contents read token
+    required: true
+outputs:
+  found:
+    description: Whether a stable public release exists
+  amd64_sha256:
+    description: Verified AMD64 archive digest
+  arm64_sha256:
+    description: Verified ARM64 archive digest
+runs:
+  using: docker
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-read-published-binary-release@sha256:5462cef39de743cb605e89c780cdadea5053b25994f5ac3bd57fabe3df7ac765
+  env:
+    INPUT_TOKEN: ${{ inputs.token }}

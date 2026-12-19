@@ -1,0 +1,15 @@
+name: test-rust
+description: Run locked Rust unit and integration tests
+inputs:
+  directory:
+    description: Application checkout
+    default: .
+  output:
+    description: JSON test report relative to workspace
+    default: .build/reports/cargo-test.json
+runs:
+  using: docker
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-test-rust@sha256:595b52de786daa33303798911da02f200a1ea9c5b3556d020404b24d7cc77848
+  args:
+    - --directory=${{ inputs.directory }}
+    - --output=${{ inputs.output }}

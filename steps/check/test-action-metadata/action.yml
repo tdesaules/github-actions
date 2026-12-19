@@ -1,0 +1,16 @@
+name: Test action metadata
+description: Validate catalogue action contracts and container ownership
+inputs:
+  files:
+    description: Nonempty JSON array of action metadata paths
+    required: true
+outputs:
+  checked:
+    description: Number of checked files
+  passed:
+    description: Whether every file passed
+runs:
+  using: docker
+  image: docker://ghcr.io/tdesaules/github-actions/check-test-action-metadata@sha256:211898cb834ee63f56063bf1533df0beb0439a4df888898952984b2a58654e35
+  args:
+    - --files=${{ inputs.files }}

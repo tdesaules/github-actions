@@ -1,0 +1,11 @@
+name: New catalog SBOMs
+description: Generate SPDX and evidence-rich Syft reports for both pinned image architectures
+inputs:
+  output:
+    description: Directory for per-image per-architecture reports
+    default: .build/maintenance
+runs:
+  using: docker
+  image: docker://ghcr.io/tdesaules/github-actions/maintenance-new-catalog-sboms@sha256:df3d8bb148c8281011a20abf5ba9be2e328daaf7f57d567c8468400e427a8e69
+  args:
+    - --output=${{ inputs.output }}

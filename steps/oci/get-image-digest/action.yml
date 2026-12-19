@@ -1,0 +1,30 @@
+name: Get OCI image digest
+description: Read the raw manifest or multiarchitecture index digest from a registry
+inputs:
+  image:
+    description: Registry image reference
+    required: true
+  expected-digest:
+    description: Optional expected sha256 digest
+  registry:
+    description: Registry hostname
+    default: ghcr.io
+  registry-username:
+    description: Registry username
+  registry-password:
+    description: Registry token
+outputs:
+  digest:
+    description: Raw manifest or index digest
+  reference:
+    description: Digest-qualified image reference
+runs:
+  using: docker
+  image: docker://ghcr.io/tdesaules/github-actions/oci-get-image-digest@sha256:e3dd718aa3e86693035e82d5ec57e3073cdaed444b27814ec57068765c733432
+  args:
+    - --image=${{ inputs.image }}
+    - --expected-digest=${{ inputs.expected-digest }}
+    - --registry=${{ inputs.registry }}
+    - --registry-username=${{ inputs.registry-username }}
+  env:
+    INPUT_REGISTRY-PASSWORD: ${{ inputs.registry-password }}

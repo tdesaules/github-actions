@@ -1,0 +1,15 @@
+name: Lint Rust
+description: Check Cargo formatting and Clippy
+inputs:
+  directory:
+    description: Application checkout
+    default: .
+  output:
+    description: JSON lint report relative to workspace
+    default: .build/lint/rust.json
+runs:
+  using: docker
+  image: docker://ghcr.io/tdesaules/github-actions/lint-rust@sha256:6ed6efc6cfce2754374a8e4fa102273be11f5a694910413dbff05b9a062404f0
+  args:
+    - --directory=${{ inputs.directory }}
+    - --output=${{ inputs.output }}

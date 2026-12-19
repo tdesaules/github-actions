@@ -1,0 +1,11 @@
+name: Import Pantavisor candidate
+description: Verify and check out the exact candidate commit from its Git bundle
+inputs:
+  directory: {description: Candidate bundle and metadata directory, default: artifacts/release}
+outputs:
+  revision: {description: Imported candidate commit}
+runs:
+  using: docker
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-import-pantavisor-candidate@sha256:0553be8bf986c6c9ecf5674d70c6ac3ed6f8799781fd8bd8aab5c7b711587946
+  args:
+    - --directory=${{ inputs.directory }}
