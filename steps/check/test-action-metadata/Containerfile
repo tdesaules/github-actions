@@ -1,0 +1,21 @@
+FROM quay.io/fedora/fedora:45 AS build
+RUN dnf install -y golang-1.27.5-2.fc45 && dnf clean all
+ENV GOTOOLCHAIN=local
+WORKDIR /src
+COPY go.mod go.sum ./
+COPY shared/check/ ./shared/check/
+COPY shared/catalog/ ./shared/catalog/
+COPY steps/check/test-action-metadata/main.go ./check/test-action-metadata/main.go
+RUN CGO_ENABLED=0 go build -mod=readonly -trimpath -ldflags='-s -w' -o /entrypoint ./check/test-action-metadata
+RUN mkdir -p /runtime/tmp && chmod 1777 /runtime/tmp
+
+FROM scratch AS final
+COPY LICENSE /usr/share/licenses/github-actions/LICENSE
+COPY --from=build /runtime/ /
+COPY --from=build /entrypoint /entrypoint
+# Entrypoint adopts the runner UID for output files.
+# hadolint ignore=DL3002
+USER 0:0
+WORKDIR /github/workspace
+ENTRYPOINT ["/entrypoint"]
+LABEL org.opencontainers.image.title="check-test-action-metadata" org.opencontainers.image.source="https://github.com/tdesaules/github-actions" org.opencontainers.image.licenses="GPL-3.0-only AND MIT AND Apache-2.0"

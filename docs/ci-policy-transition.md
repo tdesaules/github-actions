@@ -85,5 +85,5 @@ findings returning reporting success, scanner outage returning an error with
 diagnostics, and continued/skipped steps never appearing as clean results.
 
 The KAS migration's distribution and build evidence is documented separately in
-[the builder README](../workflow/build-pantavisor/README.md). Historical Debian
+[the builder README](../steps/workflow/build-pantavisor/README.md). Historical Debian
 advisory reports describe that former baseline, not the new Fedora image.

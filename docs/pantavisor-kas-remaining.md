@@ -3,7 +3,7 @@
 Historical Debian baseline, before the Fedora experiment and advisory-security
 policy. The counts and former publication gate below are preserved as evidence,
 not the current Fedora result. See [the policy transition](ci-policy-transition.md)
-and [the current builder](../workflow/build-pantavisor/README.md).
+and [the current builder](../steps/workflow/build-pantavisor/README.md).
 
 ## Result
 

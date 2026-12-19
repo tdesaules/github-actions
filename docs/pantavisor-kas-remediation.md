@@ -2,7 +2,7 @@
 
 The Debian strategy below is historical. The current candidate retains an
 allowlisted Fedora distribution rather than copying Debian into scratch;
-see [the builder README](../workflow/build-pantavisor/README.md) and
+see [the builder README](../steps/workflow/build-pantavisor/README.md) and
 [the security-policy transition](ci-policy-transition.md). Historical scan
 counts and blocked-release statements are not current Fedora qualification.
 

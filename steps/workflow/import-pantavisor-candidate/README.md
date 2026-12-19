@@ -1,3 +1,5 @@
-# workflow-import-pantavisor-candidate
+# Import Pantavisor candidate
 
-Public [interface](action.yml) for `workflow/import-pantavisor-candidate`.
+Checks the candidate metadata against the base checkout, verifies the Git bundle,
+fetches its candidate ref, validates its commit, and checks out that exact commit.
+Also checks VERSION. It never reconstructs the commit or fetches a moving branch.

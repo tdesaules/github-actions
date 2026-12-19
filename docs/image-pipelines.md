@@ -37,27 +37,20 @@ of those partial successes alone constitutes complete publication qualification.
 
 ## Orchestration
 
-The catalogue keeps a single Git version and three entry workflows:
+Each step and composite has its own changelog. One Git tag records the catalog
+snapshot. See [component topology](component-topology.md) for the rollout.
 
-- `main.yml`: branch pushes, with incremental source selection.
-- `release.yml`: manual preparation on `main`, or stable SemVer tag verification.
-- `maintenance.yml`: schedules and manual maintenance on `main`.
-
-Both development and release call `catalog.yml`. Its graph is
-`check → lint → images → test → release`. `images` is a bounded matrix with one
-entry per discovered image, calling `image.yml`. No catalogue manifest is stored.
-
-Each child runs `check → lint → build → test → publish`. Build and test use native
-AMD64/ARM64 runners inside that child. Publication waits for both architectures of
-that image; it does not wait for other images. Common repository checks and
-documentation lint run in the parent; image-local lint runs in the child.
-The parent test job runs repository contracts and verifies aggregate publication
-evidence before catalogue finalization.
+- `development.yaml`: branch and tag pushes. `check → lint` precede explicit
+  component jobs. Native jobs build and test in one job per architecture.
+  Portable jobs qualify one archive. Only tags authorize `publish → release`.
+- `release.yaml`: manual preparation on `main`, including native preparation,
+  digest promotion and atomic `release-prepare`.
+- `maintenance.yaml`: schedules and manual maintenance on `main`.
 
 ## Selection
 
 Development compares the push's source changes, not all changes since the last
-release. Changing `lint/actionlint/main.go` selects its image; a README-only change
+release. Changing `steps/lint/actionlint/main.go` selects its image; a README-only change
 does not start an image chain. Source-derived COPY/ADD/bind-mount dependencies
 still select all affected images when shared inputs change. Renames and deletions
 remain inputs to selection. An unavailable diff conservatively selects all work.

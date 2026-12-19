@@ -350,6 +350,7 @@ def graph(rev, prepare=False):
         key = "step-" + rel.replace("/", "-")
         entry = "fromJSON(needs.check.outputs.products)['" + key + "']"
         j = job(key, "oci", {"mode": mode, "row": "${{ toJSON(matrix) }}", "port": port}, ["check", "lint"])
+        j["name"] = key + " (${{ matrix.arch }})"
         j["if"] = "${{ " + entry + " != null }}"
         j["runs-on"] = "${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}"
         j["strategy"] = {"fail-fast": False, "matrix": "${{ " + entry + " }}"}
@@ -378,6 +379,7 @@ def graph(rev, prepare=False):
              "version": "${{ needs.check.outputs.version }}"} if prepare else
             {n: "${{ matrix." + n + " || 'unused' }}" for n in ("kind","name","directory","source","version")})
     publish = job("publish", "promote" if prepare else "publish", args, list(jobs))
+    publish["name"] = "publish (${{ matrix.kind }}-${{ matrix.name }})"
     publish["if"] = gate
     publish["strategy"] = {"matrix": "${{ fromJSON(needs.check.outputs.publication) }}",
                            "fail-fast": False, "max-parallel": 4}

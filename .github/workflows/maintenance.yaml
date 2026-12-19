@@ -1,0 +1,22 @@
+name: maintenance
+'on':
+  workflow_dispatch: {}
+  schedule:
+  - cron: 0 3 * * 1
+    timezone: Europe/Paris
+permissions:
+  contents: read
+  packages: read
+concurrency:
+  group: catalog-maintenance
+  cancel-in-progress: false
+jobs:
+  maintenance:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 300
+    steps:
+    - name: Maintain catalog
+      uses: tdesaules/github-actions/composites/catalog/maintenance@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        app-id: ${{ vars.BOT_APP_ID }}
+        private-key: ${{ secrets.BOT_APP_PRIVATE_KEY }}

@@ -1,0 +1,3682 @@
+name: release
+run-name: '(${{ github.ref_type }}/${{ github.ref_name }}) : release'
+'on':
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  packages: read
+concurrency:
+  group: ${{ github.ref_type == 'tag' && 'catalog-tags' || format('catalog-release-{0}', github.ref) }}
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    steps:
+    - name: check
+      uses: tdesaules/github-actions/composites/catalog/check@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+      id: plan
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+      registry: ${{ steps.plan.outputs.registry }}
+      products: ${{ steps.plan.outputs.products }}
+      publication: ${{ steps.plan.outputs.publication }}
+      checks: ${{ steps.plan.outputs.checks }}
+      changed: ${{ steps.plan.outputs.changed }}
+  lint:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    steps:
+    - name: lint
+      uses: tdesaules/github-actions/composites/catalog/lint@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        checks: ${{ needs.check.outputs.checks }}
+        mode: prepare
+    needs:
+    - check
+  step-check-commit-messages:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-check-commit-messages (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-check-commit-messages'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-check-commit-messages'] }}
+    services:
+      candidate-registry: &id001
+        image: ${{ needs.check.outputs.registry }}
+        ports:
+        - 5000/tcp
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-check-source:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-check-source (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-check-source'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-check-source'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-check-test-action-metadata:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-check-test-action-metadata (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-check-test-action-metadata'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-check-test-action-metadata'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-check-test-atomic-image:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-check-test-atomic-image (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-check-test-atomic-image'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-check-test-atomic-image'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-check-test-atomic-iso:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-check-test-atomic-iso (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-check-test-atomic-iso'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-check-test-atomic-iso'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-check-test-atomic-release:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-check-test-atomic-release (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-check-test-atomic-release'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-check-test-atomic-release'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-check-test-catalog:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-check-test-catalog (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-check-test-catalog'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-check-test-catalog'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-check-test-chezmoi:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-check-test-chezmoi (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-check-test-chezmoi'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-check-test-chezmoi'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-check-test-chezmoi-assets:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-check-test-chezmoi-assets (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-check-test-chezmoi-assets'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-check-test-chezmoi-assets'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-lint-hadolint:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-lint-hadolint (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-lint-hadolint'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-lint-hadolint'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-lint-actionlint:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-lint-actionlint (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-lint-actionlint'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-lint-actionlint'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-check-test-go:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-check-test-go (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-check-test-go'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-check-test-go'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-check-test-helmfile:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-check-test-helmfile (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-check-test-helmfile'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-check-test-helmfile'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-lint-lychee:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-lint-lychee (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-lint-lychee'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-lint-lychee'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-check-test-maintenance-event:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-check-test-maintenance-event (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-check-test-maintenance-event'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-check-test-maintenance-event'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-lint-markdownlint:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-lint-markdownlint (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-lint-markdownlint'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-lint-markdownlint'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-check-test-pantavisor-system:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-check-test-pantavisor-system (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-check-test-pantavisor-system'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-check-test-pantavisor-system'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-check-test-python:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-check-test-python (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-check-test-python'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-check-test-python'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-lint-shellcheck:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-lint-shellcheck (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-lint-shellcheck'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-lint-shellcheck'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-lint-toml:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-lint-toml (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-lint-toml'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-lint-toml'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-lint-yaml:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-lint-yaml (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-lint-yaml'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-lint-yaml'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-check-workflow-components:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-check-workflow-components (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-check-workflow-components'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-check-workflow-components'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-git-push-release:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-git-push-release (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-git-push-release'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-git-push-release'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-lint-chezmoi:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-lint-chezmoi (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-lint-chezmoi'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-lint-chezmoi'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-lint-json:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-lint-json (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-lint-json'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-lint-json'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-lint-python:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-lint-python (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-lint-python'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-lint-python'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-lint-renovate:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-lint-renovate (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-lint-renovate'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-lint-renovate'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-lint-rust:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-lint-rust (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-lint-rust'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-lint-rust'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-lint-rust-gtk:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-lint-rust-gtk (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-lint-rust-gtk'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-lint-rust-gtk'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-maintenance-check-links:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-maintenance-check-links (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-maintenance-check-links'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-maintenance-check-links'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-maintenance-new-catalog-sboms:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-maintenance-new-catalog-sboms (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-maintenance-new-catalog-sboms'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-maintenance-new-catalog-sboms'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-maintenance-test-catalog-vulnerabilities:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-maintenance-test-catalog-vulnerabilities (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-maintenance-test-catalog-vulnerabilities'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-maintenance-test-catalog-vulnerabilities'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-maintenance-update-dependencies:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-maintenance-update-dependencies (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-maintenance-update-dependencies'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-maintenance-update-dependencies'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-oci-build-image:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-oci-build-image (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-oci-build-image'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-oci-build-image'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-oci-export-image:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-oci-export-image (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-oci-export-image'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-oci-export-image'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-oci-get-artifact:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-oci-get-artifact (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-oci-get-artifact'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-oci-get-artifact'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: write
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-oci-get-component:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-oci-get-component (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-oci-get-component'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-oci-get-component'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-oci-get-image-digest:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-oci-get-image-digest (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-oci-get-image-digest'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-oci-get-image-digest'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-oci-get-image-platforms:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-oci-get-image-platforms (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-oci-get-image-platforms'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-oci-get-image-platforms'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-oci-import-image:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-oci-import-image (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-oci-import-image'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-oci-import-image'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-oci-inspect-artifact:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-oci-inspect-artifact (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-oci-inspect-artifact'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-oci-inspect-artifact'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-oci-merge-image-index:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-oci-merge-image-index (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-oci-merge-image-index'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-oci-merge-image-index'] }}
+    services:
+      candidate-registry: *id001
+      test-registry:
+        image: ${{ needs.check.outputs.registry }}
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-oci-new-atomic-sbom:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-oci-new-atomic-sbom (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-oci-new-atomic-sbom'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-oci-new-atomic-sbom'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-oci-new-image-signature:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-oci-new-image-signature (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-oci-new-image-signature'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-oci-new-image-signature'] }}
+    services:
+      candidate-registry: *id001
+      test-registry:
+        image: ${{ needs.check.outputs.registry }}
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-oci-new-rootfs-image:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-oci-new-rootfs-image (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-oci-new-rootfs-image'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-oci-new-rootfs-image'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-security-new-sbom:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-security-new-sbom (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-security-new-sbom'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-security-new-sbom'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-oci-publish-artifact:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-oci-publish-artifact (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-oci-publish-artifact'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-oci-publish-artifact'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: write
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-oci-publish-component:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-oci-publish-component (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-oci-publish-component'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-oci-publish-component'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-oci-publish-image:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-oci-publish-image (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-oci-publish-image'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-oci-publish-image'] }}
+    services:
+      candidate-registry: *id001
+      test-registry:
+        image: ${{ needs.check.outputs.registry }}
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-oci-test-component:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-oci-test-component (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-oci-test-component'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-oci-test-component'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-oci-test-image-signature:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-oci-test-image-signature (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-oci-test-image-signature'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-oci-test-image-signature'] }}
+    services:
+      candidate-registry: *id001
+      test-registry:
+        image: ${{ needs.check.outputs.registry }}
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-security-test-vulnerabilities:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-security-test-vulnerabilities (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-security-test-vulnerabilities'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-security-test-vulnerabilities'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-release-evidence:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-release-evidence (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-release-evidence'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-release-evidence'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-release-sign-checksums:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-release-sign-checksums (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-release-sign-checksums'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-release-sign-checksums'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-skills-inventory:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-skills-inventory (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-skills-inventory'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-skills-inventory'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-skills-package:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-skills-package (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-skills-package'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-skills-package'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-skills-plan:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-skills-plan (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-skills-plan'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-skills-plan'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-skills-prepare:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-skills-prepare (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-skills-prepare'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-skills-prepare'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-skills-release:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-skills-release (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-skills-release'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-skills-release'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-skills-test-package:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-skills-test-package (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-skills-test-package'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-skills-test-package'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-skills-tests:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-skills-tests (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-skills-tests'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-skills-tests'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-skills-validate:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-skills-validate (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-skills-validate'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-skills-validate'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-assemble-pantavisor:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-assemble-pantavisor (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-assemble-pantavisor'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-assemble-pantavisor'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-build-atomic-image:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-build-atomic-image (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-build-atomic-image'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-build-atomic-image'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-build-atomic-iso:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-build-atomic-iso (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-build-atomic-iso'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-build-atomic-iso'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-build-pantavisor:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-build-pantavisor (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-build-pantavisor'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-build-pantavisor'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-build-rust-gtk:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-build-rust-gtk (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-build-rust-gtk'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-build-rust-gtk'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-complete-pantavisor-release:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-complete-pantavisor-release (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-complete-pantavisor-release'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-complete-pantavisor-release'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-complete-release:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-complete-release (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-complete-release'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-complete-release'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-get-atomic-artifact:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-get-atomic-artifact (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-get-atomic-artifact'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-get-atomic-artifact'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-get-changed-files:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-get-changed-files (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-get-changed-files'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-get-changed-files'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-get-image-matrix:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-get-image-matrix (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-get-image-matrix'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-get-image-matrix'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-get-pantavisor-qualification:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-get-pantavisor-qualification (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-get-pantavisor-qualification'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-get-pantavisor-qualification'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-get-pantavisor-targets:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-get-pantavisor-targets (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-get-pantavisor-targets'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-get-pantavisor-targets'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-import-candidate-image:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-import-candidate-image (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-import-candidate-image'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-import-candidate-image'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-import-pantavisor-candidate:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-import-pantavisor-candidate (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-import-pantavisor-candidate'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-import-pantavisor-candidate'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-merge-pantavisor-qualification:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-merge-pantavisor-qualification (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-merge-pantavisor-qualification'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-merge-pantavisor-qualification'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-new-binary-archive:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-new-binary-archive (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-new-binary-archive'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-new-binary-archive'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-new-build-receipt:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-new-build-receipt (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-new-build-receipt'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-new-build-receipt'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-new-candidate-action:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-new-candidate-action (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-new-candidate-action'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-new-candidate-action'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-new-catalog-signatures:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-new-catalog-signatures (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-new-catalog-signatures'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-new-catalog-signatures'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-new-github-release:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-new-github-release (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-new-github-release'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-new-github-release'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-new-image-metadata:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-new-image-metadata (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-new-image-metadata'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-new-image-metadata'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-new-pantavisor-candidate:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-new-pantavisor-candidate (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-new-pantavisor-candidate'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-new-pantavisor-candidate'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-new-pantavisor-github-release:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-new-pantavisor-github-release (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-new-pantavisor-github-release'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-new-pantavisor-github-release'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-new-pantavisor-qualification:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-new-pantavisor-qualification (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-new-pantavisor-qualification'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-new-pantavisor-qualification'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-new-pantavisor-receipt:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-new-pantavisor-receipt (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-new-pantavisor-receipt'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-new-pantavisor-receipt'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-new-publication-plan:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-new-publication-plan (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-new-publication-plan'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-new-publication-plan'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-new-registry-fixtures:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-new-registry-fixtures (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-new-registry-fixtures'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-new-registry-fixtures'] }}
+    services:
+      candidate-registry: *id001
+      test-registry:
+        image: ${{ needs.check.outputs.registry }}
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-new-release-plan:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-new-release-plan (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-new-release-plan'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-new-release-plan'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-new-rust-binary:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-new-rust-binary (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-new-rust-binary'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-new-rust-binary'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-new-test-fixtures:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-new-test-fixtures (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-new-test-fixtures'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-new-test-fixtures'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-new-vulnerability-review:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-new-vulnerability-review (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-new-vulnerability-review'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-new-vulnerability-review'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-package-pantavisor-bsp:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-package-pantavisor-bsp (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-package-pantavisor-bsp'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-package-pantavisor-bsp'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-package-pantavisor-component:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-package-pantavisor-component (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-package-pantavisor-component'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-package-pantavisor-component'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-plan-atomic-release:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-plan-atomic-release (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-plan-atomic-release'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-plan-atomic-release'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-plan-chezmoi:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-plan-chezmoi (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-plan-chezmoi'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-plan-chezmoi'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-plan-rust-gtk-release:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-plan-rust-gtk-release (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-plan-rust-gtk-release'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-plan-rust-gtk-release'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-plan-rust-release:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-plan-rust-release (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-plan-rust-release'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-plan-rust-release'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-prepare-atomic-release:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-prepare-atomic-release (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-prepare-atomic-release'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-prepare-atomic-release'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-prepare-binary-release:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-prepare-binary-release (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-prepare-binary-release'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-prepare-binary-release'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-prepare-chezmoi-release:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-prepare-chezmoi-release (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-prepare-chezmoi-release'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-prepare-chezmoi-release'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-publish-atomic-release:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-publish-atomic-release (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-publish-atomic-release'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-publish-atomic-release'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-publish-binary-release:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-publish-binary-release (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-publish-binary-release'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-publish-binary-release'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-publish-catalog-images:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-publish-catalog-images (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-publish-catalog-images'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-publish-catalog-images'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-publish-chezmoi-release:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-publish-chezmoi-release (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-publish-chezmoi-release'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-publish-chezmoi-release'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-read-binary-release:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-read-binary-release (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-read-binary-release'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-read-binary-release'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-read-pantavisor-components:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-read-pantavisor-components (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-read-pantavisor-components'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-read-pantavisor-components'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-read-pantavisor-published:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-read-pantavisor-published (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-read-pantavisor-published'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-read-pantavisor-published'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-read-pantavisor-release:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-read-pantavisor-release (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-read-pantavisor-release'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-read-pantavisor-release'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-read-published-binary-release:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-read-published-binary-release (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-read-published-binary-release'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-read-published-binary-release'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-render-bluebuild:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-render-bluebuild (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-render-bluebuild'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-render-bluebuild'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-start-test-registry:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-start-test-registry (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-start-test-registry'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-start-test-registry'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-summarize-security:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-summarize-security (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-summarize-security'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-summarize-security'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-summarize-signatures:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-summarize-signatures (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-summarize-signatures'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-summarize-signatures'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-test-artifact-source:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-test-artifact-source (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-test-artifact-source'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-test-artifact-source'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-test-build-artifact:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-test-build-artifact (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-test-build-artifact'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-test-build-artifact'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-test-candidate-runtime:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-test-candidate-runtime (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-test-candidate-runtime'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-test-candidate-runtime'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-test-catalog-publication:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-test-catalog-publication (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-test-catalog-publication'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-test-catalog-publication'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-test-catalog-signatures:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-test-catalog-signatures (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-test-catalog-signatures'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-test-catalog-signatures'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-test-index-result:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-test-index-result (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-test-index-result'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-test-index-result'] }}
+    services:
+      candidate-registry: *id001
+      test-registry:
+        image: ${{ needs.check.outputs.registry }}
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-test-pantavisor-artifact:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-test-pantavisor-artifact (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-test-pantavisor-artifact'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-test-pantavisor-artifact'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-test-pantavisor-platform:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-test-pantavisor-platform (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-test-pantavisor-platform'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-test-pantavisor-platform'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-test-pantavisor-rootfs:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-test-pantavisor-rootfs (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-test-pantavisor-rootfs'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-test-pantavisor-rootfs'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-test-reviewed-vulnerabilities:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-test-reviewed-vulnerabilities (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-test-reviewed-vulnerabilities'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-test-reviewed-vulnerabilities'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-test-rust:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-test-rust (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-test-rust'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-test-rust'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-test-rust-gtk:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-test-rust-gtk (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-test-rust-gtk'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-test-rust-gtk'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-test-step-outcomes:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-test-step-outcomes (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-test-step-outcomes'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-test-step-outcomes'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  publish:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    steps:
+    - name: promote
+      uses: tdesaules/github-actions/composites/catalog/promote@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        image: ${{ matrix.image }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+        rebuild: ${{ matrix.rebuild }}
+        version: ${{ needs.check.outputs.version }}
+    needs:
+    - check
+    - lint
+    - step-check-commit-messages
+    - step-check-source
+    - step-check-test-action-metadata
+    - step-check-test-atomic-image
+    - step-check-test-atomic-iso
+    - step-check-test-atomic-release
+    - step-check-test-catalog
+    - step-check-test-chezmoi
+    - step-check-test-chezmoi-assets
+    - step-lint-hadolint
+    - step-lint-actionlint
+    - step-check-test-go
+    - step-check-test-helmfile
+    - step-lint-lychee
+    - step-check-test-maintenance-event
+    - step-lint-markdownlint
+    - step-check-test-pantavisor-system
+    - step-check-test-python
+    - step-lint-shellcheck
+    - step-lint-toml
+    - step-lint-yaml
+    - step-check-workflow-components
+    - step-git-push-release
+    - step-lint-chezmoi
+    - step-lint-json
+    - step-lint-python
+    - step-lint-renovate
+    - step-lint-rust
+    - step-lint-rust-gtk
+    - step-maintenance-check-links
+    - step-maintenance-new-catalog-sboms
+    - step-maintenance-test-catalog-vulnerabilities
+    - step-maintenance-update-dependencies
+    - step-oci-build-image
+    - step-oci-export-image
+    - step-oci-get-artifact
+    - step-oci-get-component
+    - step-oci-get-image-digest
+    - step-oci-get-image-platforms
+    - step-oci-import-image
+    - step-oci-inspect-artifact
+    - step-oci-merge-image-index
+    - step-oci-new-atomic-sbom
+    - step-oci-new-image-signature
+    - step-oci-new-rootfs-image
+    - step-security-new-sbom
+    - step-oci-publish-artifact
+    - step-oci-publish-component
+    - step-oci-publish-image
+    - step-oci-test-component
+    - step-oci-test-image-signature
+    - step-security-test-vulnerabilities
+    - step-release-evidence
+    - step-release-sign-checksums
+    - step-skills-inventory
+    - step-skills-package
+    - step-skills-plan
+    - step-skills-prepare
+    - step-skills-release
+    - step-skills-test-package
+    - step-skills-tests
+    - step-skills-validate
+    - step-workflow-assemble-pantavisor
+    - step-workflow-build-atomic-image
+    - step-workflow-build-atomic-iso
+    - step-workflow-build-pantavisor
+    - step-workflow-build-rust-gtk
+    - step-workflow-complete-pantavisor-release
+    - step-workflow-complete-release
+    - step-workflow-get-atomic-artifact
+    - step-workflow-get-changed-files
+    - step-workflow-get-image-matrix
+    - step-workflow-get-pantavisor-qualification
+    - step-workflow-get-pantavisor-targets
+    - step-workflow-import-candidate-image
+    - step-workflow-import-pantavisor-candidate
+    - step-workflow-merge-pantavisor-qualification
+    - step-workflow-new-binary-archive
+    - step-workflow-new-build-receipt
+    - step-workflow-new-candidate-action
+    - step-workflow-new-catalog-signatures
+    - step-workflow-new-github-release
+    - step-workflow-new-image-metadata
+    - step-workflow-new-pantavisor-candidate
+    - step-workflow-new-pantavisor-github-release
+    - step-workflow-new-pantavisor-qualification
+    - step-workflow-new-pantavisor-receipt
+    - step-workflow-new-publication-plan
+    - step-workflow-new-registry-fixtures
+    - step-workflow-new-release-plan
+    - step-workflow-new-rust-binary
+    - step-workflow-new-test-fixtures
+    - step-workflow-new-vulnerability-review
+    - step-workflow-package-pantavisor-bsp
+    - step-workflow-package-pantavisor-component
+    - step-workflow-plan-atomic-release
+    - step-workflow-plan-chezmoi
+    - step-workflow-plan-rust-gtk-release
+    - step-workflow-plan-rust-release
+    - step-workflow-prepare-atomic-release
+    - step-workflow-prepare-binary-release
+    - step-workflow-prepare-chezmoi-release
+    - step-workflow-publish-atomic-release
+    - step-workflow-publish-binary-release
+    - step-workflow-publish-catalog-images
+    - step-workflow-publish-chezmoi-release
+    - step-workflow-read-binary-release
+    - step-workflow-read-pantavisor-components
+    - step-workflow-read-pantavisor-published
+    - step-workflow-read-pantavisor-release
+    - step-workflow-read-published-binary-release
+    - step-workflow-render-bluebuild
+    - step-workflow-start-test-registry
+    - step-workflow-summarize-security
+    - step-workflow-summarize-signatures
+    - step-workflow-test-artifact-source
+    - step-workflow-test-build-artifact
+    - step-workflow-test-candidate-runtime
+    - step-workflow-test-catalog-publication
+    - step-workflow-test-catalog-signatures
+    - step-workflow-test-index-result
+    - step-workflow-test-pantavisor-artifact
+    - step-workflow-test-pantavisor-platform
+    - step-workflow-test-pantavisor-rootfs
+    - step-workflow-test-reviewed-vulnerabilities
+    - step-workflow-test-rust
+    - step-workflow-test-rust-gtk
+    - step-workflow-test-step-outcomes
+    name: publish (${{ matrix.kind }}-${{ matrix.name }})
+    if: ${{ !cancelled() && needs.check.outputs.changed == 'true' && github.ref == 'refs/heads/main' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'skipped') && !contains(needs.*.result, 'cancelled') }}
+    strategy:
+      matrix: ${{ fromJSON(needs.check.outputs.publication) }}
+      fail-fast: false
+      max-parallel: 4
+    permissions:
+      contents: read
+      actions: read
+      packages: write
+      id-token: write
+    services:
+      candidate-registry: *id001
+  release-prepare:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    steps:
+    - name: release-prepare
+      uses: tdesaules/github-actions/composites/catalog/release-prepare@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        app-id: ${{ vars.BOT_APP_ID }}
+        private-key: ${{ secrets.BOT_APP_PRIVATE_KEY }}
+    needs:
+    - check
+    - lint
+    - step-check-commit-messages
+    - step-check-source
+    - step-check-test-action-metadata
+    - step-check-test-atomic-image
+    - step-check-test-atomic-iso
+    - step-check-test-atomic-release
+    - step-check-test-catalog
+    - step-check-test-chezmoi
+    - step-check-test-chezmoi-assets
+    - step-lint-hadolint
+    - step-lint-actionlint
+    - step-check-test-go
+    - step-check-test-helmfile
+    - step-lint-lychee
+    - step-check-test-maintenance-event
+    - step-lint-markdownlint
+    - step-check-test-pantavisor-system
+    - step-check-test-python
+    - step-lint-shellcheck
+    - step-lint-toml
+    - step-lint-yaml
+    - step-check-workflow-components
+    - step-git-push-release
+    - step-lint-chezmoi
+    - step-lint-json
+    - step-lint-python
+    - step-lint-renovate
+    - step-lint-rust
+    - step-lint-rust-gtk
+    - step-maintenance-check-links
+    - step-maintenance-new-catalog-sboms
+    - step-maintenance-test-catalog-vulnerabilities
+    - step-maintenance-update-dependencies
+    - step-oci-build-image
+    - step-oci-export-image
+    - step-oci-get-artifact
+    - step-oci-get-component
+    - step-oci-get-image-digest
+    - step-oci-get-image-platforms
+    - step-oci-import-image
+    - step-oci-inspect-artifact
+    - step-oci-merge-image-index
+    - step-oci-new-atomic-sbom
+    - step-oci-new-image-signature
+    - step-oci-new-rootfs-image
+    - step-security-new-sbom
+    - step-oci-publish-artifact
+    - step-oci-publish-component
+    - step-oci-publish-image
+    - step-oci-test-component
+    - step-oci-test-image-signature
+    - step-security-test-vulnerabilities
+    - step-release-evidence
+    - step-release-sign-checksums
+    - step-skills-inventory
+    - step-skills-package
+    - step-skills-plan
+    - step-skills-prepare
+    - step-skills-release
+    - step-skills-test-package
+    - step-skills-tests
+    - step-skills-validate
+    - step-workflow-assemble-pantavisor
+    - step-workflow-build-atomic-image
+    - step-workflow-build-atomic-iso
+    - step-workflow-build-pantavisor
+    - step-workflow-build-rust-gtk
+    - step-workflow-complete-pantavisor-release
+    - step-workflow-complete-release
+    - step-workflow-get-atomic-artifact
+    - step-workflow-get-changed-files
+    - step-workflow-get-image-matrix
+    - step-workflow-get-pantavisor-qualification
+    - step-workflow-get-pantavisor-targets
+    - step-workflow-import-candidate-image
+    - step-workflow-import-pantavisor-candidate
+    - step-workflow-merge-pantavisor-qualification
+    - step-workflow-new-binary-archive
+    - step-workflow-new-build-receipt
+    - step-workflow-new-candidate-action
+    - step-workflow-new-catalog-signatures
+    - step-workflow-new-github-release
+    - step-workflow-new-image-metadata
+    - step-workflow-new-pantavisor-candidate
+    - step-workflow-new-pantavisor-github-release
+    - step-workflow-new-pantavisor-qualification
+    - step-workflow-new-pantavisor-receipt
+    - step-workflow-new-publication-plan
+    - step-workflow-new-registry-fixtures
+    - step-workflow-new-release-plan
+    - step-workflow-new-rust-binary
+    - step-workflow-new-test-fixtures
+    - step-workflow-new-vulnerability-review
+    - step-workflow-package-pantavisor-bsp
+    - step-workflow-package-pantavisor-component
+    - step-workflow-plan-atomic-release
+    - step-workflow-plan-chezmoi
+    - step-workflow-plan-rust-gtk-release
+    - step-workflow-plan-rust-release
+    - step-workflow-prepare-atomic-release
+    - step-workflow-prepare-binary-release
+    - step-workflow-prepare-chezmoi-release
+    - step-workflow-publish-atomic-release
+    - step-workflow-publish-binary-release
+    - step-workflow-publish-catalog-images
+    - step-workflow-publish-chezmoi-release
+    - step-workflow-read-binary-release
+    - step-workflow-read-pantavisor-components
+    - step-workflow-read-pantavisor-published
+    - step-workflow-read-pantavisor-release
+    - step-workflow-read-published-binary-release
+    - step-workflow-render-bluebuild
+    - step-workflow-start-test-registry
+    - step-workflow-summarize-security
+    - step-workflow-summarize-signatures
+    - step-workflow-test-artifact-source
+    - step-workflow-test-build-artifact
+    - step-workflow-test-candidate-runtime
+    - step-workflow-test-catalog-publication
+    - step-workflow-test-catalog-signatures
+    - step-workflow-test-index-result
+    - step-workflow-test-pantavisor-artifact
+    - step-workflow-test-pantavisor-platform
+    - step-workflow-test-pantavisor-rootfs
+    - step-workflow-test-reviewed-vulnerabilities
+    - step-workflow-test-rust
+    - step-workflow-test-rust-gtk
+    - step-workflow-test-step-outcomes
+    - publish
+    if: ${{ !cancelled() && needs.check.outputs.changed == 'true' && github.ref == 'refs/heads/main' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'skipped') && !contains(needs.*.result, 'cancelled') }}
+    permissions:
+      contents: read
+      packages: read
+      actions: read

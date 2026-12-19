@@ -1,0 +1,35 @@
+FROM quay.io/fedora/fedora:45 AS build
+# hadolint ignore=DL3041
+RUN dnf install -y golang-1.27.5-2.fc45 ca-certificates && dnf clean all
+ENV GOTOOLCHAIN=local
+WORKDIR /src
+COPY go.mod go.sum ./
+COPY shared/check/ ./shared/check/
+COPY steps/lint/markdownlint/main.go ./lint/markdownlint/main.go
+RUN CGO_ENABLED=0 go build -mod=readonly -trimpath -ldflags='-s -w' -o /entrypoint ./lint/markdownlint
+
+FROM quay.io/fedora/fedora:45 AS tool
+# hadolint ignore=DL3041
+RUN dnf install -y nodejs24-24.18.0-4.fc45 nodejs24-npm ca-certificates && dnf clean all
+WORKDIR /usr/local/lib/node_modules/markdownlint-cli2
+COPY steps/lint/markdownlint/dependencies/package.json steps/lint/markdownlint/dependencies/package-lock.json ./
+RUN npm-24 ci --ignore-scripts --omit=dev --no-audit --no-fund
+COPY steps/lint/markdownlint/collect-modules.mjs /collect-modules.mjs
+RUN node-24 /collect-modules.mjs
+
+FROM quay.io/fedora/fedora:45 AS final
+# Keep Node's distro-managed ICU, OpenSSL, trust roots and license closure.
+# hadolint ignore=DL3041
+RUN dnf install -y --setopt=install_weak_deps=False nodejs24-24.18.0-4.fc45 ca-certificates && dnf clean all \
+    && ln -s /usr/bin/node-24 /usr/local/bin/node
+COPY LICENSE /usr/share/licenses/github-actions/LICENSE
+COPY --from=tool /runtime/ /
+COPY steps/lint/markdownlint/check.mjs /opt/markdown/check.mjs
+COPY --from=build /entrypoint /entrypoint
+ENV PATH=/usr/local/bin HOME=/tmp SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+# Entrypoint adopts the runner UID for output files.
+# hadolint ignore=DL3002
+USER 0:0
+WORKDIR /github/workspace
+ENTRYPOINT ["/entrypoint"]
+LABEL org.opencontainers.image.title="check-test-markdown" org.opencontainers.image.source="https://github.com/tdesaules/github-actions" org.opencontainers.image.licenses="GPL-3.0-only AND MIT"

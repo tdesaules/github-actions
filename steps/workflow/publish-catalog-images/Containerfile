@@ -1,0 +1,24 @@
+FROM quay.io/fedora/fedora:45 AS build
+RUN dnf install -y golang-1.27.5-2.fc45 && dnf clean all
+ENV GOTOOLCHAIN=local
+WORKDIR /src
+COPY go.mod go.sum ./
+COPY shared/catalog/ ./shared/catalog/
+COPY shared/publication/ ./shared/publication/
+COPY shared/runtime/ ./shared/runtime/
+COPY shared/workflow/ ./shared/workflow/
+COPY steps/workflow/publish-catalog-images/main.go ./workflow/publish-catalog-images/main.go
+RUN CGO_ENABLED=0 go build -mod=readonly -trimpath -ldflags='-s -w' -o /entrypoint ./workflow/publish-catalog-images
+FROM quay.io/fedora/fedora:45 AS final
+# Retain distribution transport libraries, Git and registry trust configuration.
+# hadolint ignore=DL3041
+RUN dnf install -y skopeo git ca-certificates && dnf clean all
+COPY LICENSE /usr/share/licenses/github-actions/LICENSE
+COPY --from=build /entrypoint /entrypoint
+ENV PATH=/usr/bin HOME=/tmp
+# Writes the publication journal in the runner workspace.
+# hadolint ignore=DL3002
+USER 0:0
+WORKDIR /github/workspace
+ENTRYPOINT ["/entrypoint"]
+LABEL org.opencontainers.image.title="workflow-publish-catalog-images" org.opencontainers.image.source="https://github.com/tdesaules/github-actions" org.opencontainers.image.licenses="GPL-3.0-only AND Apache-2.0"

@@ -1,3 +1,5 @@
-# test-maintenance-event
+# Validate maintenance event
 
-Digest-pinned compatibility interface for [check/test-maintenance-event](../../../check/test-maintenance-event/action.yml). The original directory remains the sole image owner.
+Validate the live GitHub event and ref. No inputs, tokens or checkout helpers.
+
+Static event check in scratch.

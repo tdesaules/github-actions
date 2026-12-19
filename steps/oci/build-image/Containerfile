@@ -1,0 +1,31 @@
+FROM docker.io/library/golang:1.27.4-alpine3.24@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 AS entrypoint
+WORKDIR /src
+COPY go.mod ./
+COPY shared/runtime/ ./shared/runtime/
+COPY steps/oci/build-image/main.go ./oci/build-image/main.go
+RUN CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o /entrypoint ./oci/build-image
+
+FROM entrypoint AS tool
+# Build-only C toolchain for the namespace constructor, statically linked with musl.
+# hadolint ignore=DL3018
+RUN apk add --no-cache gcc linux-headers musl-dev
+# Cache the C toolchain independently from the upstream module build.
+# hadolint ignore=DL3059
+RUN BUILDTAGS=containers_image_openpgp,exclude_graphdriver_btrfs,exclude_graphdriver_devicemapper sh shared/runtime/compile-tool.sh github.com/containers/buildah v1.43.4 h1:49Wha4/df1+q8DXN8jjT2oGO8jF19eRsGA7dvMP2UH0= buildah golang.org/x/net@v0.60.0 golang.org/x/mod@v0.40.0 google.golang.org/grpc@v1.83.1 go.opentelemetry.io/otel@v1.41.0 github.com/moby/buildkit@v0.28.1 github.com/moby/go-archive@v0.3.3 github.com/sigstore/fulcio@v1.8.6
+
+FROM quay.io/buildah/stable:v1.43.5@sha256:a6f96bfffc47f36462985573d85e87f782bf2d8b37e02cb3dd307713bfa6cc13 AS runtime
+COPY --from=tool /tool /usr/bin/buildah
+COPY shared/runtime/collect-runtime.sh /collect-runtime.sh
+RUN sh /collect-runtime.sh buildah
+
+FROM scratch AS final
+COPY LICENSE /usr/share/licenses/github-actions/LICENSE
+COPY --from=runtime /runtime/ /
+COPY --from=entrypoint /entrypoint /entrypoint
+ENV PATH=/usr/bin SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt HOME=/tmp BUILDAH_ISOLATION=chroot STORAGE_DRIVER=vfs
+# Root inside the container is required for chroot; the outer engine may be rootless.
+# hadolint ignore=DL3002
+USER 0:0
+WORKDIR /github/workspace
+ENTRYPOINT ["/entrypoint"]
+LABEL org.opencontainers.image.title="oci-build-image" org.opencontainers.image.source="https://github.com/tdesaules/github-actions" org.opencontainers.image.licenses="GPL-3.0-only AND Apache-2.0"

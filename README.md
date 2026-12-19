@@ -55,16 +55,16 @@ le nouveau contrat et son état de qualification.
 
 | Action | Image / commande | Sortie principale |
 |---|---|---|
-| [`oci/build-image`](oci/build-image/README.md) | Buildah `bud`, puis `push` vers une archive | Archive OCI et SHA-256 du fichier |
-| [`oci/export-image`](oci/export-image/README.md) | Skopeo `copy --all --preserve-digests` | Archive OCI |
-| [`oci/import-image`](oci/import-image/README.md) | Skopeo `copy --all --preserve-digests` | Layout OCI |
-| [`oci/publish-image`](oci/publish-image/README.md) | Skopeo `copy --all --preserve-digests` | Image publiée |
-| [`oci/get-image-digest`](oci/get-image-digest/README.md) | Skopeo `inspect --raw` | Digest du manifeste/index |
-| [`oci/merge-image-index`](oci/merge-image-index/README.md) | Assemblage Go et Skopeo `copy` | Index AMD64 + ARM64 publié par digest |
-| [`oci/new-image-signature`](oci/new-image-signature/README.md) | Cosign `sign` | Signature par digest |
-| [`oci/test-image-signature`](oci/test-image-signature/README.md) | Cosign `verify` | Rapport JSON |
-| [`security/new-sbom`](security/new-sbom/README.md) | Syft `scan` | SPDX JSON ou CycloneDX JSON |
-| [`security/test-vulnerabilities`](security/test-vulnerabilities/README.md) | Grype `sbom:` | Rapport JSON ; mode `none` dans le catalogue |
+| [`oci/build-image`](steps/oci/build-image/README.md) | Buildah `bud`, puis `push` vers une archive | Archive OCI et SHA-256 du fichier |
+| [`oci/export-image`](steps/oci/export-image/README.md) | Skopeo `copy --all --preserve-digests` | Archive OCI |
+| [`oci/import-image`](steps/oci/import-image/README.md) | Skopeo `copy --all --preserve-digests` | Layout OCI |
+| [`oci/publish-image`](steps/oci/publish-image/README.md) | Skopeo `copy --all --preserve-digests` | Image publiée |
+| [`oci/get-image-digest`](steps/oci/get-image-digest/README.md) | Skopeo `inspect --raw` | Digest du manifeste/index |
+| [`oci/merge-image-index`](steps/oci/merge-image-index/README.md) | Assemblage Go et Skopeo `copy` | Index AMD64 + ARM64 publié par digest |
+| [`oci/new-image-signature`](steps/oci/new-image-signature/README.md) | Cosign `sign` | Signature par digest |
+| [`oci/test-image-signature`](steps/oci/test-image-signature/README.md) | Cosign `verify` | Rapport JSON |
+| [`security/new-sbom`](steps/security/new-sbom/README.md) | Syft `scan` | SPDX JSON ou CycloneDX JSON |
+| [`security/test-vulnerabilities`](steps/security/test-vulnerabilities/README.md) | Grype `sbom:` | Rapport JSON ; mode `none` dans le catalogue |
 
 Chaque `action.yml` documente l'intégralité des inputs et outputs. Les arguments
 sont construits sans shell et sans `eval`. Chaque image exécute une opération
@@ -75,9 +75,11 @@ du programme. Un argument vide explicite remplace aussi la variable d'environnem
 ## Structure
 
 ```text
-.github/workflows/main.yml  # check, lint, build, test, release, maintenance
-oci/<verbe-nom>/action.yml  # interface publique de chaque action
-oci/<verbe-nom>/Containerfile + main.go # image et exécutable spécialisés
+.github/workflows/development.yaml  # branches et tags
+.github/workflows/release.yaml      # préparation manuelle sur main
+.github/workflows/maintenance.yaml  # maintenance planifiée ou manuelle
+steps/<famille>/<action>/   # action.yml, Containerfile, main.go, tests et version
+composites/<domaine>/       # assemblages versionnés et distribués via ORAS
 shared/runtime/            # utilitaires Go, tests, collecte des dépendances
 scripts/                   # orchestration Python, découverte et publication
 tests/unit/                # sélection, versions, agrégation, reprise

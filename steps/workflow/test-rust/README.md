@@ -1,3 +1,3 @@
-# workflow-test-rust
+# test-rust
 
-Public [interface](action.yml) for `workflow/test-rust`.
+Run locked Rust unit and integration tests. See `action.yml` for inputs and outputs.

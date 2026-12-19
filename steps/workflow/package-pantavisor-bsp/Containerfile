@@ -1,0 +1,32 @@
+FROM docker.io/library/golang:1.27.4-alpine3.24@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 AS build
+WORKDIR /src
+COPY go.mod go.sum ./
+COPY shared/workflow/ ./shared/workflow/
+COPY shared/pantavisor/ ./shared/pantavisor/
+COPY shared/component/ ./shared/component/
+COPY steps/workflow/package-pantavisor-bsp/main.go ./workflow/package-pantavisor-bsp/main.go
+RUN CGO_ENABLED=0 go build -mod=readonly -trimpath -ldflags='-s -w' -o /entrypoint ./workflow/package-pantavisor-bsp
+FROM docker.io/library/ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391 AS tools
+ARG DEBIAN_FRONTEND=noninteractive
+# The published action digest fixes the resolved security-updated tool closure.
+# hadolint ignore=DL3008
+RUN apt-get update && apt-get install -y --no-install-recommends binutils bzip2 ca-certificates git gzip kmod python3 tar xz-utils zstd && rm -rf /var/lib/apt/lists/*
+COPY shared/collect-binaries.sh /collect-binaries.sh
+COPY shared/pantavisor/collect-metadata.py /collect-metadata.py
+RUN sh /collect-binaries.sh /usr/bin/python3 /usr/bin/git /bin/sh /usr/bin/ar /usr/bin/tar /usr/bin/xz /usr/bin/gzip /usr/bin/bzip2 /usr/bin/zstd /usr/sbin/depmod /usr/sbin/modprobe /usr/sbin/modinfo \
+    && find /usr/lib/python3.12/lib-dynload -name '*.so' -exec sh /collect-binaries.sh {} + \
+    && python3 /collect-metadata.py
+FROM scratch AS final
+COPY LICENSE /usr/share/licenses/github-actions/LICENSE
+COPY --from=tools /runtime/ /
+COPY --from=tools /usr/lib/python3.12/ /usr/lib/python3.12/
+COPY --from=tools /usr/lib/git-core/ /usr/lib/git-core/
+COPY --from=tools /usr/share/git-core/ /usr/share/git-core/
+COPY --from=build /entrypoint /entrypoint
+ENV PATH=/usr/bin:/bin:/usr/sbin HOME=/tmp PYTHONDONTWRITEBYTECODE=1 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+# Packaging preserves vendor file metadata and creates the public export.
+# hadolint ignore=DL3002
+USER 0:0
+WORKDIR /github/workspace
+ENTRYPOINT ["/entrypoint"]
+LABEL org.opencontainers.image.title="workflow-package-pantavisor-bsp" org.opencontainers.image.source="https://github.com/tdesaules/github-actions" org.opencontainers.image.licenses="GPL-3.0-only"

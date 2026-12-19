@@ -29,7 +29,7 @@ tasks:
     cmds:
       - python3 scripts/images.py new-candidate-actions --image '{{.IMAGE}}' --version '{{.VERSION}}'
   test-integration:
-    desc: Exercise real containers locally; native action tests run in main.yml
+    desc: Exercise real containers locally; native action tests run in development.yaml
     cmds:
       - python3 scripts/testing.py --version '{{.VERSION}}'
   test-regression:

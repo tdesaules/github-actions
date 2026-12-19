@@ -1,0 +1,25 @@
+FROM quay.io/fedora/fedora:45 AS build
+# hadolint ignore=DL3041
+RUN dnf install -y golang-1.27.5-2.fc45 ca-certificates && dnf clean all
+ENV GOTOOLCHAIN=local
+WORKDIR /src
+COPY go.mod go.sum ./
+COPY shared/check/ ./shared/check/
+COPY steps/lint/actionlint/main.go ./lint/actionlint/main.go
+RUN CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o /entrypoint ./lint/actionlint
+COPY shared/runtime/compile-tool.sh /compile-tool.sh
+# rhysd/actionlint#723: use its immutable revision until both runner labels ship upstream.
+RUN sh /compile-tool.sh github.com/soumeh01/actionlint v0.0.0-20260812102756-bfc8e29f6734 h1:OiXUfVvpEuxrkuiU8oorXOv6dfvd59Comk+DDSTU1Kg= actionlint
+
+FROM scratch AS final
+COPY LICENSE /usr/share/licenses/github-actions/LICENSE
+COPY --from=build /entrypoint /entrypoint
+COPY --from=build /tool /usr/bin/actionlint
+COPY --from=build /runtime/ /
+COPY --from=build /tool-source/LICENSE.txt /usr/share/licenses/actionlint/LICENSE
+# Entrypoint adopts the runner-owned GITHUB_OUTPUT UID before checking files.
+# hadolint ignore=DL3002
+USER 0:0
+WORKDIR /github/workspace
+ENTRYPOINT ["/entrypoint"]
+LABEL org.opencontainers.image.title="check-test-github-workflow" org.opencontainers.image.source="https://github.com/tdesaules/github-actions" org.opencontainers.image.licenses="GPL-3.0-only AND MIT"
