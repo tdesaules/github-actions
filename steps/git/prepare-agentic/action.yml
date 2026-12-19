@@ -1,0 +1,11 @@
+name: Prepare agentic release
+description: Bind an agentic release plan to main and atomically create its commit and annotated tag
+inputs:
+  app-token:
+    description: Repository-scoped installation token with contents write
+    required: true
+runs:
+  using: docker
+  image: Containerfile
+  env:
+    APP_TOKEN: ${{ inputs.app-token }}
