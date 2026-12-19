@@ -3518,6 +3518,51 @@ jobs:
     - check
     - lint
     if: ${{ fromJSON(needs.check.outputs.products)['composite-catalog-release-prepare'] != null }}
+  composite-agentic-build:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    steps:
+    - name: artifact
+      uses: tdesaules/github-actions/composites/catalog/artifact@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        directory: composites/agentic/build
+        name: agentic-build
+        version: ${{ fromJSON(needs.check.outputs.products)['composite-agentic-build'].version }}
+        source: ${{ fromJSON(needs.check.outputs.products)['composite-agentic-build'].source }}
+    needs:
+    - check
+    - lint
+    if: ${{ fromJSON(needs.check.outputs.products)['composite-agentic-build'] != null }}
+  composite-agentic-check:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    steps:
+    - name: artifact
+      uses: tdesaules/github-actions/composites/catalog/artifact@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        directory: composites/agentic/check
+        name: agentic-check
+        version: ${{ fromJSON(needs.check.outputs.products)['composite-agentic-check'].version }}
+        source: ${{ fromJSON(needs.check.outputs.products)['composite-agentic-check'].source }}
+    needs:
+    - check
+    - lint
+    if: ${{ fromJSON(needs.check.outputs.products)['composite-agentic-check'] != null }}
+  composite-agentic-lint:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    steps:
+    - name: artifact
+      uses: tdesaules/github-actions/composites/catalog/artifact@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        directory: composites/agentic/lint
+        name: agentic-lint
+        version: ${{ fromJSON(needs.check.outputs.products)['composite-agentic-lint'].version }}
+        source: ${{ fromJSON(needs.check.outputs.products)['composite-agentic-lint'].source }}
+    needs:
+    - check
+    - lint
+    if: ${{ fromJSON(needs.check.outputs.products)['composite-agentic-lint'] != null }}
   composite-lint:
     runs-on: ubuntu-26.04
     timeout-minutes: 90
@@ -3775,6 +3820,9 @@ jobs:
     - composite-catalog-publish
     - composite-catalog-release
     - composite-catalog-release-prepare
+    - composite-agentic-build
+    - composite-agentic-check
+    - composite-agentic-lint
     - composite-lint
     - composite-maintenance
     - composite-skills-check
@@ -3939,6 +3987,9 @@ jobs:
     - composite-catalog-publish
     - composite-catalog-release
     - composite-catalog-release-prepare
+    - composite-agentic-build
+    - composite-agentic-check
+    - composite-agentic-lint
     - composite-lint
     - composite-maintenance
     - composite-skills-check
