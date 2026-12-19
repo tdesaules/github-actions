@@ -13,6 +13,11 @@ inputs:
 runs:
   using: composite
   steps:
+  - name: Create native test fixtures
+    id: fixtures
+    uses: ./workflow/new-test-fixtures
+    with:
+      directory: .build/fixtures
   - name: Build selected native OCI archive
     id: archive
     uses: ./oci/build-image
@@ -37,11 +42,6 @@ runs:
       architecture: ${{ fromJSON(inputs.row).arch }}
       revision: ${{ github.sha }}
       version: ${{ env.VERSION }}
-  - name: Create native test fixtures
-    id: fixtures
-    uses: ./workflow/new-test-fixtures
-    with:
-      directory: .build/fixtures
   - name: Verify downloaded build archive
     if: fromJSON(inputs.row).rebuild
     id: receipt

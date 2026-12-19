@@ -153,7 +153,10 @@ def harnesses():
     compile_steps[1]["with"].update(archive=base + "image.oci.tar", output=base + "build.json")
     # An untested archive never crosses a job boundary. The original qualification
     # and final integrity checks read the exact bytes produced in the same job.
-    steps = compile_steps + test[1:2] + test[4:]
+    # Fixtures drop to the runner UID. Let them create .build before Buildah
+    # creates it as root; .containerignore excludes it from the build context.
+    assert test[1]["id"] == "fixtures"
+    steps = test[1:2] + compile_steps + test[4:]
     native = transform(steps, {"matrix.": "fromJSON(inputs.row).",
                                "job.services.candidate-registry.ports['5000']": "inputs.port"})
     # Candidate actions retain the historical literal paths used by fixtures.
