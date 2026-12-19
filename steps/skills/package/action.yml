@@ -9,7 +9,7 @@ inputs:
     description: Original Git commit ID
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/skills-package@sha256:11a37a065203bf3fa82869dea9b72fa3844d10ca8a705653f92aaa79d15617fe
+  image: docker://ghcr.io/tdesaules/github-actions/skills-package@sha256:35cd7d7431299ee6ae3397c8ebd26dab1d2c88832921228c5c7b07d256fab29c
   env:
     NAME: ${{ inputs.name }}
     VERSION: ${{ inputs.version }}

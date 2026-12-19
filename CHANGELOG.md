@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.15.0
+
+- activate published skills release evidence (ed97b74)
+
+- verify every catalog digest against its signer (8763fea)
+
+- prepare explicit native jobs and annotated releases (fe6773c)
+
+- qualify and verify portable composite archives (d4bae9a)
+
+- version steps and composites independently (a1d3c98)
+
+- select and validate explicit component jobs (3c0029c)
+
+- materialize the three component workflows in stages (c28ac96)
+
+- verify published component and maintenance identities (ce5e7d5)
+
+- pin available Fedora 45 chezmoi packages (8e49392)
+
+- package and qualify niri-tonic-viewers archives (e90c3ee)
+
 ## 1.14.0
 
 - align changed-file discovery with catalog 1.13.0 (5c840fc)

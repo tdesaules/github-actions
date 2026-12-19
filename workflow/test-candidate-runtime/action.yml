@@ -24,7 +24,7 @@ inputs:
     required: true
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-test-candidate-runtime@sha256:e0152fda043222da556bd7ad1c2972e4ba9b8669608ad8f60d0d2fca6fc3b232
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-test-candidate-runtime@sha256:aae1534b86fe84ee706be5936e893ef97bb80fb5311ad5a06e102d3ce3da8654
   env:
     INPUT_ARCHIVE-OUTPUT: ${{ inputs.archive-output }}
   args:

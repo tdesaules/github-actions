@@ -2,4 +2,4 @@ name: Validate maintenance event
 description: Reject manual maintenance outside main and unrelated events
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/check-test-maintenance-event@sha256:7d25bd210196d3521e6f1d6416fafdc336791ccb8b8df20474cc141f5a5b3947
+  image: docker://ghcr.io/tdesaules/github-actions/check-test-maintenance-event@sha256:b25e5d89d690ba035f3365f210289dfac97aac88bbbbd417a247c4f24e77ba91

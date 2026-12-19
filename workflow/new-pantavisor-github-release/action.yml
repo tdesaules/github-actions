@@ -8,7 +8,7 @@ inputs:
   token: {description: GitHub token with contents write permission, required: true}
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-new-pantavisor-github-release@sha256:fe8c2470b20e105e6ef2b91a2afee8dcaa77660dc36a535d42f7b930d4711a3e
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-new-pantavisor-github-release@sha256:0a2a6172d037055dd8000f5a23b330df42bcdfb211dfebf71fc01738d0dadca9
   env:
     INPUT_TOKEN: ${{ inputs.token }}
   args:

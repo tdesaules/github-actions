@@ -20,7 +20,7 @@ outputs:
     description: Digest of component.json, distinct from the registry manifest
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/oci-get-component@sha256:a3db286c10eeb40a8e000ebeb608cbf12032c2672af93fff2ade0ab9d116ecb5
+  image: docker://ghcr.io/tdesaules/github-actions/oci-get-component@sha256:fea06c3dabcb90ce78ab6d3f320d315157fb3c06f7162384e6f8da97218233fe
   env:
     INPUT_REGISTRY-PASSWORD: ${{ inputs.registry-password }}
   args:

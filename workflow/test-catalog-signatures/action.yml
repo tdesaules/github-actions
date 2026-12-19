@@ -18,7 +18,7 @@ inputs:
     default: ''
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-test-catalog-signatures@sha256:b6225ef2eacdb141a0857c03f143f024e215e306c09e127b80506762df8a8c4d
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-test-catalog-signatures@sha256:afb885597778fb38f2306fcf9d61496b6021fc51921ec1b413c78a6eb86c5088
   env:
     INPUT_REGISTRY-USERNAME: ${{ inputs.registry-username }}
     INPUT_REGISTRY-PASSWORD: ${{ inputs.registry-password }}

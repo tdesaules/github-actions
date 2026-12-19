@@ -21,7 +21,7 @@ runs:
   env:
     PUBLICATION_IMAGE: ${{ inputs.image }}
     PUBLICATION_RECEIPTS: ${{ inputs.receipts }}
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-new-publication-plan@sha256:66ec3448b9ce70b0a1dd72399e367fe50f579799b15a5c4bdf0248c03924f8af
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-new-publication-plan@sha256:1afceb0416e6c12e063d925c7de05dc9d793c17b6fc1ce19c35ca9e4456729e8
   args:
     - --directory=${{ inputs.directory }}
     - --owner=${{ inputs.owner }}

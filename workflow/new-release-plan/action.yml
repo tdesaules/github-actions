@@ -14,7 +14,7 @@ outputs:
     description: Whether a new release is needed
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-new-release-plan@sha256:274af11e4965fafc62acbe8a4f949541e09964af41e9a6bd478d88c18ac98b30
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-new-release-plan@sha256:f5c79be0a6e4d24d5e6505022d568d4d8cbeac3d99b06992847ccd4546f8603e
   args:
     - --config=${{ inputs.config }}
     - --output=${{ inputs.output }}

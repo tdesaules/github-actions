@@ -23,7 +23,7 @@ outputs:
     description: Subject-bound advisory status report
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-summarize-signatures@sha256:92e2b8ff03867d52d794d6e34e040ffb0460d5c11d64ca00c90ebdc1c81f3c84
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-summarize-signatures@sha256:f1c5784e753a19186e9f6ac6df4d9f1f88d723ff927556a94d3ee2d070aa287f
   args:
     - --subject=${{ inputs.subject }}
     - --sign-outcome=${{ inputs.sign-outcome }}

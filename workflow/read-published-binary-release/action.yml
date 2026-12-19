@@ -13,6 +13,6 @@ outputs:
     description: Verified ARM64 archive digest
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-read-published-binary-release@sha256:3a0915f8a9259b6432207780e7503580e2da11e49744ac67747559d209b8bbfb
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-read-published-binary-release@sha256:5462cef39de743cb605e89c780cdadea5053b25994f5ac3bd57fabe3df7ac765
   env:
     INPUT_TOKEN: ${{ inputs.token }}

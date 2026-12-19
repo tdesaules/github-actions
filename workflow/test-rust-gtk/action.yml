@@ -40,7 +40,7 @@ outputs:
     description: Qualified archive checksum
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-test-rust-gtk@sha256:17077d249dfb824b3f3fb4ba1936573da289f1cb5c94d0a0549ca8c4fe382a65
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-test-rust-gtk@sha256:ab45d85e4929dbd22353ecec5c26713de04d494c885cbeda7b903bb766e965fe
   args:
     - --directory=${{ inputs.directory }}
     - --archive=${{ inputs.archive }}
