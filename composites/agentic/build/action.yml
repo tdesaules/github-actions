@@ -1,0 +1,47 @@
+name: Build agentic candidate
+description: Produce an AMD64 OCI transport archive and verify its build receipt
+runs:
+  using: composite
+  steps:
+  - name: Checkout pushed revision
+    uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+    with:
+      ref: ${{ github.sha }}
+      persist-credentials: false
+  - name: Build native candidate
+    id: build
+    uses: tdesaules/github-actions/steps/oci/build-image@70c4639017e66080ff762fca437bf33dce3cfc98
+    with:
+      image: localhost/${{ github.event.repository.name }}
+      platform: linux/amd64
+      version: ${{ github.sha }}
+      labels: '{"org.opencontainers.image.revision":"${{ github.sha }}","org.opencontainers.image.source":"${{ github.server_url }}/${{ github.repository }}"}'
+      output: .build/candidate/image.oci.tar
+  - name: Bind archive to source
+    uses: tdesaules/github-actions/steps/workflow/new-build-receipt@70c4639017e66080ff762fca437bf33dce3cfc98
+    with:
+      archive: .build/candidate/image.oci.tar
+      output: .build/candidate/build.json
+      expected-sha256: ${{ steps.build.outputs.archive-sha256 }}
+      image: ${{ github.event.repository.name }}
+      architecture: amd64
+      revision: ${{ github.sha }}
+      version: ${{ github.sha }}
+  - name: Verify candidate before upload
+    uses: tdesaules/github-actions/steps/workflow/test-build-artifact@70c4639017e66080ff762fca437bf33dce3cfc98
+    with:
+      archive: .build/candidate/image.oci.tar
+      receipt: .build/candidate/build.json
+      image: ${{ github.event.repository.name }}
+      architecture: amd64
+      revision: ${{ github.sha }}
+      version: ${{ github.sha }}
+  - name: Retain unqualified candidate
+    uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+    with:
+      name: candidate-${{ github.event.repository.name }}-amd64-${{ github.run_id }}-${{ github.run_attempt }}
+      path: .build/candidate
+      include-hidden-files: true
+      compression-level: 0
+      retention-days: 7
+      if-no-files-found: error

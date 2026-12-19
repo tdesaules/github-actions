@@ -68,7 +68,10 @@ func TestCompositeInterfaces(t *testing.T) {
 			if e = yaml.Unmarshal(data, &action); e != nil {
 				return e
 			}
-			if action.Runs.Using != "docker" && !(internal && action.Runs.Using == "composite") {
+			// The catalog's qualified Buildah launcher is the only public step
+			// requiring Docker security options unavailable in runs.using: docker.
+			buildah := name == "tdesaules/github-actions/steps/oci/build-image"
+			if action.Runs.Using != "docker" && !((internal || buildah) && action.Runs.Using == "composite") {
 				t.Errorf("not a Docker action: %s", name)
 			}
 			docker++
