@@ -1,5 +1,5 @@
 name: development
-run-name: '(${{ github.ref_type }}/${{ github.ref_name }}) : development'
+run-name: '(${{ github.ref_type }}/${{ github.ref_name }}): ${{ github.workflow }}'
 'on':
   push:
     branches:

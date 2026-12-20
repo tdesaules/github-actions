@@ -16,6 +16,7 @@ import ci
 ROOT = ci.ROOT
 WF = ROOT / ".github/workflows"
 REPO = "tdesaules/github-actions"
+RUN_NAME = "(${{ github.ref_type }}/${{ github.ref_name }}): ${{ github.workflow }}"
 CHECKOUT = "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
 DOWNLOAD = "actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333"
 UPLOAD = "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
@@ -395,7 +396,7 @@ def graph(rev, prepare=False):
     last["permissions"] = ({"contents": "read", "packages": "read", "actions": "read"} if prepare else
                            {"contents": "write", "packages": "read", "actions": "read", "id-token": "write"})
     name = "release" if prepare else "development"
-    return {"name": name, "run-name": "(${{ github.ref_type }}/${{ github.ref_name }}) : " + name,
+    return {"name": name, "run-name": RUN_NAME,
             "on": {"workflow_dispatch": {}} if prepare else {"push": {"branches": ["**"], "tags": ["**"]}},
             "permissions": {"contents": "read", "packages": "read"},
             "concurrency": {"group": "${{ github.ref_type == 'tag' && 'catalog-tags' || format('catalog-" + name + "-{0}', github.ref) }}",
@@ -447,7 +448,7 @@ def workflows(rev):
     for prepare in (False, True):
         data = graph(rev, prepare)
         write(WF / (data["name"] + ".yaml"), data)
-    maintenance = {"name": "maintenance",
+    maintenance = {"name": "maintenance", "run-name": RUN_NAME,
                    "on": {"workflow_dispatch": {}, "schedule": [{"cron": "0 3 * * 1", "timezone": "Europe/Paris"}]},
                    "permissions": {"contents": "read", "packages": "read"},
                    "concurrency": {"group": "catalog-maintenance", "cancel-in-progress": False},
