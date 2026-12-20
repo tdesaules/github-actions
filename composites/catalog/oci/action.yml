@@ -20,7 +20,7 @@ runs:
       fetch-depth: 0
       persist-credentials: false
   - name: Qualify native archive
-    uses: tdesaules/github-actions/workflow/catalog-native@06f508794e4019c3434a209791bd2eb1be9a9709
+    uses: tdesaules/github-actions/workflow/catalog-native@b12d997c66fd4059b188b2fcc36b536e16aa108c
     with:
       row: ${{ inputs.row }}
       mode: ${{ inputs.mode }}
