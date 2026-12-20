@@ -6,6 +6,7 @@ import (
 )
 
 func TestAtomicPreparation(t *testing.T) {
+	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)
 	dir, remote := t.TempDir(), t.TempDir()
 	run := func(where string, args ...string) string {
 		t.Helper()
@@ -15,7 +16,8 @@ func TestAtomicPreparation(t *testing.T) {
 		}
 		return out
 	}
-	run(remote, "init", "--bare", "-b", "main")
+	// Match the CI image, which ships Git without repository templates.
+	run(remote, "init", "--bare", "--template=", "-b", "main")
 	run(dir, "init", "-b", "main")
 	run(dir, "commit", "--allow-empty", "-m", "feat(guest): build")
 	run(dir, "push", remote, "main")
@@ -38,10 +40,16 @@ func TestAtomicPreparation(t *testing.T) {
 		t.Fatal("accepted existing tag")
 	}
 	p.Previous, p.Version = p.Version, "0.1.1"
+	if err := os.MkdirAll(remote+"/hooks", 0755); err != nil {
+		t.Fatal(err)
+	}
 	if err := os.WriteFile(remote+"/hooks/update", []byte("#!/bin/sh\ncase \"$1\" in refs/tags/*) exit 1;; esac\n"), 0755); err != nil {
 		t.Fatal(err)
 	}
-	if err := prepare(dir, remote, "", sha, p); err == nil || run(remote, "rev-parse", "main") != sha {
+	if err := prepare(dir, remote, "", sha, p); err == nil {
+		t.Fatal("expected the remote to reject the release")
+	}
+	if run(remote, "rev-parse", "main") != sha || run(remote, "tag", "--list", p.Version) != "" {
 		t.Fatal("partial publication")
 	}
 }
