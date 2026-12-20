@@ -1467,7 +1467,7 @@ runs:
     if: fromJSON(inputs.row).image == 'check-test-github-workflow'
     uses: ./.candidate-actions/lint/actionlint
     with:
-      files: '[".build/fixtures/workflow valid.yml","lint/actionlint/fixtures/hosted-runners.yml"]'
+      files: '[".build/fixtures/workflow valid.yml","steps/lint/actionlint/fixtures/hosted-runners.yml"]'
   - name: Test native Containerfile check
     if: fromJSON(inputs.row).image == 'check-test-containerfile'
     uses: ./.candidate-actions/lint/hadolint
