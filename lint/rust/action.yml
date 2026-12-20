@@ -9,7 +9,7 @@ inputs:
     default: .build/lint/rust.json
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/lint-rust@sha256:6ed6efc6cfce2754374a8e4fa102273be11f5a694910413dbff05b9a062404f0
+  image: docker://ghcr.io/tdesaules/github-actions/lint-rust@sha256:e5d0745e072be2759bb1898ac831e3e16e6924a4c5c01cf35b38a36c10aba2e0
   args:
     - --directory=${{ inputs.directory }}
     - --output=${{ inputs.output }}

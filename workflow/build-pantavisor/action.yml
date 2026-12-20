@@ -15,7 +15,7 @@ outputs:
     description: Staged deploy directory relative to the project
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-build-pantavisor@sha256:9a9aa7585e7aaa27c3aaea5daff2516c4aa40f2d68cd00d08b29a9d7ff5b575e
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-build-pantavisor@sha256:d200a7013a9cddd3c469a081491e22055f34d8c7b2ac15477dcdd4d4a5d3fc52
   args:
     - --directory=${{ inputs.directory }}
     - --project=${{ inputs.project }}

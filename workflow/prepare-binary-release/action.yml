@@ -30,7 +30,7 @@ outputs:
     description: Source qualification run
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-prepare-binary-release@sha256:c860292bf2b39d4957649cb9b5b3e7297023fb51d069e4b21d2fab2ae1ef8767
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-prepare-binary-release@sha256:070d402d942dec4b7cded91aed465b2926bf2efeac3a317270bc138dadf4e19e
   env:
     INPUT_SOURCE_SHA: ${{ inputs.source-sha }}
     INPUT_PLAN: ${{ inputs.plan }}

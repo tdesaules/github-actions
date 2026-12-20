@@ -20,7 +20,7 @@ outputs:
     description: Digest-qualified image reference
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/oci-get-image-digest@sha256:e3dd718aa3e86693035e82d5ec57e3073cdaed444b27814ec57068765c733432
+  image: docker://ghcr.io/tdesaules/github-actions/oci-get-image-digest@sha256:98fe2fe3bf9c1c3f9827d90b189b22b341978de11bc0116a07a0861e85388d22
   args:
     - --image=${{ inputs.image }}
     - --expected-digest=${{ inputs.expected-digest }}

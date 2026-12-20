@@ -18,6 +18,6 @@ runs:
   using: docker
   env:
     FIXTURE_ATOMIC_RECIPE: ${{ inputs.atomic-recipe }}
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-new-test-fixtures@sha256:658a0a85811ab64b83cd2b4ea0408e78b01524acf95fec423375419541d0b6d1
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-new-test-fixtures@sha256:6dbfa948e37df43dd8f46aa5a3de46fae509a147973e166ceb9881d3bd7fa44a
   args:
     - --directory=${{ inputs.directory }}

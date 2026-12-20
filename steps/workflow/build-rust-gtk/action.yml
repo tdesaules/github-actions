@@ -25,7 +25,7 @@ outputs:
     description: Candidate archive checksum
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-build-rust-gtk@sha256:739b578eec70de20e24bdd195204e0c0d192b2cda0f7efedbe978b27a4433356
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-build-rust-gtk@sha256:147b8e64c97e5b71a7f8ecfd30c27bebbbcecfd6293e5b55bffa432784a5f198
   args:
     - --directory=${{ inputs.directory }}
     - --version=${{ inputs.version }}

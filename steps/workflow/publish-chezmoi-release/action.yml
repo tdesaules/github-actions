@@ -9,7 +9,7 @@ inputs:
     required: true
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-publish-chezmoi-release@sha256:5bf5516b30e08a9e0ae2a8ee3d92044712dc3f977068e152543ef04da58401b6
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-publish-chezmoi-release@sha256:5999e6e2c5aef0e2772acb6aa3a6fe6d31235353ff72987e72533e4231708523
   env:
     CI_TOKEN: ${{ inputs.token }}
     INPUT_DIRECTORY: ${{ inputs.directory }}

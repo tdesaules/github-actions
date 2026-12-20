@@ -39,7 +39,7 @@ outputs:
 runs:
   using: docker
   # BOOTSTRAP ONLY: replace with the exact natively qualified published index.
-  image: docker://ghcr.io/tdesaules/github-actions/oci-new-atomic-sbom@sha256:aa507e5f19d04cb0a52623f52b953f84989a7991ecc2f715cdd9375867933756
+  image: docker://ghcr.io/tdesaules/github-actions/oci-new-atomic-sbom@sha256:cc98f18237f92dcf3d3c68e8c322aa8e26a4262bbeb3d8498ca8a18fb7da3e21
   env:
     INPUT_REGISTRY_USERNAME: ${{ inputs.registry-username }}
     INPUT_REGISTRY_PASSWORD: ${{ inputs.registry-password }}

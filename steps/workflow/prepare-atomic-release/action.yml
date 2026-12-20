@@ -46,7 +46,7 @@ outputs:
     description: Verified immutable installer reference
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-prepare-atomic-release@sha256:da69014cd53a7a0bfba8cc54bf053e33b25a3f490856b18ce8c4a6037e185074
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-prepare-atomic-release@sha256:4c4c04e6baf04e5fbb98a87856d8baa4016a4c424a08d219dc1d6ee4e397fd0c
   env:
     INPUT_TOKEN: ${{ inputs.token }}
     INPUT_REGISTRY_USERNAME: ${{ inputs.registry-username }}

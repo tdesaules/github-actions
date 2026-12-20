@@ -21,7 +21,7 @@ inputs:
     default: .build/security/summary.json
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-summarize-security@sha256:e1462f02a0f647bf0fff45b8e1769a36967be106f3576a18e7930a434686b519
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-summarize-security@sha256:749bc794af415fec0acfd7bbb8ba0673939405caef0093b863d698e578149db3
   args:
     - --subject=${{ inputs.subject }}
     - --sbom-outcome=${{ inputs.sbom-outcome }}

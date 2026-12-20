@@ -15,7 +15,7 @@ inputs:
     default: artifacts/public-reports
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-test-pantavisor-platform@sha256:fa40400e99a06a2f63743cea2fdc4d594f393be21ecd9045b536a893e6ebfbcf
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-test-pantavisor-platform@sha256:3b2f291cc7f4a600246737ff208bc7b538a96fd6fac1c11b084259dd02ba8082
   args:
     - --directory=${{ inputs.directory }}
     - --bundle=${{ inputs.bundle }}

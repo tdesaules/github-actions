@@ -6,6 +6,6 @@ inputs:
     required: true
 runs:
   using: docker
-  image: Containerfile
+  image: docker://ghcr.io/tdesaules/github-actions/git-prepare-agentic@sha256:ebbee43db3d0808987c646c4e0615a71949fbf62502a0adcb4f5e55a86edb609
   env:
     APP_TOKEN: ${{ inputs.app-token }}

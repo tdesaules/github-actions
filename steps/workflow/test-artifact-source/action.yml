@@ -21,7 +21,7 @@ outputs:
     description: Immutable artifact IDs covering the required native builds across successful retries
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-test-artifact-source@sha256:fd88ea6806697c0ded1c5b5c795a1fefba166c2aad1e40582518357ac23bb56a
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-test-artifact-source@sha256:8f86bb103950062cc3d6eeadff9345a80abf115e9ae11718d67ff187299a98bf
   env:
     INPUT_TOKEN: ${{ inputs.token }}
     INPUT_RELEASE-PLAN: ${{ inputs.release-plan }}

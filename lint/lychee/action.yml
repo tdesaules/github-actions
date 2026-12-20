@@ -13,7 +13,7 @@ outputs:
     description: Whether every file passed
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/check-test-links@sha256:907295a779d94bb31e97a2d26d11c85aa762f48a6c3d9815f4bc137ef8e9a610
+  image: docker://ghcr.io/tdesaules/github-actions/check-test-links@sha256:47ee02d335e082bb8afc65190dd18cc0ab3a25c2406307494f79172c9105b40f
   args:
     - --files=${{ inputs.files }}
     - --config=${{ inputs.config }}

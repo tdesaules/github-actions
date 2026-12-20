@@ -6,6 +6,6 @@ inputs:
     default: .build/maintenance
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/maintenance-new-catalog-sboms@sha256:df3d8bb148c8281011a20abf5ba9be2e328daaf7f57d567c8468400e427a8e69
+  image: docker://ghcr.io/tdesaules/github-actions/maintenance-new-catalog-sboms@sha256:56d5bbc14fb83d8500ce54881bc33a56dcf6312a2418be9b4cc3b2ec62a7bff5
   args:
     - --output=${{ inputs.output }}

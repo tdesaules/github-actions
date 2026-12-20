@@ -12,7 +12,7 @@ outputs:
     description: Resulting destination transport reference
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/oci-import-image@sha256:64e1752c19bf0f6a9b292a7f17779ef442b0f6b2ce2f4c5b87b6e55ec9a94ecc
+  image: docker://ghcr.io/tdesaules/github-actions/oci-import-image@sha256:a0aa4de45a7fe4830837bbf46391dbc7974fab7546b3e6991a0b5dfd2d539797
   args:
     - --source=${{ inputs.source }}
     - --destination=${{ inputs.destination }}

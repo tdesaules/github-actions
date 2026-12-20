@@ -11,6 +11,6 @@ outputs:
     description: Whether every file passed
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/check-test-markdown@sha256:1fae9ec0461c9090e479ade8ba360989bf8ed29608bf8a41b4c73e2af1937499
+  image: docker://ghcr.io/tdesaules/github-actions/check-test-markdown@sha256:7efef7157d3605f2646787a8e573ffd585a33c0e9b8a9edf243440289a32f8b3
   args:
     - --files=${{ inputs.files }}

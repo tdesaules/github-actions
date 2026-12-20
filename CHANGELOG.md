@@ -1,5 +1,198 @@
 # Changelog
 
+## 1.16.0
+
+### Components
+
+- **composites/agentic/build** new → 1.0.0
+- **composites/agentic/check** new → 1.0.0
+- **composites/agentic/lint** new → 1.0.0
+- **composites/catalog/artifact** new → 1.0.0
+- **composites/catalog/check** new → 1.0.0
+- **composites/catalog/lint** new → 1.0.0
+- **composites/catalog/maintenance** new → 1.0.0
+- **composites/catalog/oci** new → 1.0.0
+- **composites/catalog/promote** new → 1.0.0
+- **composites/catalog/publish** new → 1.0.0
+- **composites/catalog/release** new → 1.0.0
+- **composites/catalog/release-prepare** new → 1.0.0
+- **composites/lint** new → 1.0.0
+- **composites/maintenance** new → 1.0.0
+- **composites/skills/check** new → 1.0.0
+- **composites/skills/publish** new → 1.0.0
+- **composites/skills/qualify** new → 1.0.0
+- **composites/skills/release** new → 1.0.0
+- **composites/skills/release-prepare** new → 1.0.0
+- **steps/check/commit-messages** new → 1.0.0
+- **steps/check/source** new → 1.0.0
+- **steps/check/test-action-metadata** new → 1.0.0
+- **steps/check/test-atomic-image** new → 1.0.0
+- **steps/check/test-atomic-iso** new → 1.0.0
+- **steps/check/test-atomic-release** new → 1.0.0
+- **steps/check/test-catalog** new → 1.0.0
+- **steps/check/test-chezmoi** new → 1.0.0
+- **steps/check/test-chezmoi-assets** new → 1.0.0
+- **steps/check/test-go** new → 1.0.0
+- **steps/check/test-helmfile** new → 1.0.0
+- **steps/check/test-maintenance-event** new → 1.0.0
+- **steps/check/test-pantavisor-system** new → 1.0.0
+- **steps/check/test-python** new → 1.0.0
+- **steps/check/workflow-components** new → 1.0.0
+- **steps/git/prepare-agentic** new → 1.0.0
+- **steps/git/push-release** new → 1.0.0
+- **steps/lint/actionlint** new → 1.0.0
+- **steps/lint/chezmoi** new → 1.0.0
+- **steps/lint/hadolint** new → 1.0.0
+- **steps/lint/json** new → 1.0.0
+- **steps/lint/lychee** new → 1.0.0
+- **steps/lint/markdownlint** new → 1.0.0
+- **steps/lint/python** new → 1.0.0
+- **steps/lint/renovate** new → 1.0.0
+- **steps/lint/rust** new → 1.0.0
+- **steps/lint/rust-gtk** new → 1.0.0
+- **steps/lint/shellcheck** new → 1.0.0
+- **steps/lint/toml** new → 1.0.0
+- **steps/lint/yaml** new → 1.0.0
+- **steps/maintenance/check-links** new → 1.0.0
+- **steps/maintenance/new-catalog-sboms** new → 1.0.0
+- **steps/maintenance/test-catalog-vulnerabilities** new → 1.0.0
+- **steps/maintenance/update-dependencies** new → 1.0.0
+- **steps/oci/build-image** new → 1.0.0
+- **steps/oci/export-image** new → 1.0.0
+- **steps/oci/get-artifact** new → 1.0.0
+- **steps/oci/get-component** new → 1.0.0
+- **steps/oci/get-image-digest** new → 1.0.0
+- **steps/oci/get-image-platforms** new → 1.0.0
+- **steps/oci/import-image** new → 1.0.0
+- **steps/oci/inspect-artifact** new → 1.0.0
+- **steps/oci/merge-image-index** new → 1.0.0
+- **steps/oci/new-atomic-sbom** new → 1.0.0
+- **steps/oci/new-image-signature** new → 1.0.0
+- **steps/oci/new-rootfs-image** new → 1.0.0
+- **steps/oci/publish-artifact** new → 1.0.0
+- **steps/oci/publish-component** new → 1.0.0
+- **steps/oci/publish-image** new → 1.0.0
+- **steps/oci/test-component** new → 1.0.0
+- **steps/oci/test-image-signature** new → 1.0.0
+- **steps/release/evidence** new → 1.0.0
+- **steps/release/sign-checksums** new → 1.0.0
+- **steps/security/new-sbom** new → 1.0.0
+- **steps/security/test-vulnerabilities** new → 1.0.0
+- **steps/skills/inventory** new → 1.0.0
+- **steps/skills/package** new → 1.0.0
+- **steps/skills/plan** new → 1.0.0
+- **steps/skills/prepare** new → 1.0.0
+- **steps/skills/release** new → 1.0.0
+- **steps/skills/test-package** new → 1.0.0
+- **steps/skills/tests** new → 1.0.0
+- **steps/skills/validate** new → 1.0.0
+- **steps/workflow/assemble-pantavisor** new → 1.0.0
+- **steps/workflow/build-atomic-image** new → 1.0.0
+- **steps/workflow/build-atomic-iso** new → 1.0.0
+- **steps/workflow/build-pantavisor** new → 1.0.0
+- **steps/workflow/build-rust-gtk** new → 1.0.0
+- **steps/workflow/complete-pantavisor-release** new → 1.0.0
+- **steps/workflow/complete-release** new → 1.0.0
+- **steps/workflow/get-atomic-artifact** new → 1.0.0
+- **steps/workflow/get-changed-files** new → 1.0.0
+- **steps/workflow/get-image-matrix** new → 1.0.0
+- **steps/workflow/get-pantavisor-qualification** new → 1.0.0
+- **steps/workflow/get-pantavisor-targets** new → 1.0.0
+- **steps/workflow/import-candidate-image** new → 1.0.0
+- **steps/workflow/import-pantavisor-candidate** new → 1.0.0
+- **steps/workflow/merge-pantavisor-qualification** new → 1.0.0
+- **steps/workflow/new-binary-archive** new → 1.0.0
+- **steps/workflow/new-build-receipt** new → 1.0.0
+- **steps/workflow/new-candidate-action** new → 1.0.0
+- **steps/workflow/new-catalog-signatures** new → 1.0.0
+- **steps/workflow/new-github-release** new → 1.0.0
+- **steps/workflow/new-image-metadata** new → 1.0.0
+- **steps/workflow/new-pantavisor-candidate** new → 1.0.0
+- **steps/workflow/new-pantavisor-github-release** new → 1.0.0
+- **steps/workflow/new-pantavisor-qualification** new → 1.0.0
+- **steps/workflow/new-pantavisor-receipt** new → 1.0.0
+- **steps/workflow/new-publication-plan** new → 1.0.0
+- **steps/workflow/new-registry-fixtures** new → 1.0.0
+- **steps/workflow/new-release-plan** new → 1.0.0
+- **steps/workflow/new-rust-binary** new → 1.0.0
+- **steps/workflow/new-test-fixtures** new → 1.0.0
+- **steps/workflow/new-vulnerability-review** new → 1.0.0
+- **steps/workflow/package-pantavisor-bsp** new → 1.0.0
+- **steps/workflow/package-pantavisor-component** new → 1.0.0
+- **steps/workflow/plan-atomic-release** new → 1.0.0
+- **steps/workflow/plan-chezmoi** new → 1.0.0
+- **steps/workflow/plan-rust-gtk-release** new → 1.0.0
+- **steps/workflow/plan-rust-release** new → 1.0.0
+- **steps/workflow/prepare-atomic-release** new → 1.0.0
+- **steps/workflow/prepare-binary-release** new → 1.0.0
+- **steps/workflow/prepare-chezmoi-release** new → 1.0.0
+- **steps/workflow/publish-atomic-release** new → 1.0.0
+- **steps/workflow/publish-binary-release** new → 1.0.0
+- **steps/workflow/publish-catalog-images** new → 1.0.0
+- **steps/workflow/publish-chezmoi-release** new → 1.0.0
+- **steps/workflow/read-binary-release** new → 1.0.0
+- **steps/workflow/read-pantavisor-components** new → 1.0.0
+- **steps/workflow/read-pantavisor-published** new → 1.0.0
+- **steps/workflow/read-pantavisor-release** new → 1.0.0
+- **steps/workflow/read-published-binary-release** new → 1.0.0
+- **steps/workflow/render-bluebuild** new → 1.0.0
+- **steps/workflow/start-test-registry** new → 1.0.0
+- **steps/workflow/summarize-security** new → 1.0.0
+- **steps/workflow/summarize-signatures** new → 1.0.0
+- **steps/workflow/test-artifact-source** new → 1.0.0
+- **steps/workflow/test-build-artifact** new → 1.0.0
+- **steps/workflow/test-candidate-runtime** new → 1.0.0
+- **steps/workflow/test-catalog-publication** new → 1.0.0
+- **steps/workflow/test-catalog-signatures** new → 1.0.0
+- **steps/workflow/test-index-result** new → 1.0.0
+- **steps/workflow/test-pantavisor-artifact** new → 1.0.0
+- **steps/workflow/test-pantavisor-platform** new → 1.0.0
+- **steps/workflow/test-pantavisor-rootfs** new → 1.0.0
+- **steps/workflow/test-reviewed-vulnerabilities** new → 1.0.0
+- **steps/workflow/test-rust** new → 1.0.0
+- **steps/workflow/test-rust-gtk** new → 1.0.0
+- **steps/workflow/test-step-outcomes** new → 1.0.0
+
+### Changes
+
+- expose versioned step and composite interfaces (d3b42a5)
+
+- pin the nine catalog job composites (979245c)
+
+- activate explicit product workflows and step ownership (70c4639)
+
+- create native fixtures before the root build (06f5087)
+
+- pin the runner-owned fixture setup (4fd940a)
+
+- activate writable native fixtures for both build graphs (a4a0a3d)
+
+- add the agentic check job (0d5974f)
+
+- add the agentic lint job (b9fb75f)
+
+- add the agentic build job (44a5d15)
+
+- register the three agentic composites (ce93a39)
+
+- prepare atomic agentic releases (0ae6bdb)
+
+- qualify the agentic release writer on both architectures (67ff164)
+
+- create hooks without Git templates (412f905)
+
+- align Python test runtimes with Alpine 3.24 (2d92a55)
+
+- align Fedora Rust toolchains on 1.100.1 (17ab4e9)
+
+- resolve the relocated Actionlint fixture (b12d997)
+
+- pin the corrected Actionlint check (e6fd141)
+
+- activate the fixed OCI composite in both graphs (9a1f3d6)
+
+- standardize run titles across all entrypoints (081acff)
+
 ## 1.15.0
 
 - activate published skills release evidence (ed97b74)

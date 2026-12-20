@@ -26,7 +26,7 @@ outputs:
     description: Immutable artifact reference
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/oci-publish-artifact@sha256:dae5daf24ca1b09baf278aea7e7b07e493fd7838364c3155481f502e40455b7d
+  image: docker://ghcr.io/tdesaules/github-actions/oci-publish-artifact@sha256:ed38c46fd12106abbc314731295bd05b35b618d99eb2e2bf67411380d3bf0344
   env:
     INPUT_REGISTRY_PASSWORD: ${{ inputs.registry-password }}
   args:

@@ -35,7 +35,7 @@ outputs:
     description: Workspace-relative qualification report
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/check-test-atomic-image@sha256:250f800753c2ddc42cf34d33ec73ef8b9c039ca94f1409d75c20728276834e01
+  image: docker://ghcr.io/tdesaules/github-actions/check-test-atomic-image@sha256:d2d81b7fb39e2687fb5edebc2c97154aa472202730b8e22475b0081089bee95e
   args:
     - --archive=${{ inputs.archive }}
     - --reference=${{ inputs.reference }}

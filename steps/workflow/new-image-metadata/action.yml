@@ -21,7 +21,7 @@ inputs:
     required: true
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-new-image-metadata@sha256:9b6ad84f7881b88f8064ce2f35147360458f9fa56e0fe3268e2817c2b83f3405
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-new-image-metadata@sha256:a3d05f09be29060df19be8a271c676509c2bf79fb989f2316f9e5c4fe4b4cc8d
   args:
     - --archive=${{ inputs.archive }}
     - --image=${{ inputs.image }}

@@ -6,6 +6,6 @@ inputs:
     default: '.'
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/check-test-helmfile@sha256:8f8c37ef2ae149b1a0e0c249832b25f976e253b40212e56834dd63f2907db924
+  image: docker://ghcr.io/tdesaules/github-actions/check-test-helmfile@sha256:15d6a6ff36bb12de10d3d0d370c60968b65abd9dac96d02c1d0e6f2ce0e1e72c
   env:
     HELMFILE_TEST_ROOT: ${{ inputs.directory }}

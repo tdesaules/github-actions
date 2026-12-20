@@ -11,6 +11,6 @@ outputs:
     description: Whether every file passed
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/check-test-action-metadata@sha256:211898cb834ee63f56063bf1533df0beb0439a4df888898952984b2a58654e35
+  image: docker://ghcr.io/tdesaules/github-actions/check-test-action-metadata@sha256:c61a95fae4f3c6cbf0f625a228b7834b9f5630a9caa817a25a9e7f111e15db98
   args:
     - --files=${{ inputs.files }}
