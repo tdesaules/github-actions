@@ -1,0 +1,18 @@
+name: workflow-complete-release
+description: 'Native qualification: workflow-complete-release'
+runs:
+  using: composite
+  steps:
+  - name: Reject finalization without verified publication
+    id: invalid-release-finalization
+    continue-on-error: true
+    uses: ./.candidate-actions/workflow/complete-release
+    with:
+      directory: .build/fixtures/missing-publication
+      token: unused-fixture-token
+  - name: Assert expected negative outcomes
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-release-finalization"]'
+      absent-files: '[]'

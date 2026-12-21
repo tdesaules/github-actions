@@ -1,0 +1,19 @@
+name: workflow-publish-catalog-images
+description: 'Native qualification: workflow-publish-catalog-images'
+runs:
+  using: composite
+  steps:
+  - name: Reject missing publication archives
+    id: invalid-catalog-publication
+    continue-on-error: true
+    uses: ./.candidate-actions/workflow/publish-catalog-images
+    with:
+      directory: .build/fixtures/missing-publication
+      registry-username: fixture
+      registry-password: unused-fixture-token
+  - name: Assert expected negative outcomes
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-catalog-publication"]'
+      absent-files: '[]'

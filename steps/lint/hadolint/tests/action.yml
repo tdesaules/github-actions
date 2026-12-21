@@ -1,0 +1,9 @@
+name: check-test-containerfile
+description: 'Native qualification: check-test-containerfile'
+runs:
+  using: composite
+  steps:
+  - name: Test native Containerfile check
+    uses: ./.candidate-actions/lint/hadolint
+    with:
+      files: '[".build/fixtures/Containerfile valid"]'

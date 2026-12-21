@@ -1,0 +1,20 @@
+name: check-test-pantavisor-system
+description: 'Native qualification: check-test-pantavisor-system'
+runs:
+  using: composite
+  steps:
+  - name: Test native System check dependencies
+    uses: ./.candidate-actions/check/test-pantavisor-system
+    with:
+      directory: tests/fixtures/pantavisor-system
+  - name: Reject a missing System project
+    id: invalid-system-project
+    continue-on-error: true
+    uses: ./.candidate-actions/check/test-pantavisor-system
+    with:
+      directory: .build/missing-system-project
+  - name: Verify System check rejection
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-system-project"]'

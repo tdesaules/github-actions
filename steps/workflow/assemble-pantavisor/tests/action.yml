@@ -1,0 +1,16 @@
+name: workflow-assemble-pantavisor
+description: 'Native qualification: workflow-assemble-pantavisor'
+runs:
+  using: composite
+  steps:
+  - name: Reject missing assembly checkout
+    id: invalid-pv-assembly
+    continue-on-error: true
+    uses: ./.candidate-actions/workflow/assemble-pantavisor
+    with:
+      directory: .build/missing-project
+  - name: Assert Pantavisor candidate failures
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-pv-assembly"]'

@@ -1,0 +1,10 @@
+name: lint-rust
+description: 'Native qualification: lint-rust'
+runs:
+  using: composite
+  steps:
+  - name: Check generic Rust lint
+    uses: ./.candidate-actions/lint/rust
+    with:
+      directory: .build/fixtures/rust-app with spaces
+      output: .build/fixtures/rust-lint.json

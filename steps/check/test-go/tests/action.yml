@@ -1,0 +1,7 @@
+name: check-test-go
+description: 'Native qualification: check-test-go'
+runs:
+  using: composite
+  steps:
+  - name: Test native Go suite
+    uses: ./.candidate-actions/check/test-go

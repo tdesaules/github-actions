@@ -1,0 +1,95 @@
+name: oci-merge-image-index
+description: 'Native qualification: oci-merge-image-index'
+inputs:
+  port:
+    description: port
+    required: true
+  row:
+    description: row
+    required: true
+runs:
+  using: composite
+  steps:
+  - name: Prepare synthetic protocol fixtures
+    uses: ./workflow/catalog-native/protocol
+    with:
+      row: ${{ inputs.row }}
+      port: ${{ inputs.port }}
+    id: atomic-protocol
+  - name: Test public index input validation
+    id: invalid-index
+    continue-on-error: true
+    uses: ./.candidate-actions/oci/merge-image-index
+    with:
+      sources: '[]'
+      destination: docker://invalid.example/fixture:0.0.0-bootstrap
+  - name: Prepare native publication registry
+    id: registry
+    uses: ./workflow/new-registry-fixtures
+    with:
+      seed: ${{ contains(fromJSON('["oci-new-image-signature","oci-test-image-signature"]'), fromJSON(inputs.row).image) }}
+      signed-fixture: ${{ fromJSON(inputs.row).image == 'oci-test-image-signature' }}
+  - name: Reject an untrusted publication registry
+    id: untrusted-index
+    continue-on-error: true
+    uses: ./.candidate-actions/oci/merge-image-index
+    env:
+      SSL_CERT_FILE: /missing-ca.pem
+    with:
+      sources: '[".build/fixtures/fixture.oci.tar", ".build/fixtures/arm64.oci.tar"]'
+      destination: ${{ steps.registry.outputs.repository }}
+      output: .build/fixtures/untrusted-index.json
+  - name: Test native digest-only index publication
+    uses: ./.candidate-actions/oci/merge-image-index
+    env:
+      SSL_CERT_FILE: /github/workspace/.build/fixtures/registry-cert.pem
+    with:
+      sources: '[".build/fixtures/fixture.oci.tar", ".build/fixtures/arm64.oci.tar"]'
+      destination: ${{ steps.registry.outputs.repository }}
+      output: .build/fixtures/native-index.json
+  - name: Retry native index publication without changing archives
+    uses: ./.candidate-actions/oci/merge-image-index
+    env:
+      SSL_CERT_FILE: /github/workspace/.build/fixtures/registry-cert.pem
+    with:
+      sources: '[".build/fixtures/fixture.oci.tar", ".build/fixtures/arm64.oci.tar"]'
+      destination: ${{ steps.registry.outputs.repository }}
+      output: .build/fixtures/retry-index.json
+  - name: Verify native index digests and retry stability
+    uses: ./workflow/test-index-result
+    with:
+      index: .build/fixtures/native-index.json
+      retry-index: .build/fixtures/retry-index.json
+  - name: Prepare private TLS trust for mixed zstd and gzip index fixtures
+    id: zstd-registry
+    uses: ./workflow/new-registry-fixtures
+    with:
+      directory: ${{ steps.atomic-protocol.outputs.zstd-directory }}
+  - name: Publish mixed-compression index with exact native digests
+    uses: ./.candidate-actions/oci/merge-image-index
+    env:
+      SSL_CERT_FILE: /github/workspace/${{ steps.atomic-protocol.outputs.zstd-directory }}/registry-cert.pem
+    with:
+      sources: '["${{ steps.atomic-protocol.outputs.zstd-directory }}/fixture.oci.tar","${{ steps.atomic-protocol.outputs.zstd-directory }}/arm64.oci.tar"]'
+      destination: ${{ steps.zstd-registry.outputs.repository }}
+      output: .build/fixtures/zstd-index.json
+  - name: Retry mixed-compression publication with reversed source order
+    uses: ./.candidate-actions/oci/merge-image-index
+    env:
+      SSL_CERT_FILE: /github/workspace/${{ steps.atomic-protocol.outputs.zstd-directory }}/registry-cert.pem
+    with:
+      sources: '["${{ steps.atomic-protocol.outputs.zstd-directory }}/arm64.oci.tar","${{ steps.atomic-protocol.outputs.zstd-directory }}/fixture.oci.tar"]'
+      destination: ${{ steps.zstd-registry.outputs.repository }}
+      output: .build/fixtures/zstd-index-retry.json
+  - name: Verify exact remote zstd index, unchanged archives and tag-free retries
+    uses: ./workflow/test-index-result
+    with:
+      directory: ${{ steps.atomic-protocol.outputs.zstd-directory }}
+      index: .build/fixtures/zstd-index.json
+      retry-index: .build/fixtures/zstd-index-retry.json
+  - name: Assert expected negative outcomes
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-index","untrusted-index"]'
+      absent-files: '[".build/fixtures/untrusted-index.json"]'

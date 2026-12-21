@@ -1,0 +1,9 @@
+name: check-test-action-metadata
+description: 'Native qualification: check-test-action-metadata'
+runs:
+  using: composite
+  steps:
+  - name: Test native action metadata check
+    uses: ./.candidate-actions/check/test-action-metadata
+    with:
+      files: '[".build/fixtures/valid action.yml"]'

@@ -1,0 +1,16 @@
+name: workflow-new-pantavisor-candidate
+description: 'Native qualification: workflow-new-pantavisor-candidate'
+runs:
+  using: composite
+  steps:
+  - name: Reject invalid release project
+    id: invalid-pv-candidate
+    continue-on-error: true
+    uses: ./.candidate-actions/workflow/new-pantavisor-candidate
+    with:
+      project: invalid
+  - name: Assert Pantavisor candidate failures
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-pv-candidate"]'

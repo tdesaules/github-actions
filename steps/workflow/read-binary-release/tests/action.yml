@@ -1,0 +1,18 @@
+name: workflow-read-binary-release
+description: 'Native qualification: workflow-read-binary-release'
+runs:
+  using: composite
+  steps:
+  - name: Reject malformed binary release provenance
+    id: invalid-binary-read
+    continue-on-error: true
+    uses: ./.candidate-actions/workflow/read-binary-release
+    with:
+      tag: v1.0.0
+      repository: fixture/repo
+      token: unused-fixture-token
+  - name: Assert Rust and binary release rejection cases
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-binary-read"]'

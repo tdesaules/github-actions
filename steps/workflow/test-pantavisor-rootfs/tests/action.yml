@@ -1,0 +1,16 @@
+name: workflow-test-pantavisor-rootfs
+description: 'Native qualification: workflow-test-pantavisor-rootfs'
+runs:
+  using: composite
+  steps:
+  - name: Reject missing rootfs checkout
+    id: invalid-pv-rootfs
+    continue-on-error: true
+    uses: ./.candidate-actions/workflow/test-pantavisor-rootfs
+    with:
+      directory: .build/missing-project
+  - name: Assert Pantavisor candidate failures
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-pv-rootfs"]'

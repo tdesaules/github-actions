@@ -1,0 +1,15 @@
+name: workflow-import-candidate-image
+description: 'Native qualification: workflow-import-candidate-image'
+inputs:
+  port:
+    description: port
+    required: true
+runs:
+  using: composite
+  steps:
+  - name: Test native candidate registry transfer
+    uses: ./.candidate-actions/workflow/import-candidate-image
+    with:
+      archive: .build/fixtures/fixture.oci.tar
+      repository: fixture
+      host-port: ${{ inputs.port }}

@@ -1,0 +1,80 @@
+name: oci-get-artifact
+description: 'Native qualification: oci-get-artifact'
+inputs:
+  port:
+    description: port
+    required: true
+  row:
+    description: row
+    required: true
+runs:
+  using: composite
+  steps:
+  - name: Prepare synthetic protocol fixtures
+    uses: ./workflow/catalog-native/protocol
+    with:
+      row: ${{ inputs.row }}
+      port: ${{ inputs.port }}
+    id: atomic-protocol
+  - name: Build native ORAS publisher harness for downloader round trip
+    id: artifact-publisher-build
+    uses: ./oci/build-image
+    with:
+      context: .
+      containerfile: steps/oci/publish-artifact/Containerfile
+      image: localhost/artifact-publisher-harness
+      version: fixture
+      platform: linux/${{ fromJSON(inputs.row).arch }}
+      output: .build/atomic-harness/artifact-publisher.oci.tar
+  - name: Import native ORAS publisher harness
+    id: artifact-publisher-image
+    uses: ./workflow/import-candidate-image
+    with:
+      archive: .build/atomic-harness/artifact-publisher.oci.tar
+      repository: artifact-publisher-harness
+      host-port: ${{ inputs.port }}
+    if: steps.artifact-publisher-build.outcome == 'success'
+  - name: Prepare native ORAS publisher harness
+    uses: ./workflow/new-candidate-action
+    with:
+      directory: steps/oci/publish-artifact
+      image: ${{ steps.artifact-publisher-image.outputs.image }}
+      destination: .candidate-actions/oci/publish-artifact
+    if: steps.artifact-publisher-image.outcome == 'success'
+  - name: Publish synthetic transfer fixture to isolated qualification repository
+    id: artifact-transfer
+    uses: ./.candidate-actions/oci/publish-artifact
+    with:
+      directory: ${{ steps.atomic-protocol.outputs.transfer-directory }}
+      files: ${{ steps.atomic-protocol.outputs.transfer-files }}
+      reference: ghcr.io/tdesaules/github-actions/qualification-artifact:get-${{ github.run_id }}-${{ github.run_attempt }}-${{ fromJSON(inputs.row).arch }}
+      artifact-type: application/vnd.github-actions.qualification.v1
+      registry-username: ${{ github.actor }}
+      registry-password: ${{ github.token }}
+  - name: Download exact synthetic payload with native candidate ORAS action
+    uses: ./.candidate-actions/oci/get-artifact
+    with:
+      reference: ${{ steps.artifact-transfer.outputs.reference }}
+      files: ${{ steps.atomic-protocol.outputs.transfer-files }}
+      output: .build/atomic downloaded payload
+      registry-username: ${{ github.actor }}
+      registry-password: ${{ github.token }}
+  - name: Reject tampered expected ORAS payload checksum
+    id: artifact-get-invalid
+    continue-on-error: true
+    uses: ./.candidate-actions/oci/get-artifact
+    with:
+      reference: ${{ steps.artifact-transfer.outputs.reference }}
+      files: ${{ steps.atomic-protocol.outputs.tampered-transfer-files }}
+      output: .build/atomic rejected payload
+      registry-username: ${{ github.actor }}
+      registry-password: ${{ github.token }}
+  - name: Assert native ORAS downloader rejection
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["artifact-get-invalid"]'
+  - name: Test native Atomic action source fixture suites with no remote writes
+    uses: ./check/test-go
+    with:
+      directory: ${{ fromJSON(inputs.row).directory }}

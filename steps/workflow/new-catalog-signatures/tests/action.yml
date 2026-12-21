@@ -1,0 +1,19 @@
+name: workflow-new-catalog-signatures
+description: 'Native qualification: workflow-new-catalog-signatures'
+runs:
+  using: composite
+  steps:
+  - name: Reject signing without a publication plan
+    id: invalid-catalog-signing
+    continue-on-error: true
+    uses: ./.candidate-actions/workflow/new-catalog-signatures
+    with:
+      directory: .build/fixtures/missing-publication
+      registry-username: fixture
+      registry-password: unused-fixture-token
+  - name: Assert expected negative outcomes
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-catalog-signing"]'
+      absent-files: '[]'

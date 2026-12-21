@@ -1,0 +1,62 @@
+name: workflow-summarize-security
+description: 'Native qualification: workflow-summarize-security'
+inputs:
+  port:
+    description: port
+    required: true
+  row:
+    description: row
+    required: true
+runs:
+  using: composite
+  steps:
+  - name: Prepare synthetic protocol fixtures
+    uses: ./workflow/catalog-native/protocol
+    with:
+      row: ${{ inputs.row }}
+      port: ${{ inputs.port }}
+    id: atomic-protocol
+  - name: Summarize streamed synthetic SPDX above the old 32 MiB cap
+    uses: ./.candidate-actions/workflow/summarize-security
+    with:
+      subject: git:${{ github.sha }}
+      sbom-outcome: ${{ steps.atomic-protocol.outcome }}
+      scan-outcome: skipped
+      sbom: ${{ steps.atomic-protocol.outputs.large-sbom }}
+      report: .build/fixtures/not-run-large-grype.json
+      output: .build/fixtures/security-large-summary.json
+  - name: Assert actual native large-SBOM summary status and input integrity
+    uses: ./check/test-go
+    env:
+      ATOMIC_SUMMARY_HOSTED_FIXTURE: '1'
+      ATOMIC_SUMMARY_REPORT: .build/fixtures/security-large-summary.json
+      ATOMIC_SUMMARY_SBOM: ${{ steps.atomic-protocol.outputs.large-sbom }}
+      ATOMIC_SUMMARY_SBOM_SHA256: ${{ steps.atomic-protocol.outputs.large-sbom-sha256 }}
+      ATOMIC_SUMMARY_SUBJECT: git:${{ github.sha }}
+    with:
+      directory: steps/workflow/summarize-security
+  - name: Summarize actual native advisory findings
+    uses: ./.candidate-actions/workflow/summarize-security
+    with:
+      subject: git:${{ github.sha }}
+      sbom-outcome: success
+      scan-outcome: success
+      sbom: .build/fixtures/syft-empty.json
+      report: .build/fixtures/security-findings.json
+      output: .build/fixtures/security-summary.json
+  - name: Reject unsafe advisory summary output
+    id: invalid-security-summary
+    continue-on-error: true
+    uses: ./.candidate-actions/workflow/summarize-security
+    with:
+      subject: git:${{ github.sha }}
+      sbom-outcome: failure
+      scan-outcome: skipped
+      sbom: .build/fixtures/missing-sbom.json
+      report: .build/fixtures/missing-grype.json
+      output: ../unsafe-summary.json
+  - name: Assert advisory summary input rejection
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-security-summary"]'

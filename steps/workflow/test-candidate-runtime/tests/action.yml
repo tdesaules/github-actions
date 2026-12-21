@@ -1,0 +1,18 @@
+name: workflow-test-candidate-runtime
+description: 'Native qualification: workflow-test-candidate-runtime'
+inputs:
+  row:
+    description: row
+    required: true
+runs:
+  using: composite
+  steps:
+  - name: Test native candidate runtime qualification without a socket
+    uses: ./.candidate-actions/workflow/test-candidate-runtime
+    with:
+      archive: ${{ fromJSON(inputs.row).rebuild && format('.build/{0}/{1}/image.oci.tar', fromJSON(inputs.row).image, fromJSON(inputs.row).arch) || '' }}
+      reference: ${{ fromJSON(inputs.row).reference }}
+      image: ${{ fromJSON(inputs.row).image }}
+      architecture: ${{ fromJSON(inputs.row).arch }}
+      revision: ${{ fromJSON(inputs.row).rebuild && github.sha || '' }}
+      output: .build/${{ fromJSON(inputs.row).image }}/${{ fromJSON(inputs.row).arch }}/runtime-tests.json

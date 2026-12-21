@@ -1,0 +1,17 @@
+name: workflow-get-pantavisor-qualification
+description: 'Native qualification: workflow-get-pantavisor-qualification'
+runs:
+  using: composite
+  steps:
+  - name: Reject invalid qualification build identity
+    id: invalid-pv-qualified-source
+    continue-on-error: true
+    uses: ./.candidate-actions/workflow/get-pantavisor-qualification
+    with:
+      build-artifact-id: invalid
+      token: unused-fixture-token
+  - name: Assert qualification source rejection
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-pv-qualified-source"]'

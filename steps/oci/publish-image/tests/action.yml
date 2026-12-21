@@ -1,0 +1,35 @@
+name: oci-publish-image
+description: 'Native qualification: oci-publish-image'
+inputs:
+  row:
+    description: row
+    required: true
+runs:
+  using: composite
+  steps:
+  - name: Prepare native publication registry
+    id: registry
+    uses: ./workflow/new-registry-fixtures
+    with:
+      seed: ${{ contains(fromJSON('["oci-new-image-signature","oci-test-image-signature"]'), fromJSON(inputs.row).image) }}
+      signed-fixture: ${{ fromJSON(inputs.row).image == 'oci-test-image-signature' }}
+  - name: Test native publication to TLS registry
+    uses: ./.candidate-actions/oci/publish-image
+    env:
+      SSL_CERT_FILE: /github/workspace/.build/fixtures/registry-cert.pem
+    with:
+      source: oci-archive:.build/fixtures/fixture.oci.tar
+      destination: ${{ steps.registry.outputs.destination }}
+  - name: Test native publication rejects untested registry sources
+    id: invalid-publish
+    continue-on-error: true
+    uses: ./.candidate-actions/oci/publish-image
+    with:
+      source: docker://invalid.example/source:latest
+      destination: docker://invalid.example/destination:latest
+  - name: Assert expected negative outcomes
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-publish"]'
+      absent-files: '[]'

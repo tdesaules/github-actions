@@ -1,0 +1,59 @@
+name: workflow-read-published-binary-release
+description: 'Native qualification: workflow-read-published-binary-release'
+inputs:
+  row:
+    description: row
+    required: true
+  port:
+    description: port
+    required: true
+runs:
+  using: composite
+  steps:
+  - name: Build native public-release reader test harness
+    if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+    uses: ./oci/build-image
+    with:
+      context: .
+      containerfile: steps/workflow/test-candidate-runtime/Containerfile
+      image: localhost/public-release-test-harness
+      version: fixture
+      platform: linux/${{ fromJSON(inputs.row).arch }}
+      output: .build/public-release-harness/tester.oci.tar
+  - name: Import public-release test harness into the job registry
+    if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+    id: public-release-harness
+    uses: ./workflow/import-candidate-image
+    with:
+      archive: .build/public-release-harness/tester.oci.tar
+      repository: public-release-test-harness
+      host-port: ${{ inputs.port }}
+  - name: Bind the public-release test harness to its imported digest
+    if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+    uses: ./workflow/new-candidate-action
+    with:
+      directory: steps/workflow/test-candidate-runtime
+      image: ${{ steps.public-release-harness.outputs.image }}
+      destination: .candidate-actions/public-release-harness
+  - name: Qualify the exact public-release reader with the native harness
+    if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+    uses: ./.candidate-actions/public-release-harness
+    with:
+      archive: ${{ fromJSON(inputs.row).rebuild && format('.build/{0}/{1}/image.oci.tar', fromJSON(inputs.row).image, fromJSON(inputs.row).arch) || '' }}
+      archive-output: ${{ fromJSON(inputs.row).scan && !fromJSON(inputs.row).rebuild && format('.build/{0}/{1}/scan.oci.tar', fromJSON(inputs.row).image, fromJSON(inputs.row).arch) || '' }}
+      reference: ${{ fromJSON(inputs.row).reference }}
+      image: ${{ fromJSON(inputs.row).image }}
+      architecture: ${{ fromJSON(inputs.row).arch }}
+      revision: ${{ fromJSON(inputs.row).rebuild && (fromJSON(inputs.row).source-revision || github.sha) || '' }}
+      output: .build/${{ fromJSON(inputs.row).image }}/${{ fromJSON(inputs.row).arch }}/runtime-tests.json
+  - name: Reject public binary release scan outside a Cargo repository
+    id: invalid-published-binary
+    continue-on-error: true
+    uses: ./.candidate-actions/workflow/read-published-binary-release
+    with:
+      token: ''
+  - name: Assert binary input rejection
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-published-binary"]'

@@ -1,0 +1,9 @@
+name: check-test-github-workflow
+description: 'Native qualification: check-test-github-workflow'
+runs:
+  using: composite
+  steps:
+  - name: Test native workflow check
+    uses: ./.candidate-actions/lint/actionlint
+    with:
+      files: '[".build/fixtures/workflow valid.yml","steps/lint/actionlint/fixtures/hosted-runners.yml"]'

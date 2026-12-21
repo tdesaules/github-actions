@@ -1,0 +1,29 @@
+name: oci-get-image-platforms
+description: 'Native qualification: oci-get-image-platforms'
+inputs:
+  row:
+    description: row
+    required: true
+runs:
+  using: composite
+  steps:
+  - name: Resolve real published native Atomic index
+    id: atomic-platforms
+    uses: ./.candidate-actions/oci/get-image-platforms
+    with:
+      image: ghcr.io/niri-tonic/niri-tomic-os@sha256:fb708fbd3a1ec6b7c2e20aedf701326185e0c9a72db15b916a2bfec16f921ae6
+  - name: Reject a single native manifest as a multi-platform release index
+    id: atomic-platforms-invalid
+    continue-on-error: true
+    uses: ./.candidate-actions/oci/get-image-platforms
+    with:
+      image: ${{ steps.atomic-platforms.outputs.image-amd64 }}
+  - name: Assert native platform resolver rejection
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["atomic-platforms-invalid"]'
+  - name: Test native Atomic action source fixture suites with no remote writes
+    uses: ./check/test-go
+    with:
+      directory: ${{ fromJSON(inputs.row).directory }}

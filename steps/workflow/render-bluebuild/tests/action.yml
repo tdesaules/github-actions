@@ -1,0 +1,36 @@
+name: workflow-render-bluebuild
+description: 'Native qualification: workflow-render-bluebuild'
+inputs:
+  row:
+    description: row
+    required: true
+runs:
+  using: composite
+  steps:
+  - name: Check out immutable Atomic recipe fixture
+    uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+    with:
+      repository: niri-tonic/niri-tomic-os
+      ref: 0f2d51a220f036b64068b3ac0839cfcef87d5a90
+      path: .build/atomic-fixture
+      persist-credentials: false
+  - name: Render native Atomic recipe
+    uses: ./.candidate-actions/workflow/render-bluebuild
+    with:
+      directory: .build/atomic-fixture
+      recipe: recipes/recipe.yml
+      output: .build/Containerfile
+      repository: ghcr.io/niri-tonic/niri-tomic-os
+      platform: linux/${{ fromJSON(inputs.row).arch }}
+  - name: Reject unsupported Atomic architecture
+    id: atomic-render-invalid
+    continue-on-error: true
+    uses: ./.candidate-actions/workflow/render-bluebuild
+    with:
+      repository: ghcr.io/niri-tonic/niri-tomic-os
+      platform: linux/386
+  - name: Verify renderer negative test
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["atomic-render-invalid"]'

@@ -1,0 +1,10 @@
+name: workflow-test-rust
+description: 'Native qualification: workflow-test-rust'
+runs:
+  using: composite
+  steps:
+  - name: Run generic Cargo suite
+    uses: ./.candidate-actions/workflow/test-rust
+    with:
+      directory: .build/fixtures/rust-app with spaces
+      output: .build/fixtures/rust-lint.json

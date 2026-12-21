@@ -1,0 +1,14 @@
+name: workflow-new-image-metadata
+description: 'Native qualification: workflow-new-image-metadata'
+runs:
+  using: composite
+  steps:
+  - name: Test native metadata generation
+    uses: ./.candidate-actions/workflow/new-image-metadata
+    with:
+      archive: .build/fixtures/fixture.oci.tar
+      image: fixture
+      architecture: amd64
+      revision: ${{ github.sha }}
+      version: ${{ env.VERSION }}
+      output: .build/fixtures/tested-metadata.json

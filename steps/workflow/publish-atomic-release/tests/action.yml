@@ -1,0 +1,33 @@
+name: workflow-publish-atomic-release
+description: 'Native qualification: workflow-publish-atomic-release'
+inputs:
+  row:
+    description: row
+    required: true
+runs:
+  using: composite
+  steps:
+  - name: Test native Atomic action source fixture suites with no remote writes
+    uses: ./check/test-go
+    with:
+      directory: ${{ fromJSON(inputs.row).directory }}
+  - name: Test native shared Atomic release controls against local Git and mock APIs
+    uses: ./check/test-go
+    with:
+      directory: shared/atomicrelease
+  - name: Reject invalid Atomic tag publication before any remote writes
+    id: atomic-publish-invalid
+    continue-on-error: true
+    uses: ./.candidate-actions/workflow/publish-atomic-release
+    with:
+      qualified-directory: .build/nonexistent-atomic-qualification
+      version: v1.0.0
+      repository: ${{ github.repository }}
+      token: unused-fixture-token
+      registry-username: fixture
+      registry-password: unused-fixture-token
+  - name: Assert Atomic release-control and artifact-selector rejection
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["atomic-publish-invalid"]'

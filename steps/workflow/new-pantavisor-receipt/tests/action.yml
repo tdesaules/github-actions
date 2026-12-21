@@ -1,0 +1,17 @@
+name: workflow-new-pantavisor-receipt
+description: 'Native qualification: workflow-new-pantavisor-receipt'
+runs:
+  using: composite
+  steps:
+  - name: Reject invalid receipt source
+    id: invalid-pv-receipt
+    continue-on-error: true
+    uses: ./.candidate-actions/workflow/new-pantavisor-receipt
+    with:
+      project: core
+      revision: invalid
+  - name: Assert Pantavisor candidate failures
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-pv-receipt"]'

@@ -1,0 +1,18 @@
+name: workflow-new-candidate-action
+description: 'Native qualification: workflow-new-candidate-action'
+inputs:
+  candidate-image:
+    description: candidate image
+    required: true
+  row:
+    description: row
+    required: true
+runs:
+  using: composite
+  steps:
+  - name: Test native candidate preparation
+    uses: ./.candidate-actions/workflow/new-candidate-action
+    with:
+      directory: steps/workflow/new-candidate-action
+      image: ${{ fromJSON(inputs.row).rebuild && inputs.candidate-image || fromJSON(inputs.row).reference }}
+      destination: .build/fixtures/generated-candidate

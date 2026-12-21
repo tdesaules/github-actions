@@ -1,0 +1,10 @@
+name: workflow-publish-chezmoi-release
+description: 'Native qualification: workflow-publish-chezmoi-release'
+runs:
+  using: composite
+  steps:
+  - name: Exercise workflow-publish-chezmoi-release candidate
+    uses: ./.candidate-actions/workflow/publish-chezmoi-release
+    with:
+      directory: tests/fixtures/chezmoi
+      token: fixture-only

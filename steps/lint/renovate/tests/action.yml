@@ -1,0 +1,9 @@
+name: lint-renovate
+description: 'Native qualification: lint-renovate'
+runs:
+  using: composite
+  steps:
+  - name: Exercise lint-renovate candidate
+    uses: ./.candidate-actions/lint/renovate
+    with:
+      directory: tests/fixtures/chezmoi

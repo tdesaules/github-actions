@@ -1,0 +1,16 @@
+name: workflow-test-catalog-publication
+description: 'Native qualification: workflow-test-catalog-publication'
+runs:
+  using: composite
+  steps:
+  - name: Reject an invalid catalog publication tag
+    id: invalid-catalog-tag
+    continue-on-error: true
+    uses: ./.candidate-actions/workflow/test-catalog-publication
+    with:
+      tag: v1.0.0
+  - name: Assert catalog publication rejection
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-catalog-tag"]'

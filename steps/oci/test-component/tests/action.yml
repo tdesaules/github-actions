@@ -1,0 +1,20 @@
+name: oci-test-component
+description: 'Native qualification: oci-test-component'
+runs:
+  using: composite
+  steps:
+  - name: Test native component verification
+    uses: ./.candidate-actions/oci/test-component
+    with:
+      directory: tests/fixtures/component
+  - name: Reject a missing component
+    id: invalid-component
+    continue-on-error: true
+    uses: ./.candidate-actions/oci/test-component
+    with:
+      directory: .build/missing-component
+  - name: Verify component rejection
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-component"]'

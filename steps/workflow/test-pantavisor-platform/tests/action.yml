@@ -1,0 +1,16 @@
+name: workflow-test-pantavisor-platform
+description: 'Native qualification: workflow-test-pantavisor-platform'
+runs:
+  using: composite
+  steps:
+  - name: Reject missing platform checkout
+    id: invalid-pv-platform
+    continue-on-error: true
+    uses: ./.candidate-actions/workflow/test-pantavisor-platform
+    with:
+      directory: .build/missing-project
+  - name: Assert Pantavisor candidate failures
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-pv-platform"]'

@@ -1,0 +1,23 @@
+name: workflow-new-test-fixtures
+description: 'Native qualification: workflow-new-test-fixtures'
+inputs:
+  row:
+    description: row
+    required: true
+runs:
+  using: composite
+  steps:
+  - name: Test native fixture generation
+    id: generated-fixtures
+    uses: ./.candidate-actions/workflow/new-test-fixtures
+    with:
+      directory: .build/fixtures/generated
+      atomic-recipe: tests/fixtures/atomic/Containerfile
+  - name: Validate real Atomic export from candidate fixture generator
+    uses: ./check/test-atomic-image
+    with:
+      archive: ${{ steps.generated-fixtures.outputs.atomic-archive }}
+      sha256: ${{ steps.generated-fixtures.outputs.atomic-sha256 }}
+      revision: ${{ github.sha }}
+      architecture: ${{ fromJSON(inputs.row).arch }}
+      output: .build/fixtures/generated/atomic-qualified.json

@@ -1,0 +1,17 @@
+name: maintenance-test-catalog-vulnerabilities
+description: 'Native qualification: maintenance-test-catalog-vulnerabilities'
+runs:
+  using: composite
+  steps:
+  - name: Reject missing vulnerability review policy
+    id: invalid-catalog-scan
+    continue-on-error: true
+    uses: ./.candidate-actions/maintenance/test-catalog-vulnerabilities
+    with:
+      policy: .build/fixtures/missing-policy.json
+  - name: Assert expected negative outcomes
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-catalog-scan"]'
+      absent-files: '[]'

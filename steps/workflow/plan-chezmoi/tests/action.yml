@@ -1,0 +1,10 @@
+name: workflow-plan-chezmoi
+description: 'Native qualification: workflow-plan-chezmoi'
+runs:
+  using: composite
+  steps:
+  - name: Exercise workflow-plan-chezmoi candidate
+    uses: ./.candidate-actions/workflow/plan-chezmoi
+    with:
+      directory: tests/fixtures/chezmoi
+      mode: development

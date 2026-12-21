@@ -1,0 +1,18 @@
+name: workflow-complete-pantavisor-release
+description: 'Native qualification: workflow-complete-pantavisor-release'
+runs:
+  using: composite
+  steps:
+  - name: Reject missing release candidate before push
+    id: invalid-pv-finalize
+    continue-on-error: true
+    uses: ./.candidate-actions/workflow/complete-pantavisor-release
+    with:
+      directory: .build/missing-candidate
+      artifact-id: '1'
+      token: unused-fixture-token
+  - name: Assert Pantavisor candidate failures
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-pv-finalize"]'

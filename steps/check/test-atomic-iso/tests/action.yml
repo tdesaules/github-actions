@@ -1,0 +1,50 @@
+name: check-test-atomic-iso
+description: 'Native qualification: check-test-atomic-iso'
+inputs:
+  port:
+    description: port
+    required: true
+  row:
+    description: row
+    required: true
+runs:
+  using: composite
+  steps:
+  - name: Prepare synthetic protocol fixtures
+    uses: ./workflow/catalog-native/protocol
+    with:
+      row: ${{ inputs.row }}
+      port: ${{ inputs.port }}
+    id: atomic-protocol
+  - name: Verify synthetic media format through native candidate action
+    uses: ./.candidate-actions/check/test-atomic-iso
+    with:
+      iso: ${{ steps.atomic-protocol.outputs.iso }}
+      receipt: ${{ steps.atomic-protocol.outputs.build-receipt }}
+      revision: ${{ github.sha }}
+      version: 1.0.0
+      os-archive-sha256: ${{ steps.atomic-protocol.outputs.os-archive-sha256 }}
+      os-manifest-digest: ${{ steps.atomic-protocol.outputs.os-manifest-digest }}
+      output: .build/atomic-synthetic-media-result.json
+  - name: Reject mismatched embedded native manifest
+    id: atomic-media-invalid
+    continue-on-error: true
+    uses: ./.candidate-actions/check/test-atomic-iso
+    with:
+      iso: ${{ steps.atomic-protocol.outputs.iso }}
+      receipt: ${{ steps.atomic-protocol.outputs.build-receipt }}
+      revision: ${{ github.sha }}
+      version: 1.0.0
+      os-archive-sha256: ${{ steps.atomic-protocol.outputs.os-archive-sha256 }}
+      os-manifest-digest: sha256:0000000000000000000000000000000000000000000000000000000000000000
+      output: .build/atomic-rejected-media.json
+  - name: Assert synthetic media and bundle rejection
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["atomic-media-invalid"]'
+      absent-files: '[".build/atomic-rejected-media.json",".build/atomic-rejected-bundle.json"]'
+  - name: Test native Atomic action source fixture suites with no remote writes
+    uses: ./check/test-go
+    with:
+      directory: ${{ fromJSON(inputs.row).directory }}

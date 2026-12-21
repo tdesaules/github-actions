@@ -1,0 +1,16 @@
+name: workflow-merge-pantavisor-qualification
+description: 'Native qualification: workflow-merge-pantavisor-qualification'
+runs:
+  using: composite
+  steps:
+  - name: Reject missing profile receipts
+    id: invalid-pv-profiles
+    continue-on-error: true
+    uses: ./.candidate-actions/workflow/merge-pantavisor-qualification
+    with:
+      revision: invalid
+  - name: Assert Pantavisor candidate failures
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-pv-profiles"]'

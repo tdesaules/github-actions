@@ -1,0 +1,14 @@
+name: workflow-test-build-artifact
+description: 'Native qualification: workflow-test-build-artifact'
+runs:
+  using: composite
+  steps:
+  - name: Test native build artifact verification
+    uses: ./.candidate-actions/workflow/test-build-artifact
+    with:
+      archive: .build/fixtures/fixture.oci.tar
+      receipt: .build/fixtures/fixture-build.json
+      image: fixture
+      architecture: amd64
+      revision: '0000000000000000000000000000000000000000'
+      version: fixture

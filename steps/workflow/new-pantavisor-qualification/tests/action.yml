@@ -1,0 +1,16 @@
+name: workflow-new-pantavisor-qualification
+description: 'Native qualification: workflow-new-pantavisor-qualification'
+runs:
+  using: composite
+  steps:
+  - name: Reject missing qualification inputs
+    id: invalid-pv-qualification
+    continue-on-error: true
+    uses: ./.candidate-actions/workflow/new-pantavisor-qualification
+    with:
+      revision: invalid
+  - name: Assert Pantavisor candidate failures
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-pv-qualification"]'

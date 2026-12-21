@@ -1,0 +1,16 @@
+name: workflow-package-pantavisor-bsp
+description: 'Native qualification: workflow-package-pantavisor-bsp'
+runs:
+  using: composite
+  steps:
+  - name: Reject missing BSP checkout
+    id: invalid-pv-bsp
+    continue-on-error: true
+    uses: ./.candidate-actions/workflow/package-pantavisor-bsp
+    with:
+      directory: .build/missing-project
+  - name: Assert Pantavisor candidate failures
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-pv-bsp"]'

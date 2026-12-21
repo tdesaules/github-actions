@@ -47,7 +47,9 @@ def validate(path):
         for step in runs['steps']:
             if 'run' in step or not isinstance(step.get('uses'), str):
                 raise ValueError(f'{path}: orchestration composites must use actions')
-            native_candidate = (path.parent in (Path('workflow/catalog-native'), Path('workflow/catalog-promote'))
+            native_candidate = ((path.is_relative_to('workflow/catalog-native') or
+                                 path.parent == Path('workflow/catalog-promote') or
+                                 path.match('steps/*/*/tests/action.yml'))
                                 and step['uses'].startswith('./.candidate-actions/'))
             if step['uses'].startswith('./') and not native_candidate and not (Path(step['uses']) / 'action.yml').is_file():
                 raise ValueError(f'{path}: missing local action {step["uses"]}')
@@ -57,7 +59,7 @@ def validate(path):
     environment_inputs = set(runs.get('env', {}).values())
     if not builder and not composite and runs.get('args', []) != ['--'+name+'=${{ inputs.'+name+' }}' for name in data.get('inputs', {}) if '${{ inputs.'+name+' }}' not in environment_inputs]:
         raise ValueError(f'{path}: each input must be forwarded as an explicit named argument')
-    alias = path.is_relative_to('steps') and not (path.parent / 'Containerfile').exists()
+    alias = path.match('steps/*/*/action.yml') and not (path.parent / 'Containerfile').exists()
     if alias:
         owner = path.relative_to('steps')
         original = yaml.load(owner.read_text(), Loader=UniqueLoader)
@@ -98,6 +100,8 @@ def validate(path):
 
 if __name__ == "__main__":
     paths = sorted([*Path('steps').glob('*/*/action.yml'), *Path('composites').rglob('action.yml'), *Path('oci').glob('*/action.yml'), *Path('security').glob('*/action.yml'), *Path('check').glob('*/action.yml'), *Path('lint').glob('*/action.yml'), *Path('workflow').glob('*/action.yml'), *Path('maintenance').glob('*/action.yml')])
+    paths.extend(Path('steps').glob('*/*/tests/action.yml'))
+    paths.extend(Path('workflow/catalog-native').glob('*/**/action.yml'))
     for path in paths:
         validate(path)
     print(f"Validated {len(paths)} action metadata files (native tools and qualified Buildah launchers)")

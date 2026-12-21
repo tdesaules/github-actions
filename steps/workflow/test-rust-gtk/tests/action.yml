@@ -1,0 +1,48 @@
+name: workflow-test-rust-gtk
+description: 'Native qualification: workflow-test-rust-gtk'
+inputs:
+  row:
+    description: row
+    required: true
+  rust-source-sha:
+    description: rust source sha
+    required: true
+runs:
+  using: composite
+  steps:
+  - name: Prepare exact native Rust test archive
+    id: rust-fixture-build
+    uses: ./workflow/build-rust-gtk
+    with:
+      directory: .build/fixtures/rust-app with spaces
+      output: .build/fixtures/rust-candidate
+      version: 1.0.0
+      source-sha: ${{ inputs.rust-source-sha }}
+      arch: ${{ fromJSON(inputs.row).arch }}
+  - name: Qualify exact native synthetic Rust archive
+    uses: ./.candidate-actions/workflow/test-rust-gtk
+    with:
+      directory: .build/fixtures/rust-app with spaces
+      output: .build/fixtures/rust-qualified
+      archive: ${{ steps.rust-fixture-build.outputs.archive }}
+      receipt: ${{ steps.rust-fixture-build.outputs.receipt }}
+      version: 1.0.0
+      source-sha: ${{ inputs.rust-source-sha }}
+      arch: ${{ fromJSON(inputs.row).arch }}
+  - name: Reject mismatched Rust qualification source
+    id: invalid-rust-test
+    continue-on-error: true
+    uses: ./.candidate-actions/workflow/test-rust-gtk
+    with:
+      directory: .build/fixtures/rust-app with spaces
+      output: .build/fixtures/rejected-rust-test
+      archive: ${{ steps.rust-fixture-build.outputs.archive }}
+      receipt: ${{ steps.rust-fixture-build.outputs.receipt }}
+      version: 1.0.0
+      source-sha: '0000000000000000000000000000000000000000'
+      arch: ${{ fromJSON(inputs.row).arch }}
+  - name: Assert Rust and binary release rejection cases
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-rust-test"]'

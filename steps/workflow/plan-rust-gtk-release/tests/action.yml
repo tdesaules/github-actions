@@ -1,0 +1,32 @@
+name: workflow-plan-rust-gtk-release
+description: 'Native qualification: workflow-plan-rust-gtk-release'
+inputs:
+  rust-source-sha:
+    description: rust source sha
+    required: true
+runs:
+  using: composite
+  steps:
+  - name: Plan native Rust empty development diff
+    uses: ./.candidate-actions/workflow/plan-rust-gtk-release
+    with:
+      directory: .build/fixtures/rust-app with spaces
+      event: push
+      ref: refs/heads/main
+      before: ${{ inputs.rust-source-sha }}
+      source-sha: ${{ inputs.rust-source-sha }}
+      output: .build/fixtures/rust-plan.json
+  - name: Reject invalid Rust release tag
+    id: invalid-rust-plan
+    continue-on-error: true
+    uses: ./.candidate-actions/workflow/plan-rust-gtk-release
+    with:
+      event: push
+      ref: refs/tags/v1.0.0
+      source-sha: ${{ github.sha }}
+      output: .build/fixtures/rejected-rust-plan.json
+  - name: Assert Rust and binary release rejection cases
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-rust-plan"]'

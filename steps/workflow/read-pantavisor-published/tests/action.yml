@@ -1,0 +1,16 @@
+name: workflow-read-pantavisor-published
+description: 'Native qualification: workflow-read-pantavisor-published'
+runs:
+  using: composite
+  steps:
+  - name: Reject missing maintenance authentication
+    id: invalid-pv-maintenance
+    continue-on-error: true
+    uses: ./.candidate-actions/workflow/read-pantavisor-published
+    with:
+      token: ''
+  - name: Assert Pantavisor candidate failures
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-pv-maintenance"]'

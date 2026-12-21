@@ -1,0 +1,9 @@
+name: check-test-links
+description: 'Native qualification: check-test-links'
+runs:
+  using: composite
+  steps:
+  - name: Test native link check
+    uses: ./.candidate-actions/lint/lychee
+    with:
+      files: '[".build/fixtures/valid links.md"]'

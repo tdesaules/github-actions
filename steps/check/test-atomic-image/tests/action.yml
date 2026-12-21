@@ -1,0 +1,43 @@
+name: check-test-atomic-image
+description: 'Native qualification: check-test-atomic-image'
+inputs:
+  row:
+    description: row
+    required: true
+runs:
+  using: composite
+  steps:
+  - name: Export native Atomic test fixture without VFS expansion
+    id: atomic-fixture
+    uses: ./workflow/new-test-fixtures
+    with:
+      directory: .build/atomic-fixture
+      atomic-recipe: tests/fixtures/atomic/Containerfile
+  - name: Qualify native Atomic fixture
+    uses: ./.candidate-actions/check/test-atomic-image
+    with:
+      archive: ${{ steps.atomic-fixture.outputs.atomic-archive }}
+      sha256: ${{ steps.atomic-fixture.outputs.atomic-sha256 }}
+      revision: ${{ github.sha }}
+      architecture: ${{ fromJSON(inputs.row).arch }}
+      output: .build/atomic-fixture-qualified.json
+  - name: Reject tampered Atomic archive
+    id: atomic-check-invalid
+    continue-on-error: true
+    uses: ./.candidate-actions/check/test-atomic-image
+    with:
+      archive: ${{ steps.atomic-fixture.outputs.atomic-archive }}
+      sha256: '0000000000000000000000000000000000000000000000000000000000000000'
+      revision: ${{ github.sha }}
+      architecture: ${{ fromJSON(inputs.row).arch }}
+      output: .build/atomic-invalid.json
+  - name: Verify Atomic integrity rejection
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["atomic-check-invalid"]'
+      absent-files: '[".build/atomic-invalid.json"]'
+  - name: Test native Atomic action source fixture suites with no remote writes
+    uses: ./check/test-go
+    with:
+      directory: ${{ fromJSON(inputs.row).directory }}

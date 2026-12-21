@@ -1,0 +1,16 @@
+name: workflow-test-pantavisor-artifact
+description: 'Native qualification: workflow-test-pantavisor-artifact'
+runs:
+  using: composite
+  steps:
+  - name: Reject missing artifact receipt
+    id: invalid-pv-artifact
+    continue-on-error: true
+    uses: ./.candidate-actions/workflow/test-pantavisor-artifact
+    with:
+      revision: invalid
+  - name: Assert Pantavisor candidate failures
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-pv-artifact"]'

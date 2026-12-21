@@ -1,0 +1,19 @@
+name: oci-publish-component
+description: 'Native qualification: oci-publish-component'
+runs:
+  using: composite
+  steps:
+  - name: Reject dirty component publication
+    id: invalid-pv-publish
+    continue-on-error: true
+    uses: ./.candidate-actions/oci/publish-component
+    with:
+      directory: tests/fixtures/component
+      registry: ghcr.io/example/component
+      registry-username: fixture
+      registry-password: fixture
+  - name: Assert Pantavisor candidate failures
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-pv-publish"]'

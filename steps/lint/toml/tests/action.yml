@@ -1,0 +1,9 @@
+name: check-test-toml
+description: 'Native qualification: check-test-toml'
+runs:
+  using: composite
+  steps:
+  - name: Test native TOML check
+    uses: ./.candidate-actions/lint/toml
+    with:
+      files: '[".build/fixtures/valid config.toml"]'

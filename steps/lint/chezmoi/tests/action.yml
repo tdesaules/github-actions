@@ -1,0 +1,9 @@
+name: lint-chezmoi
+description: 'Native qualification: lint-chezmoi'
+runs:
+  using: composite
+  steps:
+  - name: Exercise lint-chezmoi candidate
+    uses: ./.candidate-actions/lint/chezmoi
+    with:
+      directory: tests/fixtures/chezmoi

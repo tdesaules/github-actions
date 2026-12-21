@@ -1,0 +1,43 @@
+name: oci-publish-artifact
+description: 'Native qualification: oci-publish-artifact'
+inputs:
+  port:
+    description: port
+    required: true
+  row:
+    description: row
+    required: true
+runs:
+  using: composite
+  steps:
+  - name: Prepare synthetic protocol fixtures
+    uses: ./workflow/catalog-native/protocol
+    with:
+      row: ${{ inputs.row }}
+      port: ${{ inputs.port }}
+    id: atomic-protocol
+  - name: Reject unqualified artifact payload
+    id: artifact-invalid
+    continue-on-error: true
+    uses: ./.candidate-actions/oci/publish-artifact
+    with:
+      directory: .
+      files: '[]'
+      reference: ghcr.io/tdesaules/github-actions/qualification-artifact:test
+      artifact-type: application/vnd.niri-tonic.test.v1
+      registry-username: ${{ github.actor }}
+      registry-password: ''
+  - name: Round-trip native ORAS artifact through GHCR
+    uses: ./.candidate-actions/oci/publish-artifact
+    with:
+      directory: ${{ steps.atomic-protocol.outputs.transfer-directory }}
+      files: ${{ steps.atomic-protocol.outputs.transfer-files }}
+      reference: ghcr.io/tdesaules/github-actions/qualification-artifact:run-${{ github.run_id }}-${{ github.run_attempt }}-${{ fromJSON(inputs.row).arch }}
+      artifact-type: application/vnd.github-actions.qualification.v1
+      registry-username: ${{ github.actor }}
+      registry-password: ${{ github.token }}
+  - name: Verify artifact qualification rejection
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["artifact-invalid"]'

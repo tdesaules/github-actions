@@ -1,0 +1,16 @@
+name: workflow-read-pantavisor-release
+description: 'Native qualification: workflow-read-pantavisor-release'
+runs:
+  using: composite
+  steps:
+  - name: Reject non-Pantavisor release provenance
+    id: invalid-pv-tag
+    continue-on-error: true
+    uses: ./.candidate-actions/workflow/read-pantavisor-release
+    with:
+      token: unused-fixture-token
+  - name: Assert Pantavisor candidate failures
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-pv-tag"]'

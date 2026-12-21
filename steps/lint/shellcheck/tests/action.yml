@@ -1,0 +1,9 @@
+name: check-test-shell
+description: 'Native qualification: check-test-shell'
+runs:
+  using: composite
+  steps:
+  - name: Test native shell check
+    uses: ./.candidate-actions/lint/shellcheck
+    with:
+      files: '[".build/fixtures/script without extension"]'

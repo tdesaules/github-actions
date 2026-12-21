@@ -1,0 +1,9 @@
+name: check-test-markdown
+description: 'Native qualification: check-test-markdown'
+runs:
+  using: composite
+  steps:
+  - name: Test native Markdown check
+    uses: ./.candidate-actions/lint/markdownlint
+    with:
+      files: '[".build/fixtures/valid document.md"]'

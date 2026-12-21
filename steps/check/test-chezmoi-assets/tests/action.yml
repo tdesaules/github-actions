@@ -1,0 +1,10 @@
+name: check-test-chezmoi-assets
+description: 'Native qualification: check-test-chezmoi-assets'
+runs:
+  using: composite
+  steps:
+  - name: Exercise check-test-chezmoi-assets candidate
+    uses: ./.candidate-actions/check/test-chezmoi-assets
+    with:
+      directory: tests/fixtures/chezmoi
+      token: fixture-only

@@ -1,0 +1,36 @@
+name: workflow-prepare-atomic-release
+description: 'Native qualification: workflow-prepare-atomic-release'
+inputs:
+  row:
+    description: row
+    required: true
+runs:
+  using: composite
+  steps:
+  - name: Test native Atomic action source fixture suites with no remote writes
+    uses: ./check/test-go
+    with:
+      directory: ${{ fromJSON(inputs.row).directory }}
+  - name: Test native shared Atomic release controls against local Git and mock APIs
+    uses: ./check/test-go
+    with:
+      directory: shared/atomicrelease
+  - name: Reject absent Atomic preparation evidence before any remote writes
+    id: atomic-prepare-invalid
+    continue-on-error: true
+    uses: ./.candidate-actions/workflow/prepare-atomic-release
+    with:
+      qualified-directory: .build/nonexistent-atomic-qualification
+      source-sha: ${{ github.sha }}
+      repository: ${{ github.repository }}
+      image: invalid
+      iso: invalid
+      plan: .build/nonexistent-atomic-plan.json
+      token: unused-fixture-token
+      registry-username: fixture
+      registry-password: unused-fixture-token
+  - name: Assert Atomic release-control and artifact-selector rejection
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["atomic-prepare-invalid"]'

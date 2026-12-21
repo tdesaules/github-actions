@@ -1,0 +1,37 @@
+name: workflow-plan-atomic-release
+description: 'Native qualification: workflow-plan-atomic-release'
+inputs:
+  row:
+    description: row
+    required: true
+runs:
+  using: composite
+  steps:
+  - name: Test native Atomic action source fixture suites with no remote writes
+    uses: ./check/test-go
+    with:
+      directory: ${{ fromJSON(inputs.row).directory }}
+  - name: Test native shared Atomic release controls against local Git and mock APIs
+    uses: ./check/test-go
+    with:
+      directory: shared/atomicrelease
+  - name: Plan empty native Atomic development change
+    uses: ./.candidate-actions/workflow/plan-atomic-release
+    with:
+      event: push
+      ref: refs/heads/main
+      before: ${{ github.sha }}
+      repository: ${{ github.repository }}
+  - name: Reject wrong-ref manual Atomic release preparation
+    id: atomic-plan-invalid
+    continue-on-error: true
+    uses: ./.candidate-actions/workflow/plan-atomic-release
+    with:
+      event: workflow_dispatch
+      ref: refs/heads/qualification-not-main
+      repository: ${{ github.repository }}
+  - name: Assert Atomic release-control and artifact-selector rejection
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["atomic-plan-invalid"]'

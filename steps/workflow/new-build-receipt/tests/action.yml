@@ -1,0 +1,23 @@
+name: workflow-new-build-receipt
+description: 'Native qualification: workflow-new-build-receipt'
+runs:
+  using: composite
+  steps:
+  - name: Reject a build receipt with a mismatched builder checksum
+    id: invalid-build-receipt
+    continue-on-error: true
+    uses: ./.candidate-actions/workflow/new-build-receipt
+    with:
+      archive: .build/fixtures/fixture.oci.tar
+      output: .build/fixtures/rejected-build.json
+      expected-sha256: '0000000000000000000000000000000000000000000000000000000000000000'
+      image: fixture
+      architecture: amd64
+      revision: ${{ github.sha }}
+      version: fixture
+  - name: Assert expected negative outcomes
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-build-receipt"]'
+      absent-files: '[".build/fixtures/rejected-build.json"]'

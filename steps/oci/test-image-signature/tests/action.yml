@@ -1,0 +1,36 @@
+name: oci-test-image-signature
+description: 'Native qualification: oci-test-image-signature'
+inputs:
+  row:
+    description: row
+    required: true
+runs:
+  using: composite
+  steps:
+  - name: Prepare native publication registry
+    id: registry
+    uses: ./workflow/new-registry-fixtures
+    with:
+      seed: ${{ contains(fromJSON('["oci-new-image-signature","oci-test-image-signature"]'), fromJSON(inputs.row).image) }}
+      signed-fixture: ${{ fromJSON(inputs.row).image == 'oci-test-image-signature' }}
+  - name: Test native signature verification with ephemeral key
+    uses: ./.candidate-actions/oci/test-image-signature
+    env:
+      SSL_CERT_FILE: /github/workspace/.build/fixtures/registry-cert.pem
+    with:
+      image: ${{ steps.registry.outputs.reference }}
+      key: .build/fixtures/cosign.pub
+      transparency-log: 'false'
+      output: .build/fixtures/verified-signature.json
+  - name: Test native signature verification rejects mutable tags
+    id: invalid-signature
+    continue-on-error: true
+    uses: ./.candidate-actions/oci/test-image-signature
+    with:
+      image: example.invalid/image:latest
+  - name: Assert expected negative outcomes
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-signature"]'
+      absent-files: '[]'

@@ -1,0 +1,29 @@
+name: oci-new-image-signature
+description: 'Native qualification: oci-new-image-signature'
+inputs:
+  row:
+    description: row
+    required: true
+runs:
+  using: composite
+  steps:
+  - name: Prepare native publication registry
+    id: registry
+    uses: ./workflow/new-registry-fixtures
+    with:
+      seed: ${{ contains(fromJSON('["oci-new-image-signature","oci-test-image-signature"]'), fromJSON(inputs.row).image) }}
+      signed-fixture: ${{ fromJSON(inputs.row).image == 'oci-test-image-signature' }}
+  - name: Test native signing with ephemeral key
+    uses: ./.candidate-actions/oci/new-image-signature
+    env:
+      SSL_CERT_FILE: /github/workspace/.build/fixtures/registry-cert.pem
+      COSIGN_PASSWORD: ''
+    with:
+      image: ${{ steps.registry.outputs.reference }}
+      key: .build/fixtures/cosign.key
+      transparency-log: 'false'
+  - name: Test native signing disabled path
+    uses: ./.candidate-actions/oci/new-image-signature
+    with:
+      image: example.invalid/image@sha256:0000000000000000000000000000000000000000000000000000000000000000
+      enabled: 'false'

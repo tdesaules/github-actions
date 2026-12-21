@@ -1,0 +1,10 @@
+name: workflow-prepare-chezmoi-release
+description: 'Native qualification: workflow-prepare-chezmoi-release'
+runs:
+  using: composite
+  steps:
+  - name: Exercise workflow-prepare-chezmoi-release candidate
+    uses: ./.candidate-actions/workflow/prepare-chezmoi-release
+    with:
+      directory: tests/fixtures/chezmoi
+      token: fixture-only

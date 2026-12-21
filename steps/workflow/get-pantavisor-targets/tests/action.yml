@@ -1,0 +1,21 @@
+name: workflow-get-pantavisor-targets
+description: 'Native qualification: workflow-get-pantavisor-targets'
+runs:
+  using: composite
+  steps:
+  - name: Test native Pantavisor target selection
+    uses: ./.candidate-actions/workflow/get-pantavisor-targets
+    with:
+      project: system
+      files: '["compositions/profiles/k0s.json","services/deleted-service"]'
+  - name: Reject an invalid Pantavisor project
+    id: invalid-pantavisor-project
+    continue-on-error: true
+    uses: ./.candidate-actions/workflow/get-pantavisor-targets
+    with:
+      project: unknown
+  - name: Verify Pantavisor selector rejection
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-pantavisor-project"]'

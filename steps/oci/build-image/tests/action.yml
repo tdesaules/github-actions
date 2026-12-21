@@ -1,0 +1,53 @@
+name: oci-build-image
+description: 'Native qualification: oci-build-image'
+inputs:
+  row:
+    description: row
+    required: true
+runs:
+  using: composite
+  steps:
+  - name: Test public Buildah launcher
+    uses: ./.candidate-actions/oci/build-image
+    with:
+      context: .build/fixtures/fixture with spaces
+      containerfile: .build/fixtures/fixture with spaces/Containerfile
+      image: localhost/fixture
+      version: 0.0.0-bootstrap
+      platform: linux/${{ fromJSON(inputs.row).arch }}
+      output: .build/fixtures/public.oci.tar
+  - name: Verify successful native RUN archive
+    uses: ./workflow/new-image-metadata
+    with:
+      archive: .build/fixtures/public.oci.tar
+      image: fixture
+      architecture: ${{ fromJSON(inputs.row).arch }}
+      revision: ${{ github.sha }}
+      version: fixture
+      output: .build/fixtures/builder-proof-metadata.json
+  - name: Reject an invalid build platform
+    id: invalid-build-platform
+    continue-on-error: true
+    uses: ./.candidate-actions/oci/build-image
+    with:
+      image: localhost/fixture
+      version: fixture
+      platform: invalid
+      output: .build/fixtures/invalid-platform.oci.tar
+  - name: Propagate a failing native RUN
+    id: failed-build-run
+    continue-on-error: true
+    uses: ./.candidate-actions/oci/build-image
+    with:
+      context: .build/fixtures/fixture with spaces
+      containerfile: .build/fixtures/fixture with spaces/Containerfile.fail
+      image: localhost/fixture-failure
+      version: fixture
+      platform: linux/${{ fromJSON(inputs.row).arch }}
+      output: .build/fixtures/failed-run.oci.tar
+  - name: Assert expected negative outcomes
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-build-platform","failed-build-run"]'
+      absent-files: '[".build/fixtures/invalid-platform.oci.tar",".build/fixtures/failed-run.oci.tar"]'

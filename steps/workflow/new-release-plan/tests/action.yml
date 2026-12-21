@@ -1,0 +1,9 @@
+name: workflow-new-release-plan
+description: 'Native qualification: workflow-new-release-plan'
+runs:
+  using: composite
+  steps:
+  - name: Test native release planning
+    uses: ./.candidate-actions/workflow/new-release-plan
+    with:
+      output: .build/fixtures/release-plan.json

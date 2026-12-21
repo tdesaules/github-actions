@@ -1,0 +1,10 @@
+name: oci-export-image
+description: 'Native qualification: oci-export-image'
+runs:
+  using: composite
+  steps:
+  - name: Test native export action
+    uses: ./.candidate-actions/oci/export-image
+    with:
+      source: oci-archive:.build/fixtures/fixture.oci.tar
+      destination: oci-archive:.build/fixtures/export with spaces.tar:fixture

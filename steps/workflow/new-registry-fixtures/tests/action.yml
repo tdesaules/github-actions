@@ -1,0 +1,21 @@
+name: workflow-new-registry-fixtures
+description: 'Native qualification: workflow-new-registry-fixtures'
+runs:
+  using: composite
+  steps:
+  - name: Reject unwritable registry fixtures before connecting
+    id: invalid-registry-fixtures
+    continue-on-error: true
+    uses: ./.candidate-actions/workflow/new-registry-fixtures
+    with:
+      directory: /proc/registry-fixtures
+  - name: Test native registry and signature fixture preparation
+    uses: ./.candidate-actions/workflow/new-registry-fixtures
+    with:
+      signed-fixture: 'true'
+  - name: Assert expected negative outcomes
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-registry-fixtures"]'
+      absent-files: '[]'

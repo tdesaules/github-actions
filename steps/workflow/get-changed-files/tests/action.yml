@@ -1,0 +1,10 @@
+name: workflow-get-changed-files
+description: 'Native qualification: workflow-get-changed-files'
+runs:
+  using: composite
+  steps:
+  - name: Test native changed-file detection on an empty diff
+    uses: ./.candidate-actions/workflow/get-changed-files
+    with:
+      before: ${{ github.sha }}
+      after: ${{ github.sha }}

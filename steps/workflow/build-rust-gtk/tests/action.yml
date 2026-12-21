@@ -1,0 +1,35 @@
+name: workflow-build-rust-gtk
+description: 'Native qualification: workflow-build-rust-gtk'
+inputs:
+  row:
+    description: row
+    required: true
+  rust-source-sha:
+    description: rust source sha
+    required: true
+runs:
+  using: composite
+  steps:
+  - name: Build native synthetic Rust archive
+    uses: ./.candidate-actions/workflow/build-rust-gtk
+    with:
+      directory: .build/fixtures/rust-app with spaces
+      output: .build/fixtures/rust-candidate
+      version: 1.0.0
+      source-sha: ${{ inputs.rust-source-sha }}
+      arch: ${{ fromJSON(inputs.row).arch }}
+  - name: Reject mismatched Rust build source
+    id: invalid-rust-build
+    continue-on-error: true
+    uses: ./.candidate-actions/workflow/build-rust-gtk
+    with:
+      directory: .build/fixtures/rust-app with spaces
+      output: .build/fixtures/rejected-rust-build
+      version: 1.0.0
+      source-sha: '0000000000000000000000000000000000000000'
+      arch: ${{ fromJSON(inputs.row).arch }}
+  - name: Assert Rust and binary release rejection cases
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-rust-build"]'

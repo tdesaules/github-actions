@@ -1,0 +1,22 @@
+name: workflow-test-step-outcomes
+description: 'Native qualification: workflow-test-step-outcomes'
+runs:
+  using: composite
+  steps:
+  - name: Reject malformed step outcomes
+    id: invalid-step-outcomes
+    continue-on-error: true
+    uses: ./.candidate-actions/workflow/test-step-outcomes
+    with:
+      outcomes: '[]'
+  - name: Test native negative-outcome assertions
+    uses: ./.candidate-actions/workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-step-outcomes"]'
+  - name: Assert expected negative outcomes
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-step-outcomes"]'
+      absent-files: '[]'

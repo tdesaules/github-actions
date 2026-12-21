@@ -1,0 +1,49 @@
+name: workflow-test-index-result
+description: 'Native qualification: workflow-test-index-result'
+inputs:
+  row:
+    description: row
+    required: true
+runs:
+  using: composite
+  steps:
+  - name: Reject missing index evidence
+    id: invalid-index-result
+    continue-on-error: true
+    uses: ./.candidate-actions/workflow/test-index-result
+    with:
+      index: .build/fixtures/missing-index.json
+      retry-index: .build/fixtures/missing-retry.json
+  - name: Prepare native publication registry
+    id: registry
+    uses: ./workflow/new-registry-fixtures
+    with:
+      seed: ${{ contains(fromJSON('["oci-new-image-signature","oci-test-image-signature"]'), fromJSON(inputs.row).image) }}
+      signed-fixture: ${{ fromJSON(inputs.row).image == 'oci-test-image-signature' }}
+  - name: Prepare index validator fixture
+    uses: ./oci/merge-image-index
+    env:
+      SSL_CERT_FILE: /github/workspace/.build/fixtures/registry-cert.pem
+    with:
+      sources: '[".build/fixtures/fixture.oci.tar", ".build/fixtures/arm64.oci.tar"]'
+      destination: ${{ steps.registry.outputs.repository }}
+      output: .build/fixtures/native-index.json
+  - name: Prepare index validator retry fixture
+    uses: ./oci/merge-image-index
+    env:
+      SSL_CERT_FILE: /github/workspace/.build/fixtures/registry-cert.pem
+    with:
+      sources: '[".build/fixtures/fixture.oci.tar", ".build/fixtures/arm64.oci.tar"]'
+      destination: ${{ steps.registry.outputs.repository }}
+      output: .build/fixtures/retry-index.json
+  - name: Test native index evidence validation
+    uses: ./.candidate-actions/workflow/test-index-result
+    with:
+      index: .build/fixtures/native-index.json
+      retry-index: .build/fixtures/retry-index.json
+  - name: Assert expected negative outcomes
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-index-result"]'
+      absent-files: '[]'

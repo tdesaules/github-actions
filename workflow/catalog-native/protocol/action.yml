@@ -1,0 +1,81 @@
+name: Atomic protocol fixtures
+description: 'Native qualification: Atomic protocol fixtures'
+inputs:
+  port:
+    description: port
+    required: true
+  row:
+    description: row
+    required: true
+outputs:
+  build-receipt:
+    description: build-receipt
+    value: ${{ steps.atomic-protocol.outputs.build-receipt }}
+  iso:
+    description: iso
+    value: ${{ steps.atomic-protocol.outputs.iso }}
+  large-sbom:
+    description: large-sbom
+    value: ${{ steps.atomic-protocol.outputs.large-sbom }}
+  large-sbom-sha256:
+    description: large-sbom-sha256
+    value: ${{ steps.atomic-protocol.outputs.large-sbom-sha256 }}
+  os-archive-sha256:
+    description: os-archive-sha256
+    value: ${{ steps.atomic-protocol.outputs.os-archive-sha256 }}
+  os-manifest-digest:
+    description: os-manifest-digest
+    value: ${{ steps.atomic-protocol.outputs.os-manifest-digest }}
+  qualified-directory:
+    description: qualified-directory
+    value: ${{ steps.atomic-protocol.outputs.qualified-directory }}
+  tampered-transfer-files:
+    description: tampered-transfer-files
+    value: ${{ steps.atomic-protocol.outputs.tampered-transfer-files }}
+  transfer-directory:
+    description: transfer-directory
+    value: ${{ steps.atomic-protocol.outputs.transfer-directory }}
+  transfer-files:
+    description: transfer-files
+    value: ${{ steps.atomic-protocol.outputs.transfer-files }}
+  zstd-directory:
+    description: zstd-directory
+    value: ${{ steps.atomic-protocol.outputs.zstd-directory }}
+runs:
+  using: composite
+  steps:
+  - name: Build native repository-only SYNTHETIC protocol helper
+    if: contains(fromJSON('["check-test-atomic-iso","check-test-atomic-release","oci-get-artifact","oci-publish-artifact","oci-merge-image-index","workflow-summarize-security"]'), fromJSON(inputs.row).image)
+    id: atomic-protocol-build
+    uses: ./oci/build-image
+    with:
+      context: .
+      containerfile: .github/scripts/atomic-fixtures/Containerfile
+      image: localhost/atomic-protocol-fixtures
+      version: fixture
+      platform: linux/${{ fromJSON(inputs.row).arch }}
+      output: .build/atomic-harness/protocol.oci.tar
+  - name: Import native SYNTHETIC protocol helper
+    if: steps.atomic-protocol-build.outcome == 'success'
+    id: atomic-protocol-image
+    uses: ./workflow/import-candidate-image
+    with:
+      archive: .build/atomic-harness/protocol.oci.tar
+      repository: atomic-protocol-fixtures
+      host-port: ${{ inputs.port }}
+  - name: Prepare native SYNTHETIC protocol helper
+    if: steps.atomic-protocol-image.outcome == 'success'
+    uses: ./workflow/new-candidate-action
+    with:
+      directory: .github/scripts/atomic-fixtures
+      image: ${{ steps.atomic-protocol-image.outputs.image }}
+      destination: .candidate-actions/.github/scripts/atomic-fixtures
+  - name: Generate SYNTHETIC media and receipt protocol fixtures, not OS qualification
+    if: steps.atomic-protocol-image.outcome == 'success'
+    id: atomic-protocol
+    uses: ./.candidate-actions/.github/scripts/atomic-fixtures
+    with:
+      directory: .build/atomic protocol fixtures
+      source-sha: ${{ github.sha }}
+      version: 1.0.0
+      large-sbom: ${{ fromJSON(inputs.row).image == 'workflow-summarize-security' }}

@@ -1,0 +1,48 @@
+name: check-test-atomic-release
+description: 'Native qualification: check-test-atomic-release'
+inputs:
+  port:
+    description: port
+    required: true
+  row:
+    description: row
+    required: true
+runs:
+  using: composite
+  steps:
+  - name: Prepare synthetic protocol fixtures
+    uses: ./workflow/catalog-native/protocol
+    with:
+      row: ${{ inputs.row }}
+      port: ${{ inputs.port }}
+    id: atomic-protocol
+  - name: Verify SYNTHETIC receipt protocol through native release gate
+    uses: ./.candidate-actions/check/test-atomic-release
+    with:
+      qualified-directory: ${{ steps.atomic-protocol.outputs.qualified-directory }}
+      source-sha: ${{ github.sha }}
+      version: 1.0.0
+      output: .build/atomic-synthetic-bundle-result.json
+  - name: Reject wrong-source synthetic release bundle
+    id: atomic-bundle-invalid
+    continue-on-error: true
+    uses: ./.candidate-actions/check/test-atomic-release
+    with:
+      qualified-directory: ${{ steps.atomic-protocol.outputs.qualified-directory }}
+      source-sha: '0000000000000000000000000000000000000000'
+      version: 1.0.0
+      output: .build/atomic-rejected-bundle.json
+  - name: Assert synthetic media and bundle rejection
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["atomic-bundle-invalid"]'
+      absent-files: '[".build/atomic-rejected-media.json",".build/atomic-rejected-bundle.json"]'
+  - name: Test native Atomic action source fixture suites with no remote writes
+    uses: ./check/test-go
+    with:
+      directory: ${{ fromJSON(inputs.row).directory }}
+  - name: Test native shared Atomic release controls against local Git and mock APIs
+    uses: ./check/test-go
+    with:
+      directory: shared/atomicrelease

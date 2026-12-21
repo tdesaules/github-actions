@@ -1,0 +1,18 @@
+name: workflow-test-catalog-signatures
+description: 'Native qualification: workflow-test-catalog-signatures'
+runs:
+  using: composite
+  steps:
+  - name: Reject verification without a publication plan
+    id: invalid-catalog-verification
+    continue-on-error: true
+    uses: ./.candidate-actions/workflow/test-catalog-signatures
+    with:
+      directory: .build/fixtures/missing-publication
+      repository: ${{ github.repository }}
+  - name: Assert expected negative outcomes
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-catalog-verification"]'
+      absent-files: '[]'

@@ -1,0 +1,19 @@
+name: workflow-new-github-release
+description: 'Native qualification: workflow-new-github-release'
+runs:
+  using: composite
+  steps:
+  - name: Reject an invalid GitHub release tag
+    id: invalid-github-release
+    continue-on-error: true
+    uses: ./.candidate-actions/workflow/new-github-release
+    with:
+      repository: ${{ github.repository }}
+      tag: invalid
+      token: unused-fixture-token
+  - name: Assert expected negative outcomes
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-github-release"]'
+      absent-files: '[]'

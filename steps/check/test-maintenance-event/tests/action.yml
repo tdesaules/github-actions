@@ -1,0 +1,14 @@
+name: check-test-maintenance-event
+description: 'Native qualification: check-test-maintenance-event'
+runs:
+  using: composite
+  steps:
+  - name: Exercise maintenance event gate against the real event
+    id: maintenance-event
+    continue-on-error: ${{ github.event_name != 'workflow_dispatch' || github.ref != 'refs/heads/main' }}
+    uses: ./.candidate-actions/check/test-maintenance-event
+  - name: Verify maintenance event decision
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && '[]' || '["maintenance-event"]' }}

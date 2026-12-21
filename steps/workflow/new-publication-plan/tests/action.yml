@@ -1,0 +1,17 @@
+name: workflow-new-publication-plan
+description: 'Native qualification: workflow-new-publication-plan'
+runs:
+  using: composite
+  steps:
+  - name: Reject an invalid publication owner
+    id: invalid-publication-plan
+    continue-on-error: true
+    uses: ./.candidate-actions/workflow/new-publication-plan
+    with:
+      owner: invalid/owner
+  - name: Assert expected negative outcomes
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-publication-plan"]'
+      absent-files: '[]'

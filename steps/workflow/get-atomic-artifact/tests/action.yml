@@ -1,0 +1,56 @@
+name: workflow-get-atomic-artifact
+description: 'Native qualification: workflow-get-atomic-artifact'
+inputs:
+  row:
+    description: row
+    required: true
+runs:
+  using: composite
+  steps:
+  - name: Test native Atomic action source fixture suites with no remote writes
+    uses: ./check/test-go
+    with:
+      directory: ${{ fromJSON(inputs.row).directory }}
+  - name: Upload small current-run selector qualification fixture
+    id: atomic-artifact-upload
+    uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+    with:
+      name: candidate-os-${{ fromJSON(inputs.row).arch }}-${{ github.run_id }}-${{ github.run_attempt }}
+      path: .build/fixtures/fixture.oci.tar
+      include-hidden-files: true
+      if-no-files-found: error
+      retention-days: 1
+  - name: Select actual current-run fixture through candidate GitHub API action
+    id: atomic-artifact-selected
+    uses: ./.candidate-actions/workflow/get-atomic-artifact
+    with:
+      repository: ${{ github.repository }}
+      run-id: ${{ github.run_id }}
+      workflow-sha: ${{ github.sha }}
+      max-attempt: ${{ github.run_attempt }}
+      kind: candidate
+      architecture: ${{ fromJSON(inputs.row).arch }}
+      expected-artifact-id: ${{ steps.atomic-artifact-upload.outputs.artifact-id }}
+      token: ${{ github.token }}
+  - name: Download selected current-run fixture by immutable artifact ID
+    uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+    with:
+      artifact-ids: ${{ steps.atomic-artifact-selected.outputs.artifact-id }}
+      path: .build/atomic-selected-artifact
+  - name: Reject missing current-run artifact token without contacting GitHub
+    id: atomic-artifact-token-invalid
+    continue-on-error: true
+    uses: ./.candidate-actions/workflow/get-atomic-artifact
+    with:
+      repository: ${{ github.repository }}
+      run-id: ${{ github.run_id }}
+      workflow-sha: ${{ github.sha }}
+      max-attempt: ${{ github.run_attempt }}
+      kind: candidate
+      architecture: ${{ fromJSON(inputs.row).arch }}
+      token: ''
+  - name: Assert Atomic release-control and artifact-selector rejection
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["atomic-artifact-token-invalid"]'

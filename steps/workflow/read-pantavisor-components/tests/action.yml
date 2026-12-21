@@ -1,0 +1,16 @@
+name: workflow-read-pantavisor-components
+description: 'Native qualification: workflow-read-pantavisor-components'
+runs:
+  using: composite
+  steps:
+  - name: Reject missing versioned component references
+    id: invalid-pv-references
+    continue-on-error: true
+    uses: ./.candidate-actions/workflow/read-pantavisor-components
+    with:
+      file: .build/missing-components.json
+  - name: Assert Pantavisor candidate failures
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-pv-references"]'

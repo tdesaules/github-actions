@@ -1,0 +1,17 @@
+name: maintenance-new-catalog-sboms
+description: 'Native qualification: maintenance-new-catalog-sboms'
+runs:
+  using: composite
+  steps:
+  - name: Reject unwritable catalogue SBOM output
+    id: invalid-catalog-sbom
+    continue-on-error: true
+    uses: ./.candidate-actions/maintenance/new-catalog-sboms
+    with:
+      output: /proc/catalogue-reports
+  - name: Assert expected negative outcomes
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-catalog-sbom"]'
+      absent-files: '[]'

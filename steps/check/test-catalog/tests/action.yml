@@ -1,0 +1,9 @@
+name: check-test-catalog
+description: 'Native qualification: check-test-catalog'
+runs:
+  using: composite
+  steps:
+  - name: Test native catalog validation
+    uses: ./.candidate-actions/check/test-catalog
+    with:
+      allow-source: ${{ !startsWith(github.ref, 'refs/tags/') }}

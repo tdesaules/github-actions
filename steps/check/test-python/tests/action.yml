@@ -1,0 +1,30 @@
+name: check-test-python
+description: 'Native qualification: check-test-python'
+inputs:
+  row:
+    description: row
+    required: true
+runs:
+  using: composite
+  steps:
+  - name: Test native Python suite
+    uses: ./.candidate-actions/check/test-python
+  - name: Test candidate Python discovery directory
+    uses: ./.candidate-actions/check/test-python
+    with:
+      directory: .build/fixtures
+      tests-directory: python-valid with spaces/tests/unit
+    if: fromJSON(inputs.row).rebuild
+  - name: Reject a missing candidate Python discovery directory
+    id: invalid-python-directory
+    continue-on-error: true
+    uses: ./.candidate-actions/check/test-python
+    with:
+      tests-directory: missing
+    if: fromJSON(inputs.row).rebuild
+  - name: Verify candidate Python discovery rejection
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-python-directory"]'
+    if: fromJSON(inputs.row).rebuild

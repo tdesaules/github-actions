@@ -1,0 +1,22 @@
+name: lint-rust-gtk
+description: 'Native qualification: lint-rust-gtk'
+runs:
+  using: composite
+  steps:
+  - name: Lint native synthetic Rust application
+    uses: ./.candidate-actions/lint/rust-gtk
+    with:
+      directory: .build/fixtures/rust-app with spaces
+      output: .build/fixtures/rust-lint.json
+  - name: Reject missing Rust lint source
+    id: invalid-rust-lint
+    continue-on-error: true
+    uses: ./.candidate-actions/lint/rust-gtk
+    with:
+      directory: .build/fixtures/missing-rust
+      output: .build/fixtures/rejected-lint.json
+  - name: Assert Rust and binary release rejection cases
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-rust-lint"]'

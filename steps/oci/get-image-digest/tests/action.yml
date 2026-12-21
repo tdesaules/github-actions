@@ -1,0 +1,10 @@
+name: oci-get-image-digest
+description: 'Native qualification: oci-get-image-digest'
+runs:
+  using: composite
+  steps:
+  - name: Test native digest action
+    uses: ./.candidate-actions/oci/get-image-digest
+    with:
+      image: quay.io/buildah/stable@sha256:07e637ad7a1df37f44afea8287935b350224ac193d63e5cc96debb50a366853c
+      expected-digest: sha256:07e637ad7a1df37f44afea8287935b350224ac193d63e5cc96debb50a366853c

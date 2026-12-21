@@ -1,0 +1,58 @@
+name: oci-new-atomic-sbom
+description: 'Native qualification: oci-new-atomic-sbom'
+inputs:
+  row:
+    description: row
+    required: true
+runs:
+  using: composite
+  steps:
+  - name: Export real native Atomic SBOM subject without VFS expansion
+    id: atomic-sbom-fixture
+    uses: ./workflow/new-test-fixtures
+    with:
+      directory: .build/atomic-sbom-fixture
+      atomic-recipe: tests/fixtures/atomic/Containerfile
+  - name: Qualify full native Atomic filesystem SBOM and RPM coverage
+    id: atomic-sbom
+    uses: ./.candidate-actions/oci/new-atomic-sbom
+    with:
+      archive: ${{ steps.atomic-sbom-fixture.outputs.atomic-archive }}
+      sha256: ${{ steps.atomic-sbom-fixture.outputs.atomic-sha256 }}
+      architecture: ${{ fromJSON(inputs.row).arch }}
+      revision: ${{ github.sha }}
+      output: .build/atomic-sbom-${{ fromJSON(inputs.row).arch }}.spdx.json
+  - name: Reject altered Atomic SBOM source checksum
+    id: atomic-sbom-tampered
+    continue-on-error: true
+    uses: ./.candidate-actions/oci/new-atomic-sbom
+    with:
+      archive: ${{ steps.atomic-sbom-fixture.outputs.atomic-archive }}
+      sha256: '0000000000000000000000000000000000000000000000000000000000000000'
+      architecture: ${{ fromJSON(inputs.row).arch }}
+      output: .build/atomic-sbom-rejected-checksum.json
+  - name: Reject inconsistent Atomic SBOM source architecture
+    id: atomic-sbom-wrong-arch
+    continue-on-error: true
+    uses: ./.candidate-actions/oci/new-atomic-sbom
+    with:
+      archive: ${{ steps.atomic-sbom-fixture.outputs.atomic-archive }}
+      sha256: ${{ steps.atomic-sbom-fixture.outputs.atomic-sha256 }}
+      architecture: ${{ fromJSON(inputs.row).arch == 'amd64' && 'arm64' || 'amd64' }}
+      output: .build/atomic-sbom-rejected-architecture.json
+  - name: Assert Atomic SBOM source rejection leaves no success evidence
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["atomic-sbom-tampered","atomic-sbom-wrong-arch"]'
+      absent-files: '[".build/atomic-sbom-rejected-checksum.json",".build/atomic-sbom-rejected-checksum.json.binding.json",".build/atomic-sbom-rejected-architecture.json",".build/atomic-sbom-rejected-architecture.json.binding.json"]'
+  - name: Verify real Atomic SBOM binding and native scanner fixture contracts
+    uses: ./check/test-go
+    env:
+      ATOMIC_SBOM_FIXTURE_BINDING: ${{ steps.atomic-sbom.outputs.source-binding }}
+      ATOMIC_SBOM_FIXTURE_ARCHIVE: ${{ steps.atomic-sbom-fixture.outputs.atomic-archive }}
+      ATOMIC_SBOM_FIXTURE_SHA256: ${{ steps.atomic-sbom-fixture.outputs.atomic-sha256 }}
+      ATOMIC_SBOM_FIXTURE_ARCH: ${{ fromJSON(inputs.row).arch }}
+      ATOMIC_SBOM_FIXTURE_REVISION: ${{ github.sha }}
+    with:
+      directory: steps/oci/new-atomic-sbom

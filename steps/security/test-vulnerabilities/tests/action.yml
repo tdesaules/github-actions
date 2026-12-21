@@ -1,0 +1,19 @@
+name: oci-test-vulnerabilities
+description: 'Native qualification: oci-test-vulnerabilities'
+runs:
+  using: composite
+  steps:
+  - name: Prepare scanner fixture with published Syft action
+    uses: ./security/new-sbom
+    with:
+      source: oci-archive:.build/fixtures/fixture.oci.tar
+      format: syft-json
+      output: .build/fixtures/sbom.json
+  - name: Test native vulnerability action
+    id: security-native-scan
+    continue-on-error: true
+    uses: ./.candidate-actions/security/test-vulnerabilities
+    with:
+      fail-on: none
+      sbom: .build/fixtures/sbom.json
+      output: .build/fixtures/reports with spaces/grype.json

@@ -1,0 +1,9 @@
+name: check-test-yaml
+description: 'Native qualification: check-test-yaml'
+runs:
+  using: composite
+  steps:
+  - name: Test native YAML check
+    uses: ./.candidate-actions/lint/yaml
+    with:
+      files: '[".build/fixtures/valid stream.yaml"]'

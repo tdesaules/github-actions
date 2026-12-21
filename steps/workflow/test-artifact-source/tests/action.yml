@@ -1,0 +1,20 @@
+name: workflow-test-artifact-source
+description: 'Native qualification: workflow-test-artifact-source'
+runs:
+  using: composite
+  steps:
+  - name: Reject an invalid artifact source
+    id: invalid-artifact
+    continue-on-error: true
+    uses: ./.candidate-actions/workflow/test-artifact-source
+    with:
+      run-id: invalid
+      repository: ${{ github.repository }}
+      revision: ${{ github.sha }}
+      token: unused-fixture-token
+  - name: Assert expected negative outcomes
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-artifact"]'
+      absent-files: '[]'

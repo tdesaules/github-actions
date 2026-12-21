@@ -1,0 +1,9 @@
+name: check-test-helmfile
+description: 'Native qualification: check-test-helmfile'
+runs:
+  using: composite
+  steps:
+  - name: Exercise native Helmfile validation tools
+    uses: ./.candidate-actions/check/test-helmfile
+    with:
+      directory: steps/check/test-helmfile/fixtures

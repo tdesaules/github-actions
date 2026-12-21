@@ -1,0 +1,9 @@
+name: check-test-chezmoi
+description: 'Native qualification: check-test-chezmoi'
+runs:
+  using: composite
+  steps:
+  - name: Exercise check-test-chezmoi candidate
+    uses: ./.candidate-actions/check/test-chezmoi
+    with:
+      directory: tests/fixtures/chezmoi

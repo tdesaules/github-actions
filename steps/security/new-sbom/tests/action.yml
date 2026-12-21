@@ -1,0 +1,19 @@
+name: oci-new-sbom
+description: 'Native qualification: oci-new-sbom'
+runs:
+  using: composite
+  steps:
+  - name: Test native SBOM action
+    uses: ./.candidate-actions/security/new-sbom
+    with:
+      source: dir:.build/fixtures/fixture with spaces
+      output: .build/fixtures/reports with spaces/sbom.json
+  - name: Test evidence-rich native SBOM format
+    uses: ./.candidate-actions/security/new-sbom
+    env:
+      SYFT_GOLANG_CAPTURE_SYMBOLS: all
+      SYFT_FILE_METADATA_SELECTION: all
+    with:
+      source: dir:.build/fixtures/fixture with spaces
+      format: syft-json
+      output: .build/fixtures/reports with spaces/sbom.syft.json

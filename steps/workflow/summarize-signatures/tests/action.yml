@@ -1,0 +1,43 @@
+name: workflow-summarize-signatures
+description: 'Native qualification: workflow-summarize-signatures'
+inputs:
+  row:
+    description: row
+    required: true
+runs:
+  using: composite
+  steps:
+  - name: Summarize unsigned unverified subject without claiming a signature
+    uses: ./.candidate-actions/workflow/summarize-signatures
+    with:
+      subject: ghcr.io/niri-tonic/niri-tomic-os@sha256:fb708fbd3a1ec6b7c2e20aedf701326185e0c9a72db15b916a2bfec16f921ae6
+      sign-outcome: skipped
+      signed: 'false'
+      verify-outcome: skipped
+      output: .build/fixtures/signature-not-run.json
+  - name: Preserve signature verification errors as advisory reports
+    uses: ./.candidate-actions/workflow/summarize-signatures
+    with:
+      subject: ghcr.io/niri-tonic/niri-tomic-os@sha256:fb708fbd3a1ec6b7c2e20aedf701326185e0c9a72db15b916a2bfec16f921ae6
+      sign-outcome: failure
+      signed: 'false'
+      verify-outcome: success
+      report: .build/fixtures/missing-signature-report.json
+      output: .build/fixtures/signature-error.json
+  - name: Reject mutable signature summary subject
+    id: atomic-signature-summary-invalid
+    continue-on-error: true
+    uses: ./.candidate-actions/workflow/summarize-signatures
+    with:
+      subject: ghcr.io/niri-tonic/niri-tomic-os:45
+      output: .build/fixtures/rejected-signature-summary.json
+  - name: Assert signature summary subject rejection
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["atomic-signature-summary-invalid"]'
+      absent-files: '[".build/fixtures/rejected-signature-summary.json"]'
+  - name: Test native Atomic action source fixture suites with no remote writes
+    uses: ./check/test-go
+    with:
+      directory: ${{ fromJSON(inputs.row).directory }}

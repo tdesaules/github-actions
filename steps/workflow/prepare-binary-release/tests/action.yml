@@ -1,0 +1,18 @@
+name: workflow-prepare-binary-release
+description: 'Native qualification: workflow-prepare-binary-release'
+runs:
+  using: composite
+  steps:
+  - name: Reject missing binary release preparation source
+    id: invalid-binary-prepare
+    continue-on-error: true
+    uses: ./.candidate-actions/workflow/prepare-binary-release
+    with:
+      source-sha: '0000000000000000000000000000000000000000'
+      repository: fixture/repo
+      token: unused-fixture-token
+  - name: Assert Rust and binary release rejection cases
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-binary-prepare"]'

@@ -1,0 +1,17 @@
+name: oci-get-component
+description: 'Native qualification: oci-get-component'
+runs:
+  using: composite
+  steps:
+  - name: Reject mutable component reference
+    id: invalid-pv-fetch
+    continue-on-error: true
+    uses: ./.candidate-actions/oci/get-component
+    with:
+      reference: ghcr.io/example/component:latest
+      output: .build/rejected-component
+  - name: Assert Pantavisor candidate failures
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-pv-fetch"]'

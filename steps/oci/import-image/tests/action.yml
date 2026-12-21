@@ -1,0 +1,10 @@
+name: oci-import-image
+description: 'Native qualification: oci-import-image'
+runs:
+  using: composite
+  steps:
+  - name: Test native import action
+    uses: ./.candidate-actions/oci/import-image
+    with:
+      source: oci-archive:.build/fixtures/fixture.oci.tar
+      destination: oci:.build/fixtures/layout with spaces:fixture

@@ -1,0 +1,91 @@
+name: workflow-build-atomic-image
+description: 'Native qualification: workflow-build-atomic-image'
+inputs:
+  port:
+    description: port
+    required: true
+  row:
+    description: row
+    required: true
+runs:
+  using: composite
+  steps:
+  - name: Build native Atomic image verifier harness
+    id: atomic-image-harness-build
+    uses: ./oci/build-image
+    with:
+      context: .
+      containerfile: steps/check/test-atomic-image/Containerfile
+      image: localhost/atomic-image-verifier-harness
+      version: fixture
+      platform: linux/${{ fromJSON(inputs.row).arch }}
+      output: .build/atomic-harness/image-verifier.oci.tar
+  - name: Import native Atomic image verifier harness
+    id: atomic-image-harness
+    uses: ./workflow/import-candidate-image
+    with:
+      archive: .build/atomic-harness/image-verifier.oci.tar
+      repository: atomic-image-verifier-harness
+      host-port: ${{ inputs.port }}
+    if: steps.atomic-image-harness-build.outcome == 'success'
+  - name: Prepare native Atomic image verifier harness
+    uses: ./workflow/new-candidate-action
+    with:
+      directory: steps/check/test-atomic-image
+      image: ${{ steps.atomic-image-harness.outputs.image }}
+      destination: .candidate-actions/check/test-atomic-image
+    if: steps.atomic-image-harness.outcome == 'success'
+  - name: Build real native Atomic fixture through candidate BuildKit action
+    id: atomic-built
+    uses: ./.candidate-actions/workflow/build-atomic-image
+    with:
+      context: .
+      containerfile: tests/fixtures/atomic/Containerfile
+      image: localhost/atomic-build-fixture
+      version: 1.0.0
+      platform: linux/${{ fromJSON(inputs.row).arch }}
+      labels: '{"org.opencontainers.image.revision":"${{ github.sha }}"}'
+      output: .build/atomic-fixture/built.oci.tar
+  - name: Qualify real native OS archive and capture its exact manifest
+    id: atomic-real-qualified
+    uses: ./.candidate-actions/check/test-atomic-image
+    with:
+      archive: ${{ steps.atomic-built.outputs.archive }}
+      sha256: ${{ steps.atomic-built.outputs.archive-sha256 }}
+      revision: ${{ github.sha }}
+      architecture: ${{ fromJSON(inputs.row).arch }}
+      version: 1.0.0
+      fedora-version: '45'
+      output: .build/atomic-real-qualification.json
+  - name: Reject unsupported native Atomic build platform
+    id: atomic-build-invalid
+    continue-on-error: true
+    uses: ./.candidate-actions/workflow/build-atomic-image
+    with:
+      context: .
+      containerfile: tests/fixtures/atomic/Containerfile
+      image: localhost/atomic-build-fixture
+      version: 1.0.0
+      platform: linux/386
+      output: .build/atomic-rejected-platform.oci.tar
+  - name: Propagate failing RUN from candidate Atomic builder
+    id: atomic-build-run-invalid
+    continue-on-error: true
+    uses: ./.candidate-actions/workflow/build-atomic-image
+    with:
+      context: .build/fixtures/fixture with spaces
+      containerfile: .build/fixtures/fixture with spaces/Containerfile.fail
+      image: localhost/atomic-build-failure
+      version: 1.0.0
+      platform: linux/${{ fromJSON(inputs.row).arch }}
+      output: .build/atomic-rejected-run.oci.tar
+  - name: Assert Atomic builder and constructor failures
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["atomic-build-invalid","atomic-build-run-invalid"]'
+      absent-files: '[".build/atomic-rejected-platform.oci.tar",".build/atomic-rejected-run.oci.tar",".build/atomic-rejected-tampered.iso",".build/atomic-rejected-arm64.iso"]'
+  - name: Test native Atomic action source fixture suites with no remote writes
+    uses: ./check/test-go
+    with:
+      directory: ${{ fromJSON(inputs.row).directory }}

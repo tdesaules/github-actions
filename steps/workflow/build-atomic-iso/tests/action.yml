@@ -1,0 +1,139 @@
+name: workflow-build-atomic-iso
+description: 'Native qualification: workflow-build-atomic-iso'
+inputs:
+  port:
+    description: port
+    required: true
+  row:
+    description: row
+    required: true
+runs:
+  using: composite
+  steps:
+  - name: Export native Atomic test fixture without VFS expansion
+    id: atomic-fixture
+    uses: ./workflow/new-test-fixtures
+    with:
+      directory: .build/atomic-fixture
+      atomic-recipe: tests/fixtures/atomic/Containerfile
+    if: fromJSON(inputs.row).arch == 'amd64'
+  - name: Build native Atomic image verifier harness
+    id: atomic-image-harness-build
+    uses: ./oci/build-image
+    with:
+      context: .
+      containerfile: steps/check/test-atomic-image/Containerfile
+      image: localhost/atomic-image-verifier-harness
+      version: fixture
+      platform: linux/${{ fromJSON(inputs.row).arch }}
+      output: .build/atomic-harness/image-verifier.oci.tar
+    if: fromJSON(inputs.row).arch == 'amd64'
+  - name: Import native Atomic image verifier harness
+    id: atomic-image-harness
+    uses: ./workflow/import-candidate-image
+    with:
+      archive: .build/atomic-harness/image-verifier.oci.tar
+      repository: atomic-image-verifier-harness
+      host-port: ${{ inputs.port }}
+    if: steps.atomic-image-harness-build.outcome == 'success'
+  - name: Prepare native Atomic image verifier harness
+    uses: ./workflow/new-candidate-action
+    with:
+      directory: steps/check/test-atomic-image
+      image: ${{ steps.atomic-image-harness.outputs.image }}
+      destination: .candidate-actions/check/test-atomic-image
+    if: steps.atomic-image-harness.outcome == 'success'
+  - name: Qualify real native OS archive and capture its exact manifest
+    id: atomic-real-qualified
+    uses: ./.candidate-actions/check/test-atomic-image
+    with:
+      archive: ${{ steps.atomic-fixture.outputs.atomic-archive }}
+      sha256: ${{ steps.atomic-fixture.outputs.atomic-sha256 }}
+      revision: ${{ github.sha }}
+      architecture: ${{ fromJSON(inputs.row).arch }}
+      version: 1.0.0
+      fedora-version: '45'
+      output: .build/atomic-real-qualification.json
+    if: fromJSON(inputs.row).arch == 'amd64'
+  - name: Construct real AMD64 ISO from exact exported OS through candidate Lorax action
+    id: atomic-real-iso
+    uses: ./.candidate-actions/workflow/build-atomic-iso
+    with:
+      archive: ${{ steps.atomic-fixture.outputs.atomic-archive }}
+      sha256: ${{ steps.atomic-fixture.outputs.atomic-sha256 }}
+      repository: ghcr.io/niri-tonic/niri-tomic-os
+      revision: ${{ github.sha }}
+      version: 1.0.0
+      output: .build/atomic-real-iso/qualification-only.iso
+    if: fromJSON(inputs.row).arch == 'amd64'
+  - name: Build native media verifier harness for real Lorax output
+    id: atomic-media-harness-build
+    uses: ./oci/build-image
+    with:
+      context: .
+      containerfile: steps/check/test-atomic-iso/Containerfile
+      image: localhost/atomic-media-verifier-harness
+      version: fixture
+      platform: linux/${{ fromJSON(inputs.row).arch }}
+      output: .build/atomic-harness/media-verifier.oci.tar
+    if: fromJSON(inputs.row).arch == 'amd64'
+  - name: Import native media verifier harness
+    id: atomic-media-harness
+    uses: ./workflow/import-candidate-image
+    with:
+      archive: .build/atomic-harness/media-verifier.oci.tar
+      repository: atomic-media-verifier-harness
+      host-port: ${{ inputs.port }}
+    if: steps.atomic-media-harness-build.outcome == 'success'
+  - name: Prepare native media verifier harness
+    uses: ./workflow/new-candidate-action
+    with:
+      directory: steps/check/test-atomic-iso
+      image: ${{ steps.atomic-media-harness.outputs.image }}
+      destination: .candidate-actions/check/test-atomic-iso
+    if: steps.atomic-media-harness.outcome == 'success'
+  - name: Verify real Lorax media and exact embedded native manifest
+    uses: ./.candidate-actions/check/test-atomic-iso
+    with:
+      iso: ${{ steps.atomic-real-iso.outputs.iso }}
+      receipt: ${{ steps.atomic-real-iso.outputs.receipt }}
+      revision: ${{ github.sha }}
+      version: 1.0.0
+      os-archive-sha256: ${{ steps.atomic-fixture.outputs.atomic-sha256 }}
+      os-manifest-digest: ${{ steps.atomic-real-qualified.outputs.manifest-digest }}
+      output: .build/atomic-real-media-qualification.json
+    if: fromJSON(inputs.row).arch == 'amd64'
+  - name: Reject tampered real OS before Lorax construction
+    id: atomic-iso-tampered
+    continue-on-error: true
+    uses: ./.candidate-actions/workflow/build-atomic-iso
+    with:
+      archive: ${{ steps.atomic-fixture.outputs.atomic-archive }}
+      sha256: '0000000000000000000000000000000000000000000000000000000000000000'
+      repository: ghcr.io/niri-tonic/niri-tomic-os
+      revision: ${{ github.sha }}
+      version: 1.0.0
+      output: .build/atomic-rejected-tampered.iso
+    if: fromJSON(inputs.row).arch == 'amd64'
+  - name: Reject unsupported ARM64 Lorax construction
+    id: atomic-iso-unsupported
+    continue-on-error: true
+    uses: ./.candidate-actions/workflow/build-atomic-iso
+    with:
+      archive: .build/fixtures/fixture.oci.tar
+      sha256: '0000000000000000000000000000000000000000000000000000000000000000'
+      repository: ghcr.io/niri-tonic/niri-tomic-os
+      revision: ${{ github.sha }}
+      version: 1.0.0
+      output: .build/atomic-rejected-arm64.iso
+    if: fromJSON(inputs.row).arch == 'arm64'
+  - name: Assert Atomic builder and constructor failures
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: ${{ (fromJSON(inputs.row).arch == 'amd64' && '["atomic-iso-tampered"]' || '["atomic-iso-unsupported"]') }}
+      absent-files: '[".build/atomic-rejected-platform.oci.tar",".build/atomic-rejected-run.oci.tar",".build/atomic-rejected-tampered.iso",".build/atomic-rejected-arm64.iso"]'
+  - name: Test native Atomic action source fixture suites with no remote writes
+    uses: ./check/test-go
+    with:
+      directory: ${{ fromJSON(inputs.row).directory }}

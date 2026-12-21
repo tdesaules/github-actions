@@ -1,0 +1,17 @@
+name: oci-new-rootfs-image
+description: 'Native qualification: oci-new-rootfs-image'
+runs:
+  using: composite
+  steps:
+  - name: Reject an invalid compressed rootfs
+    id: invalid-pv-image
+    continue-on-error: true
+    uses: ./.candidate-actions/oci/new-rootfs-image
+    with:
+      directory: tests/fixtures/component
+      output: .build/rejected-image.oci.tar
+  - name: Assert Pantavisor candidate failures
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-pv-image"]'

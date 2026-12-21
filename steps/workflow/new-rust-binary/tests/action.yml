@@ -1,0 +1,20 @@
+name: workflow-new-rust-binary
+description: 'Native qualification: workflow-new-rust-binary'
+inputs:
+  row:
+    description: row
+    required: true
+  rust-source-sha:
+    description: rust source sha
+    required: true
+runs:
+  using: composite
+  steps:
+  - name: Compile synthetic Cargo binary
+    uses: ./.candidate-actions/workflow/new-rust-binary
+    with:
+      directory: .build/fixtures/rust-app with spaces
+      output: .build/fixtures/rust-candidate
+      version: 1.0.0
+      source-sha: ${{ inputs.rust-source-sha }}
+      arch: ${{ fromJSON(inputs.row).arch }}

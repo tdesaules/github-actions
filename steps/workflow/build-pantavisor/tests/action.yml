@@ -1,0 +1,16 @@
+name: workflow-build-pantavisor
+description: 'Native qualification: workflow-build-pantavisor'
+runs:
+  using: composite
+  steps:
+  - name: Reject invalid KAS project before construction
+    id: invalid-pv-build
+    continue-on-error: true
+    uses: ./.candidate-actions/workflow/build-pantavisor
+    with:
+      project: invalid
+  - name: Assert Pantavisor candidate failures
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-pv-build"]'

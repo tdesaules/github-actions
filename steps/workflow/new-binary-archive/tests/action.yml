@@ -1,0 +1,23 @@
+name: workflow-new-binary-archive
+description: 'Native qualification: workflow-new-binary-archive'
+inputs:
+  row:
+    description: row
+    required: true
+runs:
+  using: composite
+  steps:
+  - name: Reject packaging an unbound binary
+    id: invalid-rust-archive
+    continue-on-error: true
+    uses: ./.candidate-actions/workflow/new-binary-archive
+    with:
+      directory: .build/fixtures/rust-app with spaces
+      source-sha: '0000000000000000000000000000000000000000'
+      version: 1.0.0
+      arch: ${{ fromJSON(inputs.row).arch }}
+  - name: Assert binary input rejection
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid-rust-archive"]'

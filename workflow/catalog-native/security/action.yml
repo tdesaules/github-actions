@@ -1,0 +1,79 @@
+name: Advisory security reports
+description: 'Native qualification: Advisory security reports'
+inputs:
+  candidate-image:
+    description: candidate image
+    required: true
+  mode:
+    description: mode
+    required: true
+  row:
+    description: row
+    required: true
+runs:
+  using: composite
+  steps:
+  - name: Generate SPDX from the exact candidate archive
+    id: security-spdx
+    if: fromJSON(inputs.row).rebuild || fromJSON(inputs.row).scan
+    continue-on-error: true
+    uses: ./security/new-sbom
+    with:
+      source: oci-archive:.build/${{ fromJSON(inputs.row).image }}/${{ fromJSON(inputs.row).arch }}/${{ fromJSON(inputs.row).rebuild && 'image' || 'scan' }}.oci.tar
+      output: .build/${{ fromJSON(inputs.row).image }}/${{ fromJSON(inputs.row).arch }}/sbom.spdx.json
+  - name: Generate CycloneDX for the verified tag image
+    id: security-cdx
+    if: inputs.mode == 'release' && fromJSON(inputs.row).scan
+    continue-on-error: true
+    uses: ./security/new-sbom
+    with:
+      source: oci-archive:.build/${{ fromJSON(inputs.row).image }}/${{ fromJSON(inputs.row).arch }}/scan.oci.tar
+      format: cyclonedx-json
+      output: .build/${{ fromJSON(inputs.row).image }}/${{ fromJSON(inputs.row).arch }}/sbom.cdx.json
+  - name: Capture candidate package symbols and file hashes
+    id: security-sbom
+    if: fromJSON(inputs.row).rebuild || fromJSON(inputs.row).scan
+    continue-on-error: true
+    uses: ./security/new-sbom
+    env:
+      SYFT_GOLANG_CAPTURE_SYMBOLS: all
+      SYFT_FILE_METADATA_SELECTION: all
+    with:
+      source: oci-archive:.build/${{ fromJSON(inputs.row).image }}/${{ fromJSON(inputs.row).arch }}/${{ fromJSON(inputs.row).rebuild && 'image' || 'scan' }}.oci.tar
+      format: syft-json
+      output: .build/${{ fromJSON(inputs.row).image }}/${{ fromJSON(inputs.row).arch }}/sbom.syft.json
+  - name: Derive evidence-backed vulnerability review
+    id: security-review
+    if: (fromJSON(inputs.row).rebuild || fromJSON(inputs.row).scan) && steps.security-sbom.outcome == 'success'
+    continue-on-error: true
+    uses: ./workflow/new-vulnerability-review
+    with:
+      archive: .build/${{ fromJSON(inputs.row).image }}/${{ fromJSON(inputs.row).arch }}/${{ fromJSON(inputs.row).rebuild && 'image' || 'scan' }}.oci.tar
+      sbom: .build/${{ fromJSON(inputs.row).image }}/${{ fromJSON(inputs.row).arch }}/sbom.syft.json
+      output: .build/${{ fromJSON(inputs.row).image }}/${{ fromJSON(inputs.row).arch }}/grype-reviewed.json
+      evidence: .build/${{ fromJSON(inputs.row).image }}/${{ fromJSON(inputs.row).arch }}/review-evidence.json
+  - name: Report exact candidate vulnerabilities
+    id: security-scan
+    if: (fromJSON(inputs.row).rebuild || fromJSON(inputs.row).scan) && steps.security-sbom.outcome == 'success'
+    continue-on-error: true
+    uses: ./workflow/test-reviewed-vulnerabilities
+    env:
+      SECURITY_COMPONENT: ${{ fromJSON(inputs.row).image }}
+      SECURITY_ARCHITECTURE: ${{ fromJSON(inputs.row).arch }}
+    with:
+      sbom: .build/${{ fromJSON(inputs.row).image }}/${{ fromJSON(inputs.row).arch }}/sbom.syft.json
+      config: ${{ steps.security-review.outcome == 'success' && format('.build/{0}/{1}/grype-reviewed.json', fromJSON(inputs.row).image, fromJSON(inputs.row).arch) || '' }}
+      output: .build/${{ fromJSON(inputs.row).image }}/${{ fromJSON(inputs.row).arch }}/grype.json
+      database-metadata: .build/${{ fromJSON(inputs.row).image }}/${{ fromJSON(inputs.row).arch }}/grype-db.json
+  - name: Summarize advisory security outcomes
+    if: always() && (fromJSON(inputs.row).rebuild || fromJSON(inputs.row).scan)
+    continue-on-error: true
+    uses: ./workflow/test-step-outcomes
+    env:
+      SECURITY_SUBJECT: ${{ inputs.candidate-image || fromJSON(inputs.row).reference }}
+      SECURITY_COMPONENT: ${{ fromJSON(inputs.row).image }}
+      SECURITY_ARCHITECTURE: ${{ fromJSON(inputs.row).arch }}
+      SECURITY_REPORT: .build/${{ fromJSON(inputs.row).image }}/${{ fromJSON(inputs.row).arch }}/grype.json
+      SECURITY_OUTPUT: .build/${{ fromJSON(inputs.row).image }}/${{ fromJSON(inputs.row).arch }}/security-status.json
+    with:
+      outcomes: ${{ toJSON(steps) }}
