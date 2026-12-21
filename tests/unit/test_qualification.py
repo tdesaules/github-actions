@@ -35,6 +35,21 @@ jobs:
 
 
 class QualificationTests(unittest.TestCase):
+    def test_native_suite_helper(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name, text in {
+                '.github/workflows/development.yaml': 'jobs: {}',
+                'templates/catalog/image.yml': WORKFLOW,
+                'steps/oci/b/tests/action.yml': 'runs:\n  steps:\n  - uses: ./steps/check/new-helper\n',
+            }.items():
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text)
+            selected = qualification.select(root, {'steps/oci/a': 'oci-a', 'steps/oci/b': 'oci-b'},
+                                            ['shared/tool.go'], '', lambda _, h, p: h == 'steps/check/new-helper')
+            self.assertEqual(selected, {'steps/oci/b'})
+
     def test_workflow_and_fixture_selection(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

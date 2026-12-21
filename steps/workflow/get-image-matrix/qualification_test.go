@@ -42,6 +42,22 @@ jobs:
         uses: ./maintenance/update-dependencies
 `
 
+func TestSuiteDependencySelectsOnlyItsConsumer(t *testing.T) {
+	_, write := sourceFixture(t)
+	write(".github/workflows/development.yaml", "jobs: {}")
+	write("templates/catalog/image.yml", qualificationFixture)
+	write("steps/oci/b/tests/action.yml", "runs:\n  steps:\n  - uses: ./steps/check/new-helper\n")
+	write("steps/check/new-helper/Containerfile", "FROM scratch AS final\nCOPY shared/new-helper/ /tool/\n")
+	write("shared/new-helper/tool.go", "helper")
+	selected, err := qualificationChanges([]component{
+		{image: "oci-a", directory: "steps/oci/a"},
+		{image: "oci-b", directory: "steps/oci/b"},
+	}, []string{"shared/new-helper/tool.go"}, "")
+	if err != nil || len(selected) != 1 || !selected["oci-b"] {
+		t.Fatalf("suite selection: %v, %v", selected, err)
+	}
+}
+
 func TestQualificationSelectionUsesWorkflowConsumers(t *testing.T) {
 	for _, tc := range []struct {
 		name, path, from, to string

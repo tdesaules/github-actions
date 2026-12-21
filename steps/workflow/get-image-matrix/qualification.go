@@ -263,6 +263,25 @@ func qualificationSteps(w qualificationWorkflow, image string) []map[string]any 
 	return result
 }
 
+// Suite steps run in the same workspace as the common qualification action.
+// Follow their literal helpers even when they never appeared in the old graph.
+func suiteSteps(path string) ([]map[string]any, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	var action struct {
+		Runs struct{ Steps []map[string]any }
+	}
+	if err := yaml.Unmarshal(data, &action); err != nil {
+		return nil, fmt.Errorf("%s: %w", path, err)
+	}
+	if len(action.Runs.Steps) == 0 {
+		return nil, fmt.Errorf("%s: empty qualification suite", path)
+	}
+	return action.Runs.Steps, nil
+}
+
 func workflowAffects(before, after qualificationWorkflow, image string) bool {
 	if !reflect.DeepEqual(before.Env, after.Env) || !reflect.DeepEqual(before.Defaults, after.Defaults) || !reflect.DeepEqual(before.Permissions, after.Permissions) || !reflect.DeepEqual(before.Jobs["build"], after.Jobs["build"]) {
 		return true
@@ -353,6 +372,21 @@ func qualificationChanges(components []component, paths []string, before string)
 			selected[c.image] = true
 		}
 		steps := qualificationSteps(current, c.image)
+		suite := c.directory + "/tests/action.yml"
+		if native, err := suiteSteps(suite); err == nil {
+			steps = append(steps, native...)
+			for _, step := range native {
+				if step["uses"] == "./workflow/catalog-native/protocol" {
+					fixtures, err := suiteSteps("workflow/catalog-native/protocol/action.yml")
+					if err != nil {
+						return nil, err
+					}
+					steps = append(steps, fixtures...)
+				}
+			}
+		} else if !os.IsNotExist(err) {
+			return nil, err
+		}
 		if previousKnown {
 			steps = append(steps, qualificationSteps(previous, c.image)...)
 		}
@@ -372,7 +406,7 @@ func qualificationChanges(components []component, paths []string, before string)
 				if strings.HasPrefix(uses, "./") && !strings.HasPrefix(directory, "steps/") {
 					directory = "steps/" + directory
 				}
-				if harness != "" && !strings.HasPrefix(harness, "steps/") {
+				if harness != "" && !strings.HasPrefix(harness, "steps/") && !strings.HasPrefix(harness, ".github/") {
 					harness = "steps/" + harness
 				}
 			}

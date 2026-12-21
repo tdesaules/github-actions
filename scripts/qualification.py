@@ -64,6 +64,14 @@ def applies(step, image):
     return True
 
 
+def suite_steps(path):
+    text = path.read_text()
+    steps = re.split(r'^  - ', text, flags=re.M)[1:]
+    if not steps or any(not re.search(r'^\s*uses:\s*\S+', step, re.M) for step in steps):
+        return None
+    return steps
+
+
 def select(root, actions, paths, before, build_dependency):
     selected = set()
     if (root / '.github/workflows/development.yaml').is_file():
@@ -91,6 +99,19 @@ def select(root, actions, paths, before, build_dependency):
         old = [step for step in previous[3] if applies(step, image)] if previous else []
         if changed and (previous is None or current[:3] != previous[:3] or steps != old):
             selected.add(directory)
+        suite = root / directory / 'tests/action.yml'
+        if suite.is_file():
+            native = suite_steps(suite)
+            if not native:
+                selected.add(directory)
+                continue
+            steps.extend(native)
+            if any('uses: ./workflow/catalog-native/protocol' in step for step in native):
+                fixtures = suite_steps(root / 'workflow/catalog-native/protocol/action.yml')
+                if not fixtures:
+                    selected.add(directory)
+                    continue
+                steps.extend(fixtures)
         for step in steps + old:
             if re.search(r'^        id:\s*security-', step, re.M) and re.search(r'^        continue-on-error:\s*true\s*$', step, re.M):
                 continue
@@ -98,8 +119,16 @@ def select(root, actions, paths, before, build_dependency):
             helper = match[1].removeprefix('./') if match and match[1].startswith('./') else ''
             if helper and 'steps/' + helper in actions:
                 helper = 'steps/' + helper
-            if helper.startswith('.candidate-actions/'):
+            if helper.startswith(('.candidate-actions/', 'workflow/catalog-native/')):
                 helper = ''
+            recipe = re.search(r'^\s*containerfile:\s*([\w./-]+)/Containerfile\s*$', step, re.M)
+            if helper in ('oci/build-image', 'steps/oci/build-image') and recipe:
+                harness = recipe[1]
+                if 'steps/' + harness in actions:
+                    harness = 'steps/' + harness
+                if (root / harness / 'Containerfile').is_file() and any(
+                        p.startswith(harness + '/') or build_dependency(root, harness, p) for p in paths):
+                    selected.add(directory)
             for path in paths:
                 if path.startswith('tests/fixtures/'):
                     references = re.findall(r'tests/fixtures/[A-Za-z0-9_./-]+', step)
