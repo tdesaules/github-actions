@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "dependencies": {
-    "npm": "12.2.1",
+    "npm": "12.2.3",
     "undici": "6.29.1"
   }
 }
