@@ -3589,6 +3589,21 @@ jobs:
     - check
     - lint
     if: ${{ fromJSON(needs.check.outputs.products)['composite-agentic-lint'] != null }}
+  composite-agentic-release-prepare:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    steps:
+    - name: artifact
+      uses: tdesaules/github-actions/composites/catalog/artifact@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        directory: composites/agentic/release-prepare
+        name: agentic-release-prepare
+        version: ${{ fromJSON(needs.check.outputs.products)['composite-agentic-release-prepare'].version }}
+        source: ${{ fromJSON(needs.check.outputs.products)['composite-agentic-release-prepare'].source }}
+    needs:
+    - check
+    - lint
+    if: ${{ fromJSON(needs.check.outputs.products)['composite-agentic-release-prepare'] != null }}
   composite-lint:
     runs-on: ubuntu-26.04
     timeout-minutes: 90
@@ -3850,6 +3865,7 @@ jobs:
     - composite-agentic-build
     - composite-agentic-check
     - composite-agentic-lint
+    - composite-agentic-release-prepare
     - composite-lint
     - composite-maintenance
     - composite-skills-check
@@ -4018,6 +4034,7 @@ jobs:
     - composite-agentic-build
     - composite-agentic-check
     - composite-agentic-lint
+    - composite-agentic-release-prepare
     - composite-lint
     - composite-maintenance
     - composite-skills-check
