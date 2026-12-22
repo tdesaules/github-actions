@@ -1,0 +1,20 @@
+name: Test go
+description: Exercise valid and rejected files in the native candidate
+runs:
+  using: composite
+  steps:
+  - name: Check tracked go source
+    uses: ./.candidate-actions/steps/lint/go
+    with:
+      files: '["steps/lint/go/main.go"]'
+  - name: Reject invalid input
+    uses: ./.candidate-actions/steps/lint/go
+    with:
+      files: '["../outside.go"]'
+    id: reject-go
+    continue-on-error: true
+  - name: Verify rejection
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["reject-go"]'

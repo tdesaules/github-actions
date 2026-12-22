@@ -689,6 +689,32 @@ jobs:
       packages: read
     env:
       VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-lint-go:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: oci
+      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-lint-go (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-lint-go'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-lint-go'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
   step-lint-json:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
@@ -3444,6 +3470,7 @@ jobs:
     - step-git-prepare-agentic
     - step-git-push-release
     - step-lint-chezmoi
+    - step-lint-go
     - step-lint-json
     - step-lint-python
     - step-lint-renovate
@@ -3598,6 +3625,7 @@ jobs:
     - step-git-prepare-agentic
     - step-git-push-release
     - step-lint-chezmoi
+    - step-lint-go
     - step-lint-json
     - step-lint-python
     - step-lint-renovate
