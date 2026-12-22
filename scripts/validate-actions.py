@@ -35,7 +35,13 @@ def validate(path):
     runs = data["runs"]
     builder = path.parent.name == 'build-image'
     composite = runs.get('using') == 'composite' and not builder
-    if builder:
+    if path == Path('steps/workflow/test-build-artifact/kvm/action.yml'):
+        steps = runs.get('steps', [])
+        if (not composite or len(steps) != 1 or steps[0].get('shell') != 'bash'
+                or steps[0].get('run') != 'bash "$GITHUB_ACTION_PATH/boot.sh"'
+                or not path.with_name('boot.sh').is_file()):
+            raise ValueError(f'{path}: expected the dedicated KVM launcher')
+    elif builder:
         if runs.get('using') != 'composite' or len(runs.get('steps', [])) != 1:
             raise ValueError(f'{path}: Buildah requires the qualified launcher')
         env = runs['steps'][0]['env']
@@ -101,6 +107,7 @@ def validate(path):
 if __name__ == "__main__":
     paths = sorted([*Path('steps').glob('*/*/action.yml'), *Path('composites').rglob('action.yml'), *Path('oci').glob('*/action.yml'), *Path('security').glob('*/action.yml'), *Path('check').glob('*/action.yml'), *Path('lint').glob('*/action.yml'), *Path('workflow').glob('*/action.yml'), *Path('maintenance').glob('*/action.yml')])
     paths.extend(Path('steps').glob('*/*/tests/action.yml'))
+    paths.append(Path('steps/workflow/test-build-artifact/kvm/action.yml'))
     paths.extend(Path('workflow/catalog-native').glob('*/**/action.yml'))
     for path in paths:
         validate(path)

@@ -68,10 +68,10 @@ func TestCompositeInterfaces(t *testing.T) {
 			if e = yaml.Unmarshal(data, &action); e != nil {
 				return e
 			}
-			// The catalog's qualified Buildah launcher is the only public step
-			// requiring Docker security options unavailable in runs.using: docker.
 			buildah := name == "tdesaules/github-actions/steps/oci/build-image"
-			if action.Runs.Using != "docker" && !((internal || buildah) && action.Runs.Using == "composite") {
+			kvm := path == filepath.Join(root, "composites/agentic/build/action.yml") &&
+				name == "tdesaules/github-actions/steps/workflow/test-build-artifact/kvm"
+			if action.Runs.Using != "docker" && !((internal || buildah || kvm) && action.Runs.Using == "composite") {
 				t.Errorf("not a Docker action: %s", name)
 			}
 			docker++
