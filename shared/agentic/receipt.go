@@ -49,27 +49,34 @@ func Verify() (Receipt, error) {
 		return r, fmt.Errorf("qualification identity mismatch")
 	}
 	path := "delivery/.build/candidate/image.oci.tar"
+	if err := verifyFile(path, r.Archive); err != nil {
+		return r, err
+	}
 	if r.Name == "gondolin-image" {
 		if r.Digest != "sha256:"+r.SHA256 {
 			return r, fmt.Errorf("guest digest mismatch")
 		}
-		path = Directory + "/" + GuestFile
+		return r, verifyFile(Directory+"/"+GuestFile, r.SHA256)
 	} else if r.SHA256 != r.Archive {
 		return r, fmt.Errorf("runtime digest mismatch")
 	}
+	return r, nil
+}
+
+func verifyFile(path, expected string) error {
 	f, err := os.Open(path)
 	if err != nil {
-		return r, err
+		return err
 	}
 	defer f.Close()
 	s := sha256.New()
 	if _, err = io.Copy(s, f); err != nil {
-		return r, err
+		return err
 	}
-	if fmt.Sprintf("%x", s.Sum(nil)) != r.SHA256 {
-		return r, fmt.Errorf("qualified payload changed")
+	if fmt.Sprintf("%x", s.Sum(nil)) != expected {
+		return fmt.Errorf("qualified payload changed: %s", path)
 	}
-	return r, nil
+	return nil
 }
 
 func (r Receipt) CheckManifest(data []byte) (string, error) {

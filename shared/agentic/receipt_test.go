@@ -16,6 +16,14 @@ func TestGuestReceipt(t *testing.T) {
 	}
 	sum := fmt.Sprintf("%x", sha256.Sum256([]byte("guest")))
 	r := Receipt{Name: "gondolin-image", Version: "0.1.0", Source: strings.Repeat("a", 40), Run: "1", Attempt: "2", Arch: "amd64", SHA256: sum, Archive: sum, Fixture: sum, Digest: "sha256:" + sum, Tested: true}
+	if err := os.MkdirAll("delivery/.build/candidate", 0755); err != nil {
+		t.Fatal(err)
+	}
+	archive := []byte("transport")
+	r.Archive = fmt.Sprintf("%x", sha256.Sum256(archive))
+	if err := os.WriteFile("delivery/.build/candidate/image.oci.tar", archive, 0644); err != nil {
+		t.Fatal(err)
+	}
 	for k, v := range map[string]string{"GITHUB_REPOSITORY": "tdesaules-agentic/gondolin-image", "GITHUB_EVENT_NAME": "push", "GITHUB_REF": "refs/tags/0.1.0", "GITHUB_SHA": r.Source, "GITHUB_RUN_ID": "1", "GITHUB_RUN_ATTEMPT": "2", "QUALIFIED_DIGEST": r.Digest} {
 		t.Setenv(k, v)
 	}
@@ -33,6 +41,7 @@ func TestGuestReceipt(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, bad := range []func(*Receipt){
+		func(r *Receipt) { r.Archive = r.SHA256 },
 		func(r *Receipt) { r.Tested = false }, func(r *Receipt) { r.Attempt = "1" }, func(r *Receipt) { r.Run = "2" },
 		func(r *Receipt) { r.Source = strings.Repeat("b", 40) }, func(r *Receipt) { r.Version = "0.2.0" },
 	} {
