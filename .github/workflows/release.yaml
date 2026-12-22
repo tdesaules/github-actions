@@ -14,7 +14,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: check
-      uses: tdesaules/github-actions/composites/catalog/check@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      uses: tdesaules/github-actions/composites/catalog/check@9b90a348b13892db11e70082b27cf7e1906bc0de
       with:
         mode: prepare
       id: plan
