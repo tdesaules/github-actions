@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 import tempfile
 import time
@@ -37,7 +38,6 @@ runtime_config.write_text(json.dumps({
 }))
 command = ['kas', 'build', str(root / 'kas/ci.yml') + ':' + str(runtime_config)]
 git_config = Path(git_home.name) / 'gitconfig'
-import subprocess
 subprocess.run(['git', 'check-ignore', '--quiet', str(runtime_config)], check=True)
 subprocess.run(['git', 'config', '--file', str(git_config), '--add', 'safe.directory', str(root)], check=True)
 subprocess.run(['git', 'config', '--file', str(git_config), '--add', 'safe.directory', '/work'], check=True)
