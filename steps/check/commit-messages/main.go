@@ -170,6 +170,28 @@ func catalogScope(sha, scope string) error {
 	return nil
 }
 
+// A force-push can replace the branch with a commit on a newer main.
+// before..HEAD would then validate unrelated main history. Keep the net
+// push diff for file selection; only the commit-message range changes.
+func pushBase(before, head string) (string, error) {
+	if !objectID.MatchString(before) || len(before) != len(head) {
+		return "", fmt.Errorf("expected resolved base SHA for this checkout")
+	}
+	zero := strings.Trim(before, "0") == ""
+	if os.Getenv("EXPLICIT_COMPONENTS") == "true" {
+		if zero || exec.Command("git", "merge-base", "--is-ancestor", before, head).Run() != nil {
+			if os.Getenv("GITHUB_REF") == "refs/heads/main" {
+				return "", fmt.Errorf("cannot infer a safe validation base for rewritten main")
+			}
+			return git("merge-base", "origin/main", head), nil
+		}
+	}
+	if zero {
+		return "", fmt.Errorf("expected nonzero base SHA")
+	}
+	return before, nil
+}
+
 func main() {
 	if len(os.Args) > 1 && os.Args[1] == "--tool-version" {
 		fmt.Println("commit-messages 2")
@@ -179,12 +201,9 @@ func main() {
 	head := git("rev-parse", "HEAD")
 	commits := []string{head}
 	if tag == "" {
-		base := os.Getenv("BEFORE")
-		if os.Getenv("EXPLICIT_COMPONENTS") == "true" && objectID.MatchString(base) && strings.Trim(base, "0") == "" {
-			base = git("merge-base", "origin/main", head)
-		}
-		if !objectID.MatchString(base) || len(base) != len(head) || strings.Trim(base, "0") == "" {
-			log.Fatal("expected resolved base SHA for this checkout")
+		base, err := pushBase(os.Getenv("BEFORE"), head)
+		if err != nil {
+			log.Fatal(err)
 		}
 		commits = strings.Fields(git("rev-list", "--no-merges", base+".."+head))
 	}

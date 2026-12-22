@@ -2,6 +2,7 @@ package main
 
 import (
 	"os"
+	"strings"
 	"testing"
 )
 
@@ -36,6 +37,38 @@ func TestScope(t *testing.T) {
 		if (validateScope(test.scope, names) == nil) != test.ok {
 			t.Fatal(test)
 		}
+	}
+}
+
+func TestRewrittenBranchRange(t *testing.T) {
+	t.Chdir(t.TempDir())
+	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)
+	t.Setenv("EXPLICIT_COMPONENTS", "true")
+	t.Setenv("GITHUB_REF", "refs/heads/topic")
+	git("init", "-q", "-b", "main")
+	git("config", "user.name", "Test")
+	git("config", "user.email", "test@example.org")
+	commit := func(msg string) string {
+		git("commit", "-qm", msg, "--allow-empty")
+		return git("rev-parse", "HEAD")
+	}
+	root := commit("root")
+	git("checkout", "-qb", "topic")
+	old := commit("old branch")
+	git("checkout", "-q", "main")
+	base := commit("unrelated main change")
+	git("update-ref", "refs/remotes/origin/main", base)
+	head := commit("replacement")
+	for before, want := range map[string]string{
+		old: base, strings.Repeat("0", 40): base, strings.Repeat("a", 40): base, root: root,
+	} {
+		if got, err := pushBase(before, head); err != nil || got != want {
+			t.Fatalf("%s: got %s, %v; want %s", before, got, err, want)
+		}
+	}
+	t.Setenv("GITHUB_REF", "refs/heads/main")
+	if _, err := pushBase(old, head); err == nil {
+		t.Fatal("rewritten main must not validate an empty range")
 	}
 }
 
