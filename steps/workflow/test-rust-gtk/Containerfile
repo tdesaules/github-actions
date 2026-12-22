@@ -15,6 +15,16 @@ FROM quay.io/fedora/fedora:44 AS final
 # hadolint ignore=DL3041
 RUN dnf install -y --setopt=install_weak_deps=False rust-1.100.1-1.fc44 cargo-1.100.1-1.fc44 gcc gtk4-devel pkgconf-pkg-config nodejs22 nodejs22-bin nodejs22-npm nodejs22-npm-bin python3 python3-pyyaml git ca-certificates desktop-file-utils poppler-utils ImageMagick LibRaw xorg-x11-server-Xvfb xorg-x11-xauth xdotool weston dbus-daemon mesa-dri-drivers google-noto-sans-fonts \
     && dnf clean all
+# Fedora 44 npm bundles cross-spawn 7.0.6. Keep the patched dependency tree private to npm.
+COPY shared/rustgtk/npm-patch/ /tmp/npm-patch/
+RUN target=/usr/lib/node_modules_22/npm/node_modules/cross-spawn \
+    && test -f "$target/package.json" \
+    && npm ci --prefix /tmp/npm-patch --cache /tmp/npm-cache --ignore-scripts --no-audit --no-fund \
+    && rm -rf "$target" \
+    && mv /tmp/npm-patch/node_modules/cross-spawn "$target" \
+    && mv /tmp/npm-patch/node_modules "$target/node_modules" \
+    && node -e 'const spawn=require(process.argv[1]); process.exit(spawn.sync(process.execPath,["--version"]).status ?? 1)' "$target" \
+    && rm -rf /tmp/npm-patch /tmp/npm-cache
 COPY --from=build /entrypoint /entrypoint
 COPY LICENSE /usr/share/licenses/github-actions/LICENSE
 ENV PYTHONDONTWRITEBYTECODE=1
