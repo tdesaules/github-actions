@@ -81,12 +81,16 @@ if [[ $guest == . ]]; then
     # Failure to extract this scan-only copy is advisory.
     source=dir:guest-scan
     # Gondolin adds tools outside the minirootfs APK inventory.
-    if mkdir guest-scan && debugfs -R 'rdump / guest-scan' "$GUEST_DIR/rootfs.ext4" &&
+    # Rootless rdump cannot restore root ownership. Keep that per-file noise
+    # out of the runner log; fail the inventory on actual extraction errors.
+    if mkdir guest-scan && debugfs -R 'rdump / guest-scan' "$GUEST_DIR/rootfs.ext4" 2>"$tmp/rdump.log" &&
+        ! grep -Evq '^(debugfs |rdump: Operation not permitted while changing ownership of )' "$tmp/rdump.log" &&
         [[ -s guest-scan/lib/apk/db/installed && -s guest-scan/usr/bin/git ]]; then
         echo 'Extracted the guest filesystem for Syft'
     else
         source=dir:missing-guest-inventory
         echo '::warning::Guest package inventory unavailable'
+        grep -Ev '^(debugfs |rdump: Operation not permitted while changing ownership of )' "$tmp/rdump.log" | head -5 || true
     fi
 fi
 jq -n --arg name "${GITHUB_REPOSITORY#*/}" --arg sha "$GITHUB_SHA" --arg version "$GITHUB_REF_NAME" \

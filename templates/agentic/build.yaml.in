@@ -53,7 +53,7 @@ runs:
       output: .build/fixture.oci.tar
   - name: Boot both archives and exercise Pi delegation
     id: kvm
-    uses: tdesaules/github-actions/steps/workflow/test-build-artifact/kvm@efd142bd69aa641e208fdb5f8ad7f33306bf20e0
+    uses: tdesaules/github-actions/steps/workflow/test-build-artifact/kvm@CATALOG_SHA
     with:
       candidate-sha256: ${{ steps.build.outputs.archive-sha256 }}
       fixture-sha256: ${{ steps.fixture.outputs.archive-sha256 }}
