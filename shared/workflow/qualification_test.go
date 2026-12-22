@@ -2,6 +2,7 @@ package workflow
 
 import (
 	"os"
+	"strings"
 	"testing"
 
 	"go.yaml.in/yaml/v3"
@@ -16,68 +17,77 @@ func sourceGraph(name string) ([]byte, error) {
 }
 
 func TestEntryWorkflowRouting(t *testing.T) {
+	type step struct {
+		Uses, If string
+		With     map[string]string
+	}
 	type job struct {
-		Uses        string            `yaml:"uses"`
-		With        map[string]string `yaml:"with"`
-		Permissions map[string]string `yaml:"permissions"`
-		Steps       []struct {
-			Name string            `yaml:"name"`
-			Uses string            `yaml:"uses"`
-			With map[string]string `yaml:"with"`
-		} `yaml:"steps"`
+		If          string
+		Steps       []step
+		Permissions map[string]string
 	}
 	type document struct {
-		On   map[string]any `yaml:"on"`
-		Jobs map[string]job `yaml:"jobs"`
+		On    map[string]any `yaml:"on"`
+		Title string         `yaml:"run-name"`
+		Jobs  map[string]job
 	}
-	read := func(name string) document {
+	read := func(path string, value any) {
 		t.Helper()
-		data, err := sourceGraph(name + ".yml")
+		data, err := os.ReadFile("../../" + path)
 		if err != nil {
 			t.Fatal(err)
 		}
-		var doc document
-		if err := yaml.Unmarshal(data, &doc); err != nil {
+		if err := yaml.Unmarshal(data, value); err != nil {
 			t.Fatal(err)
 		}
-		return doc
 	}
-	main := read("main")
-	push := main.On["push"].(map[string]any)
-	if len(main.On) != 1 || push["branches"] == nil || push["tags"] != nil || main.Jobs["pipeline"].With["mode"] != "development" {
-		t.Fatal("main must route only branch pushes to development")
+	entry := func(name string) document {
+		t.Helper()
+		var d document
+		read(".github/workflows/"+name+".yaml", &d)
+		if d.Title != "(${{ github.ref_type }}/${{ github.ref_name }}): ${{ github.workflow }}" {
+			t.Fatalf("%s: unexpected run title", name)
+		}
+		for id, j := range d.Jobs {
+			if len(j.Steps) != 1 || !strings.HasPrefix(j.Steps[0].Uses, "tdesaules/github-actions/composites/catalog/") {
+				t.Fatalf("%s/%s: expected one catalog composite", name, id)
+			}
+		}
+		return d
 	}
-	if main.Jobs["pipeline"].Permissions["contents"] != "write" {
-		t.Fatal("the caller must permit nested release writes even when release is skipped")
+	dev := entry("development")
+	push, _ := dev.On["push"].(map[string]any)
+	if len(dev.On) != 1 || push["branches"] == nil || push["tags"] == nil {
+		t.Fatal("development must own branch and tag pushes only")
 	}
-	release := read("release")
-	push = release.On["push"].(map[string]any)
-	if len(release.On) != 2 || push["tags"] == nil || push["branches"] != nil || release.On["workflow_dispatch"] == nil {
-		t.Fatal("release must own tags and manual preparation")
+	for _, id := range []string{"publish", "release"} {
+		if !strings.Contains(dev.Jobs[id].If, "github.ref_type == 'tag'") {
+			t.Fatalf("%s must require a tag", id)
+		}
 	}
-	maintenance := read("maintenance")
+	if dev.Jobs["release"].Permissions["contents"] != "write" {
+		t.Fatal("release needs contents write")
+	}
+	release := entry("release")
+	if len(release.On) != 1 || release.On["workflow_dispatch"] == nil || !strings.Contains(release.Jobs["release-prepare"].If, "github.ref == 'refs/heads/main'") {
+		t.Fatal("manual preparation must be restricted to main")
+	}
+	maintenance := entry("maintenance")
 	if len(maintenance.On) != 2 || maintenance.On["schedule"] == nil || maintenance.On["workflow_dispatch"] == nil || len(maintenance.Jobs) != 1 {
 		t.Fatal("maintenance must be independent and manually callable")
 	}
-	foundPolicy, foundRenovate := false, false
-	for _, step := range maintenance.Jobs["maintenance"].Steps {
-		if step.Name == "Validate maintenance ref" {
-			foundPolicy = step.Uses == "./workflow/get-image-matrix" && step.With["event"] == "maintenance"
+	var action struct{ Runs struct{ Steps []step } }
+	read("composites/catalog/maintenance/action.yml", &action)
+	policy, renovate := false, false
+	for _, s := range action.Runs.Steps {
+		if strings.Contains(s.Uses, "/steps/workflow/get-image-matrix@") && s.With["event"] == "maintenance" {
+			policy = true
 		}
-		if step.Uses == "./maintenance/update-dependencies" {
-			foundRenovate = step.With["dry-run"] == "false"
+		if strings.Contains(s.Uses, "/steps/maintenance/update-dependencies@") {
+			renovate = policy && s.With["dry-run"] == "false" && strings.Contains(s.If, "steps.policy.outcome == 'success'")
 		}
 	}
-	if !foundPolicy || !foundRenovate {
-		t.Fatal("maintenance needs explicit ref validation and real Renovate execution")
-	}
-	parent := read("catalog")
-	if parent.Jobs["images"].Uses != "./.github/workflows/image.yml" {
-		t.Fatal("parent must delegate image chains to the reusable workflow")
-	}
-	for _, doc := range []document{main, release, maintenance, parent} {
-		if doc.On["pull_request"] != nil {
-			t.Fatal("PR execution was not requested")
-		}
+	if !renovate {
+		t.Fatal("maintenance must validate the ref before running Renovate")
 	}
 }
