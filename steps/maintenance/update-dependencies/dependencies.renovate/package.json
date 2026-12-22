@@ -6,6 +6,7 @@
     "renovate": "44.181.6"
   },
   "overrides": {
-    "undici": "8.12.2"
+    "undici": "8.12.2",
+    "cross-spawn": "7.1.0"
   }
 }
