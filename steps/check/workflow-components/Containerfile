@@ -1,5 +1,5 @@
-FROM docker.io/library/alpine:3.23@sha256:f3d55900449227ae9e237ede521e7b665d53a253b42065ba90b9db9275e198ad AS build
-RUN apk add --no-cache go=1.25.10-r0
+FROM docker.io/library/alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS build
+RUN apk add --no-cache go=1.26.12-r0
 WORKDIR /src
 COPY steps/check/workflow-components/main.go ./
 RUN go mod init components && go get go.yaml.in/yaml/v3@v3.0.5
