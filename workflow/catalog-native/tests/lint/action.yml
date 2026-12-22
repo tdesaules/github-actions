@@ -31,6 +31,15 @@ runs:
   - name: Test lint/chezmoi
     uses: ./steps/lint/chezmoi/tests
     if: fromJSON(inputs.row).image == 'lint-chezmoi'
+  - name: Test lint/go
+    uses: ./steps/lint/go/tests
+    if: fromJSON(inputs.row).image == 'lint-go'
+  - name: Test lint/json
+    uses: ./steps/lint/json/tests
+    if: fromJSON(inputs.row).image == 'lint-json'
+  - name: Test lint/python
+    uses: ./steps/lint/python/tests
+    if: fromJSON(inputs.row).image == 'lint-python'
   - name: Test lint/renovate
     uses: ./steps/lint/renovate/tests
     if: fromJSON(inputs.row).image == 'lint-renovate'
