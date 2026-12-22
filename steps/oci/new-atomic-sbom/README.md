@@ -114,11 +114,8 @@ product's functionality, not whether its subject has vulnerabilities.
 - Go build RPM: `golang-1.27.5-2.fc45`, available for x86_64 and aarch64.
 - Skopeo, umoci, RPM and trust roots retain Fedora's runtime dependency closure.
   Availability was checked for both native architectures.
-- Static Syft **1.54.1** and its Apache-2.0 license are copied from catalog 1.7.3's
-  native-qualified scratch runtime:
-  `ghcr.io/tdesaules/github-actions/oci-new-sbom@sha256:803dcae4aec52c76bfb3da34106339a660b98f2e018fe35e8d3dffe9c2a4e353`.
-  The donor's build source is `shared/runtime/compile-syft.sh` at
-  `45c9ce9160b50d49a7167543f2286e000656e565`.
+- Static Syft and its Apache-2.0 license come from the same verified source
+  and dependency overrides as the other scanners (`shared/runtime/compile-syft.sh`).
 
 The prior full-rootfs proof, preserved under
 `/tmp/opencode/sbom-memory-review/ROOTFS_REPORT.md`, matched all 7,999 filesystem
