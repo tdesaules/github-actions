@@ -81,7 +81,7 @@ func run() error {
 		return fmt.Errorf("no arguments accepted")
 	}
 	files := []string{}
-	for _, pattern := range []string{"oci/*/Containerfile", "check/*/Containerfile", "lint/*/Containerfile", "workflow/*/Containerfile", "maintenance/*/Containerfile", "shared/runtime/compile-*.sh"} {
+	for _, pattern := range []string{"steps/*/*/Containerfile", "shared/runtime/compile-*.sh"} {
 		paths, err := filepath.Glob(pattern)
 		if err != nil {
 			return err
