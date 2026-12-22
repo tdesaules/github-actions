@@ -21,7 +21,7 @@ var shellFragment = regexp.MustCompile(`(?m)^# shellcheck shell=(sh|bash|dash|ks
 
 func classify(paths, tracked []string, full bool) map[string][]string {
 	result := map[string][]string{}
-	for _, name := range []string{"actionlint", "hadolint", "shellcheck", "yaml", "toml", "markdownlint", "lychee", "action-metadata"} {
+	for _, name := range []string{"actionlint", "hadolint", "shellcheck", "yaml", "toml", "markdownlint", "lychee", "action-metadata", "gofmt", "ruff", "json", "renovate"} {
 		result[name] = []string{}
 	}
 	changed := map[string]bool{}
@@ -29,6 +29,7 @@ func classify(paths, tracked []string, full bool) map[string][]string {
 		changed[p] = true
 	}
 	configs := map[string][]string{"markdownlint": {".markdownlint.json"}, "lychee": {"lychee.toml"}, "hadolint": {".hadolint.yaml", ".hadolint.yml"}, "shellcheck": {".shellcheckrc"}}
+	configs["ruff"] = []string{"ruff.toml", ".ruff.toml", "pyproject.toml"}
 	sort.Strings(tracked)
 	for _, p := range tracked {
 		info, err := os.Stat(p)
@@ -38,6 +39,15 @@ func classify(paths, tracked []string, full bool) map[string][]string {
 		name, ext := filepath.Base(p), strings.ToLower(filepath.Ext(p))
 		kinds := []string{}
 		switch ext {
+		case ".go":
+			kinds = append(kinds, "gofmt")
+		case ".py", ".pyi":
+			kinds = append(kinds, "ruff")
+		case ".json":
+			kinds = append(kinds, "json")
+			if p == "renovate.json" {
+				kinds = append(kinds, "renovate")
+			}
 		case ".yml", ".yaml":
 			chart, _, inside := strings.Cut(p, "/templates/")
 			_, chartErr := os.Stat(filepath.Join(chart, "Chart.yaml"))

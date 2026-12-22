@@ -14,7 +14,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: check
-      uses: tdesaules/github-actions/composites/catalog/check@9b90a348b13892db11e70082b27cf7e1906bc0de
+      uses: tdesaules/github-actions/composites/catalog/check@d46b6d65bfac44dffde7d76e2f21644210f985e9
       with:
         mode: prepare
       id: plan
@@ -40,7 +40,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -69,7 +69,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -95,7 +95,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -121,7 +121,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -147,7 +147,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -173,7 +173,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -199,7 +199,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -225,7 +225,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -251,7 +251,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -277,7 +277,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -303,7 +303,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -329,7 +329,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -355,7 +355,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -381,7 +381,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -407,7 +407,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -433,7 +433,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -459,7 +459,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -485,7 +485,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -511,7 +511,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -537,7 +537,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -563,7 +563,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -589,7 +589,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -615,7 +615,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -641,7 +641,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -667,7 +667,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -689,11 +689,37 @@ jobs:
       packages: read
     env:
       VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-lint-go:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
+      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      with:
+        mode: prepare
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-lint-go (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-lint-go'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-lint-go'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
   step-lint-json:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -719,7 +745,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -745,7 +771,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -771,7 +797,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -797,7 +823,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -823,7 +849,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -849,7 +875,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -875,7 +901,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -901,7 +927,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -927,7 +953,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -953,7 +979,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -979,7 +1005,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -1005,7 +1031,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -1031,7 +1057,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -1057,7 +1083,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -1083,7 +1109,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -1109,7 +1135,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -1135,7 +1161,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -1163,7 +1189,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -1189,7 +1215,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -1217,7 +1243,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -1243,7 +1269,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -1269,7 +1295,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -1295,7 +1321,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -1321,7 +1347,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -1349,7 +1375,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -1375,7 +1401,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -1403,7 +1429,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -1429,7 +1455,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -1455,7 +1481,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -1481,7 +1507,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -1507,7 +1533,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -1533,7 +1559,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -1559,7 +1585,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -1585,7 +1611,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -1611,7 +1637,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -1637,7 +1663,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -1663,7 +1689,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -1689,7 +1715,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -1715,7 +1741,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -1741,7 +1767,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -1767,7 +1793,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -1793,7 +1819,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -1819,7 +1845,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -1845,7 +1871,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -1871,7 +1897,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -1897,7 +1923,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -1923,7 +1949,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -1949,7 +1975,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -1975,7 +2001,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -2001,7 +2027,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -2027,7 +2053,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -2053,7 +2079,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -2079,7 +2105,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -2105,7 +2131,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -2131,7 +2157,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -2157,7 +2183,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -2183,7 +2209,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -2209,7 +2235,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -2235,7 +2261,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -2261,7 +2287,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -2287,7 +2313,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -2313,7 +2339,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -2339,7 +2365,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -2365,7 +2391,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -2393,7 +2419,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -2419,7 +2445,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -2445,7 +2471,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -2471,7 +2497,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -2497,7 +2523,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -2523,7 +2549,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -2549,7 +2575,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -2575,7 +2601,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -2601,7 +2627,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -2627,7 +2653,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -2653,7 +2679,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -2679,7 +2705,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -2705,7 +2731,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -2731,7 +2757,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -2757,7 +2783,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -2783,7 +2809,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -2809,7 +2835,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -2835,7 +2861,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -2861,7 +2887,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -2887,7 +2913,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -2913,7 +2939,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -2939,7 +2965,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -2965,7 +2991,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -2991,7 +3017,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -3017,7 +3043,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -3043,7 +3069,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -3069,7 +3095,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -3095,7 +3121,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -3121,7 +3147,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -3147,7 +3173,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -3173,7 +3199,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -3199,7 +3225,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -3227,7 +3253,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -3253,7 +3279,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -3279,7 +3305,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -3305,7 +3331,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -3331,7 +3357,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -3357,7 +3383,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -3383,7 +3409,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
     steps:
-    - name: oci
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
       uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
       with:
         mode: prepare
@@ -3444,6 +3470,7 @@ jobs:
     - step-git-prepare-agentic
     - step-git-push-release
     - step-lint-chezmoi
+    - step-lint-go
     - step-lint-json
     - step-lint-python
     - step-lint-renovate
@@ -3598,6 +3625,7 @@ jobs:
     - step-git-prepare-agentic
     - step-git-push-release
     - step-lint-chezmoi
+    - step-lint-go
     - step-lint-json
     - step-lint-python
     - step-lint-renovate

@@ -33,7 +33,8 @@ def parse(text):
             current.append(line)
         else:
             context.append(line)
-    normalize = lambda rows: '\n'.join(line.rstrip() for line in rows if line.strip() and not line.lstrip().startswith('#'))
+    def normalize(rows):
+        return '\n'.join(line.rstrip() for line in rows if line.strip() and not line.lstrip().startswith('#'))
     globals_ = []
     keep = False
     for line in lines[:lines.index('jobs:')]:

@@ -3,9 +3,10 @@ from pathlib import Path
 import sys
 import unittest
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / 'scripts'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'scripts'))
 import ci
+
+ROOT = Path(__file__).resolve().parents[2]
 
 
 class StepCatalog(unittest.TestCase):

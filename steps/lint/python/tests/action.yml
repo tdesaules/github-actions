@@ -1,0 +1,20 @@
+name: Test python
+description: Exercise valid and rejected files in the native candidate
+runs:
+  using: composite
+  steps:
+  - name: Check tracked python source
+    uses: ./.candidate-actions/steps/lint/python
+    with:
+      files: '["scripts/ci.py"]'
+  - name: Reject invalid input
+    uses: ./.candidate-actions/steps/lint/python
+    with:
+      files: '["../outside.py"]'
+    id: reject-python
+    continue-on-error: true
+  - name: Verify rejection
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["reject-python"]'

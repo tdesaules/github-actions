@@ -1,0 +1,11 @@
+name: lint-go
+description: Check the formatting of selected Go files without rewriting them
+inputs:
+  files:
+    description: Literal JSON list of Go source paths
+    required: true
+runs:
+  using: docker
+  image: Containerfile
+  env:
+    FILES: ${{ inputs.files }}

@@ -4,6 +4,9 @@
   "dependencyDashboard": true,
   "automerge": false,
   "platformCommit": "disabled",
+  "semanticCommits": "enabled",
+  "semanticCommitScope": "deps",
+  "commitBody": "Keep dependencies on supported upstream revisions so builds receive maintenance and security fixes.",
   "logLevelRemap": [
     {
       "matchMessage": "/Caught error setting branch status - aborting/",
@@ -16,6 +19,18 @@
   ],
   "packageRules": [
     {
+      "description": "Shared base updates span multiple image owners",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["docker.io/library/alpine", "docker.io/library/golang", "docker.io/library/ubuntu", "docker.io/library/docker", "alpine", "golang", "ubuntu", "docker"],
+      "semanticCommitScope": "catalog"
+    },
+    {
+      "description": "The maintenance image owns its npm runtime and lockfiles",
+      "matchManagers": ["npm"],
+      "matchFileNames": ["steps/maintenance/update-dependencies/**"],
+      "semanticCommitScope": "step-maintenance-update-dependencies"
+    },
+    {
       "description": "Keep catalog builds on Fedora 45; upstream digest retention is not guaranteed",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["quay.io/fedora/fedora", "quay.io/fedora/fedora-minimal"],
@@ -26,7 +41,7 @@
       "description": "Preserve the Fedora 44 ABI of the Rust/GTK consumer runtime stages",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["quay.io/fedora/fedora"],
-      "matchFileNames": ["lint/rust/Containerfile", "workflow/new-rust-binary/Containerfile", "workflow/new-binary-archive/Containerfile", "workflow/test-rust/Containerfile", "lint/rust-gtk/Containerfile", "workflow/build-rust-gtk/Containerfile", "workflow/test-rust-gtk/Containerfile"],
+      "matchFileNames": ["steps/lint/rust/Containerfile", "steps/workflow/new-rust-binary/Containerfile", "steps/workflow/new-binary-archive/Containerfile", "steps/workflow/test-rust/Containerfile", "steps/lint/rust-gtk/Containerfile", "steps/workflow/build-rust-gtk/Containerfile", "steps/workflow/test-rust-gtk/Containerfile"],
       "matchCurrentValue": "44",
       "allowedVersions": "/^44$/"
     },
@@ -41,7 +56,7 @@
   "customManagers": [
     {
       "customType": "regex",
-      "managerFilePatterns": ["/^(oci|security|check|lint|workflow|maintenance)/.*Containerfile$/", "/^shared/runtime/compile-[a-z]+\\.sh$/"],
+      "managerFilePatterns": ["/^steps/[^/]+/[^/]+/Containerfile$/", "/^shared/runtime/compile-[a-z]+\\.sh$/"],
       "matchStrings": ["(?<depName>(?:github\\.com|golang\\.org|google\\.golang\\.org|go\\.podman\\.io|go\\.opentelemetry\\.io)/[a-zA-Z0-9_./-]+)@(?<currentValue>v[0-9][a-zA-Z0-9.+-]*)"],
       "datasourceTemplate": "go"
     }

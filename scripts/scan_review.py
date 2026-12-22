@@ -1,5 +1,4 @@
 """Apply reviewed advisories only with symbol or exact patched-file evidence."""
-import json
 from pathlib import PurePosixPath
 
 

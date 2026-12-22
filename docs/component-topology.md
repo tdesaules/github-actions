@@ -1,31 +1,28 @@
-# Component pipeline rollout
+# Catalog activation
 
-The initial push qualifies the controllers with the existing graph. Do not
-rename workflows or move image owners before a catalog release has published
-the new selector, validators, packagers, publisher and finalizer. A SHA
-containing new Go files can still point at an earlier Docker image.
+The three entry workflows are maintained directly. `templates/catalog/` keeps
+only the catalog, image and maintenance graphs still consumed by compatibility
+checks and the qualification baseline. The former branch and release wrappers
+and the one-time directory migration are retired. Do not regenerate the live
+workflows from historical graphs.
 
 ## Activation order
 
-1. Push the controller commits, wait for branch CI, then dispatch the existing
-   `release` on main. Wait for the tag run and verify release assets.
-2. Fast-forward to that release on a clean main checkout with full history.
-   Run `uv run scripts/test-catalog-topology.py` to rehearse in an isolated
-   repository. This test never pushes or publishes.
-3. Run `uv run scripts/catalog_topology.py interfaces`. It verifies published
-   indexes via ORAS and prepares the public step paths and version policies.
-   Inspect and commit this unit with scope `catalog` and a reason body.
-4. Run `uv run scripts/catalog_topology.py composites`. Review and commit the
-   job contracts as a separate unit. They reference the interface commit.
-5. Run `uv run scripts/catalog_topology.py workflows`. Commit the relocation
-   and three entry workflows together. It preserves legacy `action.yml` paths,
-   rewrites root build inputs, and moves the previous workflow sources to
-   `templates/catalog/` outside workflow discovery. These files are input to
-   the renderer and qualification dependency tests, not runnable entrypoints.
-6. Run `task test-repository`, metadata checks and Actionlint. Push the three
-   commits together without squashing. Check the actual branch plan before a
-   manual release. Verify the signed assets, OCI references and maintenance
-   separately on GitHub. Never promote local smoke-test artifacts.
+1. Commit new step sources and explicit component jobs first. An unpublished
+   owner may use its own `Containerfile` only during bootstrap. For hosted
+   suites follow [native qualification](../workflow/catalog-native/README.md).
+   Run `uv run scripts/test-catalog-topology.py` in a committed checkout.
+2. After branch qualification, prepare a release. Verify the tag run and its
+   published native pairs, then fast-forward to that clean release revision.
+3. Run `uv run scripts/catalog_topology.py controls`. It checks published
+   indexes before updating catalog check, maintenance and lint. Review and
+   commit each composite separately. The JSON, Ruff, Go and Renovate routes
+   require the updated changed-file selector and published Go formatter.
+4. From the committed composites run `uv run scripts/catalog_topology.py callers`.
+   Review the limited pin changes in all three entrypoints, run Actionlint,
+   metadata checks and `task test-repository`, then commit the workflow pins.
+   Keep the intervening commits reachable. Verify the nested actions in hosted
+   logs; a successful outer job does not prove a conditional step ran.
 
 ## Execution
 

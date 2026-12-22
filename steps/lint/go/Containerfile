@@ -1,0 +1,16 @@
+FROM quay.io/fedora/fedora:45 AS build
+# hadolint ignore=DL3041
+RUN dnf install -y golang-1.27.5-2.fc45 && dnf clean all
+WORKDIR /src
+COPY steps/lint/go/main.go ./
+RUN CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o /entrypoint main.go
+RUN mkdir -p /runtime/tmp && chmod 1777 /runtime/tmp
+
+FROM scratch AS final
+COPY --from=build /runtime/ /
+COPY --from=build /entrypoint /entrypoint
+COPY LICENSE /usr/share/licenses/github-actions/LICENSE
+WORKDIR /github/workspace
+USER 65532:65532
+ENTRYPOINT ["/entrypoint"]
+LABEL org.opencontainers.image.title="lint-go" org.opencontainers.image.source="https://github.com/tdesaules/github-actions" org.opencontainers.image.licenses="GPL-3.0-only"

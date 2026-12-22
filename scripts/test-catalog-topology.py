@@ -2,7 +2,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["PyYAML==6.0.3", "git-cliff==2.14.2"]
 # ///
-"""Exercise the future graph with isolated Git refs, without publishing anything."""
+"""Exercise the explicit graph with isolated Git refs, without publishing anything."""
 import json
 import os
 from pathlib import Path
@@ -48,15 +48,8 @@ def exercise():
         run("git", "remote", "remove", "origin")
         run("git", "config", "user.name", "Fixture")
         run("git", "config", "user.email", "fixture@example.org")
-        if not Path(".github/workflows/development.yaml").exists():
-            # Only the actual rollout requires a released selector. Never
-            # substitute fixture IDs in the checkout used by GitHub.
-            run("uv", "run", "--with", "PyYAML==6.0.3", "python", "-c",
-                "import sys; sys.path.insert(0,'scripts'); import catalog_topology as t; t.interfaces()")
-            commit("feat(catalog): introduce interfaces")
-            for phase in ("composites", "workflows"):
-                run("uv", "run", "scripts/catalog_topology.py", phase)
-                commit("feat(catalog): activate " + phase)
+        run("uv", "run", "scripts/catalog_topology.py", "native")
+        assert not run("git", "status", "--porcelain"), "stale native suite routing"
         workflows = Path(".github/workflows")
         assert {p.name for p in workflows.iterdir()} == {"development.yaml", "release.yaml", "maintenance.yaml"}
         graph = yaml.safe_load((workflows / "development.yaml").read_text())["jobs"]
@@ -66,7 +59,15 @@ def exercise():
         assert len(portable) == len(list(Path("composites").rglob("action.yml")))
         assert all(len(job["steps"]) == 1 for job in graph.values())
         assert all("strategy" not in graph[k] for k in portable)
-        run("uv", "run", "--with", "PyYAML==6.0.3", "python", "scripts/validate-actions.py")
+        # Render the pending control changes in memory, never execute a source
+        # action through a public composite or commit the rehearsal pins.
+        revision = run("git", "rev-parse", "HEAD")
+        rendered = topology.controls(revision)
+        lint = yaml.safe_load(rendered[root / "composites/catalog/lint/action.yml"])
+        for key, step in topology.LINTERS.items():
+            matches = [s for s in lint["runs"]["steps"] if s["uses"].endswith("/steps/" + step + "@" + revision)]
+            assert len(matches) == 1 and f".{key}[0] != null" in matches[0]["if"]
+        run("uv", "run", "--with", "PyYAML==6.0.3", "python", "scripts/validate-actions.py", ALLOW_SOURCE_ACTIONS="true")
         if shutil.which("task"):
             subprocess.run(["task", "test-repository"], check=True)
         Path(".build").mkdir(exist_ok=True)
