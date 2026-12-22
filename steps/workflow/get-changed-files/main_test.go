@@ -9,6 +9,24 @@ import (
 	"testing"
 )
 
+func TestCatalogLintSelection(t *testing.T) {
+	t.Chdir(t.TempDir())
+	paths := []string{"main.go", "with spaces.py", "sample.json", "renovate.json"}
+	for _, path := range paths {
+		if err := os.WriteFile(path, nil, 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	diff := classify([]string{"ruff.toml", "sample.json", "deleted.go"}, paths, false)
+	if len(diff["gofmt"])+len(diff["renovate"]) != 0 || !reflect.DeepEqual(diff["ruff"], []string{"with spaces.py"}) || len(diff["json"]) != 1 {
+		t.Fatal(diff)
+	}
+	all := classify(nil, paths, true)
+	if len(all["gofmt"]) != 1 || len(all["json"]) != 2 || len(all["renovate"]) != 1 {
+		t.Fatal(all)
+	}
+}
+
 func TestForcePushBaseRecovery(t *testing.T) {
 	root := t.TempDir()
 	git := func(directory string, args ...string) string {
