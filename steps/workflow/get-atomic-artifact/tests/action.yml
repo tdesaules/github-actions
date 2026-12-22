@@ -35,6 +35,10 @@ runs:
   - name: Download selected current-run fixture by immutable artifact ID
     uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
     with:
+      # Use the same REST inventory as the selector, not a second runner-side listing.
+      github-token: ${{ github.token }}
+      repository: ${{ github.repository }}
+      run-id: ${{ github.run_id }}
       artifact-ids: ${{ steps.atomic-artifact-selected.outputs.artifact-id }}
       path: .build/atomic-selected-artifact
   - name: Reject missing current-run artifact token without contacting GitHub
