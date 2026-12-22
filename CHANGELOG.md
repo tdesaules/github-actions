@@ -1,50 +1,18 @@
 # Changelog
 
-## 1.17.0
+## 1.17.1
 
 ### Components
 
-- **composites/agentic/release-prepare** new → 1.0.0
-- **composites/catalog/oci** 1.0.0 → 1.1.0
-- **steps/check/test-action-metadata** 1.0.0 → 1.0.1
-- **steps/check/test-atomic-image** 1.0.0 → 1.0.1
-- **steps/check/test-atomic-iso** 1.0.0 → 1.0.1
-- **steps/check/test-atomic-release** 1.0.0 → 1.0.1
-- **steps/check/test-catalog** 1.0.0 → 1.0.1
-- **steps/maintenance/new-catalog-sboms** 1.0.0 → 1.0.1
-- **steps/maintenance/test-catalog-vulnerabilities** 1.0.0 → 1.0.1
-- **steps/oci/get-artifact** 1.0.0 → 1.0.1
-- **steps/oci/get-image-platforms** 1.0.0 → 1.0.1
-- **steps/oci/new-atomic-sbom** 1.0.0 → 1.0.1
-- **steps/oci/publish-artifact** 1.0.0 → 1.0.1
-- **steps/workflow/build-atomic-image** 1.0.0 → 1.0.1
-- **steps/workflow/build-atomic-iso** 1.0.0 → 1.0.1
-- **steps/workflow/complete-release** 1.0.0 → 1.0.1
-- **steps/workflow/get-atomic-artifact** 1.0.0 → 1.0.1
-- **steps/workflow/get-image-matrix** 1.0.0 → 1.1.0
-- **steps/workflow/new-build-receipt** 1.0.0 → 1.0.1
-- **steps/workflow/new-catalog-signatures** 1.0.0 → 1.0.1
-- **steps/workflow/new-github-release** 1.0.0 → 1.0.1
-- **steps/workflow/new-publication-plan** 1.0.0 → 1.0.1
-- **steps/workflow/new-registry-fixtures** 1.0.0 → 1.0.1
-- **steps/workflow/new-release-plan** 1.0.0 → 1.0.1
-- **steps/workflow/new-vulnerability-review** 1.0.0 → 1.0.1
-- **steps/workflow/plan-atomic-release** 1.0.0 → 1.0.1
-- **steps/workflow/prepare-atomic-release** 1.0.0 → 1.0.1
-- **steps/workflow/publish-atomic-release** 1.0.0 → 1.0.1
-- **steps/workflow/publish-catalog-images** 1.0.0 → 1.0.1
-- **steps/workflow/render-bluebuild** 1.0.0 → 1.0.1
-- **steps/workflow/summarize-signatures** 1.0.0 → 1.0.1
-- **steps/workflow/test-artifact-source** 1.0.0 → 1.0.1
-- **steps/workflow/test-build-artifact** 1.0.0 → 1.0.1
-- **steps/workflow/test-candidate-runtime** 1.0.0 → 1.0.1
-- **steps/workflow/test-catalog-publication** 1.0.0 → 1.0.1
-- **steps/workflow/test-catalog-signatures** 1.0.0 → 1.0.1
-- **steps/workflow/test-index-result** 1.0.0 → 1.0.1
-- **steps/workflow/test-reviewed-vulnerabilities** 1.0.0 → 1.0.1
-- **steps/workflow/test-step-outcomes** 1.0.0 → 1.0.1
+- **composites/catalog/check** 1.0.0 → 1.0.1
 
 ### Changes
+
+- select native suite dependencies (9b90a34)
+
+- use the suite-aware check in both workflows (9a86d10)
+
+## 1.17.0
 
 - track native suite dependencies (752ac66)
 
