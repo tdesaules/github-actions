@@ -89,10 +89,10 @@ if [[ $guest == . ]]; then
         echo '::warning::Guest package inventory unavailable'
     fi
 fi
-jq -n --arg name "${GITHUB_REPOSITORY#*/}" --arg sha "$GITHUB_SHA" \
+jq -n --arg name "${GITHUB_REPOSITORY#*/}" --arg sha "$GITHUB_SHA" --arg version "$GITHUB_REF_NAME" \
     --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" --arg digest "$digest" \
     --arg fixture "$FIXTURE_SUM" --arg sum "$subject" --arg archive "$CANDIDATE_SUM" \
-    '{name:$name,source:$sha,run:$run,attempt:$attempt,arch:"amd64",tested:true,
+    '{name:$name,version:$version,source:$sha,run:$run,attempt:$attempt,arch:"amd64",tested:true,
       digest:$digest,fixture_sha256:$fixture,sha256:$sum,archive_sha256:$archive}' > qualified/receipt.json
 jq -n --arg name "${GITHUB_REPOSITORY#*/}" \
     '["runtime smoke","mission isolation and delegation"] +
