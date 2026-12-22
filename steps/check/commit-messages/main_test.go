@@ -39,6 +39,24 @@ func TestScope(t *testing.T) {
 	}
 }
 
+func TestAgenticOwnership(t *testing.T) {
+	for _, tt := range []struct {
+		product, scope string
+		files          []string
+		ok             bool
+	}{
+		{"agentic-runtime", "runtime", []string{"README.md", "runtime/pi"}, true},
+		{"agentic-runtime", "docs", []string{"README.md", "runtime/pi"}, false},
+		{"gondolin-image", "actions", []string{".github/workflows/development.yaml", "cliff.toml"}, true},
+		{"gondolin-image", "runtime", []string{"build.sh"}, false},
+		{"gondolin-image", "deps", []string{"development.json", "build.sh"}, false},
+	} {
+		if (agenticScope(tt.product, tt.scope, tt.files) == nil) != tt.ok {
+			t.Errorf("unexpected scope result: %+v", tt)
+		}
+	}
+}
+
 func TestCatalogOwnership(t *testing.T) {
 	t.Chdir(t.TempDir())
 	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)

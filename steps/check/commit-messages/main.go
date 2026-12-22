@@ -123,12 +123,65 @@ func check(sha, tag string) error {
 		if git("cat-file", "-t", ref) != "tag" || git("rev-parse", ref+"^{commit}") != sha {
 			return fmt.Errorf("release tag does not identify this commit")
 		}
+		if os.Getenv("AGENTIC_PRODUCT") != "" {
+			parent := git("rev-parse", sha+"^")
+			if git("rev-list", "--parents", "-1", sha) != sha+" "+parent ||
+				git("diff", "--name-only", parent, sha) != "CHANGELOG.md" ||
+				git("for-each-ref", "--format=%(contents:subject)", ref) != "Release "+v ||
+				strings.TrimSpace(git("for-each-ref", "--format=%(contents:body)", ref)) != "Source: "+parent ||
+				!strings.HasPrefix(git("show", sha+":CHANGELOG.md"), "# Changelog\n\n## "+v+"\n") ||
+				exec.Command("git", "merge-base", "--is-ancestor", sha, "refs/remotes/origin/main").Run() != nil {
+				return fmt.Errorf("release must be the annotated changelog commit on main")
+			}
+		}
 		return nil
+	}
+	if product := os.Getenv("AGENTIC_PRODUCT"); product != "" {
+		paths := strings.Split(git("diff-tree", "--root", "--no-commit-id", "--no-renames", "-r", "-z", "--name-only", sha), "\x00")
+		return agenticScope(product, scope, paths)
 	}
 	if os.Getenv("EXPLICIT_COMPONENTS") == "true" {
 		return catalogScope(sha, scope)
 	}
 	return validateScope(scope, affected(sha))
+}
+
+func agenticScope(product, scope string, paths []string) error {
+	owner := map[string]string{"agentic-runtime": "runtime", "gondolin-image": "guest"}[product]
+	if owner == "" {
+		return fmt.Errorf("unknown product %s", product)
+	}
+	matched, docs := false, false
+	for _, path := range paths {
+		var scopes string
+		switch {
+		case path == "":
+			continue
+		case strings.HasPrefix(path, ".github/workflows/"), path == "cliff.toml", path == "lychee.toml":
+			scopes = "ci actions"
+		case path == "README.md" || strings.HasSuffix(path, ".md"):
+			docs = true
+			continue
+		case strings.HasPrefix(path, "tests/") || path == "test.sh":
+			scopes = owner + " tests"
+		case path == "renovate.json":
+			scopes = owner + " deps ci"
+		case path == "Containerfile" || path == ".containerignore":
+			scopes = owner + " deps ci"
+		case path == "development.json" || path == "package.json" || path == "package-lock.json":
+			scopes = owner + " deps"
+		default:
+			scopes = owner
+		}
+		if !strings.Contains(" "+scopes+" ", " "+scope+" ") {
+			return fmt.Errorf("scope %q does not match %s", scope, path)
+		}
+		matched = true
+	}
+	if !matched && !(docs && (scope == "docs" || scope == "readme")) {
+		return fmt.Errorf("scope %q does not match %s paths", scope, product)
+	}
+	return nil
 }
 
 func catalogScope(sha, scope string) error {
@@ -177,16 +230,31 @@ func main() {
 	}
 	tag := os.Getenv("TAG")
 	head := git("rev-parse", "HEAD")
+	product := os.Getenv("AGENTIC_PRODUCT")
+	if product != "" {
+		if os.Getenv("GITHUB_REPOSITORY") != "tdesaules-agentic/"+product || head != os.Getenv("GITHUB_SHA") ||
+			os.Getenv("GITHUB_EVENT_NAME") != "push" ||
+			(tag != "" && os.Getenv("GITHUB_REF") != "refs/tags/"+tag) ||
+			(tag == "" && !strings.HasPrefix(os.Getenv("GITHUB_REF"), "refs/heads/")) {
+			log.Fatal("agentic push identity mismatch")
+		}
+	}
 	commits := []string{head}
 	if tag == "" {
 		base := os.Getenv("BEFORE")
+		if product != "" && objectID.MatchString(base) && strings.Trim(base, "0") == "" && os.Getenv("GITHUB_REF") != "refs/heads/main" {
+			base = git("merge-base", "origin/main", head)
+		}
 		if os.Getenv("EXPLICIT_COMPONENTS") == "true" && objectID.MatchString(base) && strings.Trim(base, "0") == "" {
 			base = git("merge-base", "origin/main", head)
 		}
-		if !objectID.MatchString(base) || len(base) != len(head) || strings.Trim(base, "0") == "" {
+		if product != "" && base == strings.Repeat("0", len(head)) {
+			commits = strings.Fields(git("rev-list", "--no-merges", head))
+		} else if !objectID.MatchString(base) || len(base) != len(head) || strings.Trim(base, "0") == "" {
 			log.Fatal("expected resolved base SHA for this checkout")
+		} else {
+			commits = strings.Fields(git("rev-list", "--no-merges", base+".."+head))
 		}
-		commits = strings.Fields(git("rev-list", "--no-merges", base+".."+head))
 	}
 	failed := 0
 	for _, sha := range commits {
