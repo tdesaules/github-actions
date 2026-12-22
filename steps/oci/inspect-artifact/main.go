@@ -13,6 +13,8 @@ import (
 	"sort"
 	"strings"
 	"time"
+
+	"github.com/tdesaules/github-actions/shared/agentic"
 )
 
 var client = &http.Client{Timeout: 30 * time.Second}
@@ -69,6 +71,22 @@ func validate(data []byte, name, v, checksum string) error {
 	}
 	return nil
 }
+func manifest(repo, v string) []byte {
+	b, _ := read("https://ghcr.io/token?service=ghcr.io&scope=repository:"+repo+":pull", "")
+	var auth struct{ Token string }
+	if json.Unmarshal(b, &auth) != nil || auth.Token == "" {
+		log.Fatal("missing registry token")
+	}
+	data, status := read("https://ghcr.io/v2/"+repo+"/manifests/"+v, auth.Token)
+	if status == 404 {
+		return nil
+	}
+	if len(data) == 0 {
+		log.Fatal("empty registry manifest")
+	}
+	return data
+}
+
 func resolve(name, v, checksum string) string {
 	repo := strings.ToLower(os.Getenv("GITHUB_REPOSITORY")) + "/" + name
 	if dir := os.Getenv("COMPOSITE_PATH"); dir != "" {
@@ -77,19 +95,44 @@ func resolve(name, v, checksum string) string {
 		}
 		repo = strings.ToLower(os.Getenv("GITHUB_REPOSITORY")) + "/" + dir
 	}
-	b, _ := read("https://ghcr.io/token?service=ghcr.io&scope=repository:"+repo+":pull", "")
-	var auth struct{ Token string }
-	if json.Unmarshal(b, &auth) != nil || auth.Token == "" {
-		log.Fatal("missing registry token")
-	}
-	data, status := read("https://ghcr.io/v2/"+repo+"/manifests/"+v, auth.Token)
-	if status == 404 {
+	data := manifest(repo, v)
+	if data == nil {
 		return ""
 	}
 	if e := validate(data, name, v, checksum); e != nil {
 		log.Fatal(e)
 	}
 	return fmt.Sprintf("ghcr.io/%s@sha256:%x", repo, sha256.Sum256(data))
+}
+func inspectAgentic() error {
+	r, err := agentic.Verify()
+	if err != nil {
+		return err
+	}
+	if os.Getenv("GH_TOKEN") == "" || r.Name != os.Getenv("AGENTIC_PRODUCT") {
+		return fmt.Errorf("requires repository token and matching product")
+	}
+	ref := ""
+	if data := manifest(os.Getenv("GITHUB_REPOSITORY"), r.Version); data != nil {
+		ref, err = r.CheckManifest(data)
+		if err != nil {
+			return err
+		}
+	}
+	if os.Getenv("REQUIRE_PUBLICATION") == "true" && (ref == "" || ref != os.Getenv("EXPECTED_REFERENCE")) {
+		return fmt.Errorf("published tag missing or moved")
+	}
+	files := "[]"
+	if r.Name == "gondolin-image" {
+		files = fmt.Sprintf(`[{"path":%q,"sha256":%q,"media_type":"application/zstd"}]`, agentic.GuestFile, r.SHA256)
+	}
+	out, err := os.OpenFile(os.Getenv("GITHUB_OUTPUT"), os.O_APPEND|os.O_WRONLY, 0600)
+	if err != nil {
+		return err
+	}
+	defer out.Close()
+	_, err = fmt.Fprintf(out, "existing=%s\nfiles=%s\n", ref, files)
+	return err
 }
 func parse(k string) map[string]string {
 	v := map[string]string{}
@@ -103,6 +146,12 @@ func parse(k string) map[string]string {
 func main() {
 	if len(os.Args) > 1 && os.Args[1] == "--tool-version" {
 		fmt.Println("inspect-artifact 1")
+		return
+	}
+	if os.Getenv("AGENTIC_PRODUCT") != "" {
+		if err := inspectAgentic(); err != nil {
+			log.Fatal(err)
+		}
 		return
 	}
 	versions, sources, reused := parse("VERSIONS"), parse("SOURCES"), parse("REUSED")
