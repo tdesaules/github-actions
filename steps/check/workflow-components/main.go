@@ -57,10 +57,8 @@ func validate(data []byte, names []string) error {
 				return fmt.Errorf("incorrect dependencies for %s", id)
 			}
 			if id == "publish" || id == "release" {
-				for _, guard := range []string{"github.event_name == 'push'", "github.ref_type == 'tag'", "needs.check.outputs.tag == github.ref_name", "needs['" + product + "'].result == 'success'"} {
-					if !strings.Contains(j.If, guard) {
-						return fmt.Errorf("missing %s gate: %s", id, guard)
-					}
+				if err := deliveryGate(id, product, j.If); err != nil {
+					return err
 				}
 			}
 		}
@@ -86,6 +84,37 @@ func validate(data []byte, names []string) error {
 				return fmt.Errorf("%s missing gate for %s", down, n)
 			}
 		}
+	}
+	return nil
+}
+
+// Only accept independent, mandatory conjuncts. Substring matches would
+// also accept a guard bypassed by an OR, negation or quoted expression.
+func deliveryGate(id, product, condition string) error {
+	required := []string{
+		"!cancelled()", "github.event_name == 'push'", "github.ref_type == 'tag'",
+		"needs.check.result == 'success'", "needs.check.outputs.tag == github.ref_name",
+		"needs.lint.result == 'success'", "needs.check.outputs.build == 'true'",
+		"needs['" + product + "'].result == 'success'",
+	}
+	if id == "release" {
+		required = append(required, "needs.publish.result == 'success'")
+	}
+	expr := strings.TrimSpace(condition)
+	if !strings.HasPrefix(expr, "${{") || !strings.HasSuffix(expr, "}}") {
+		return fmt.Errorf("invalid %s condition", id)
+	}
+	terms := strings.Split(expr[3:len(expr)-2], "&&")
+	for i := range terms {
+		terms[i] = strings.TrimSpace(terms[i])
+	}
+	for _, guard := range required {
+		if !slices.Contains(terms, guard) {
+			return fmt.Errorf("missing %s gate: %s", id, guard)
+		}
+	}
+	if len(terms) != len(required) {
+		return fmt.Errorf("unexpected %s condition", id)
 	}
 	return nil
 }
