@@ -1,0 +1,29 @@
+name: Qualify agentic archives on KVM
+description: Boot the exact guest with the exact runtime on a GitHub-hosted AMD64 runner
+inputs:
+  candidate-sha256:
+    description: Verified candidate OCI archive SHA-256
+    required: true
+  fixture-sha256:
+    description: Companion OCI archive SHA-256 from Buildah
+    required: true
+outputs:
+  digest:
+    description: Tested runtime manifest or guest payload digest
+    value: ${{ steps.boot.outputs.digest }}
+  subject:
+    description: SHA-256 of the deliverable
+    value: ${{ steps.boot.outputs.subject }}
+  scan-source:
+    description: Syft source for the tested runtime or extracted guest
+    value: ${{ steps.boot.outputs.scan-source }}
+runs:
+  using: composite
+  steps:
+  - id: boot
+    name: Run rootless Podman with only the KVM device
+    shell: bash
+    env:
+      CANDIDATE_SUM: ${{ inputs.candidate-sha256 }}
+      FIXTURE_SUM: ${{ inputs.fixture-sha256 }}
+    run: bash "$GITHUB_ACTION_PATH/boot.sh"

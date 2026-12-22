@@ -1,0 +1,54 @@
+name: Plan agentic qualification
+description: Validate push identity, commit ownership and delivery gates
+outputs:
+  checks:
+    description: Lint input lists
+    value: ${{ steps.lint.outputs.checks }}
+  build:
+    description: Whether KVM qualification is required
+    value: ${{ steps.graph.outputs.build }}
+  tag:
+    description: Validated annotated version, empty on branches
+    value: ${{ steps.commits.outcome == 'success' && github.ref_type == 'tag' && github.ref_name || '' }}
+runs:
+  using: composite
+  steps:
+  - name: Fetch complete history
+    uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+    with:
+      ref: ${{ github.sha }}
+      fetch-depth: 0
+      persist-credentials: false
+  - name: Validate each commit or annotated release
+    id: commits
+    uses: tdesaules/github-actions/steps/check/commit-messages@CATALOG_SHA
+    env:
+      AGENTIC_PRODUCT: ${{ github.event.repository.name }}
+    with:
+      before: ${{ github.event.before }}
+      tag: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+  - name: Select product inputs from the net push
+    id: diff
+    uses: tdesaules/github-actions/steps/workflow/get-changed-files@CATALOG_SHA
+    with:
+      before: ${{ github.event.before }}
+      after: ${{ github.sha }}
+      full: ${{ github.ref_type == 'tag' }}
+  - name: Verify the component graph and schedule qualification
+    id: graph
+    uses: tdesaules/github-actions/steps/check/workflow-components@CATALOG_SHA
+    env:
+      AGENTIC_PRODUCT: ${{ github.event.repository.name }}
+      PUSH_FULL: ${{ steps.diff.outputs.full }}
+      PUSH_FILES: ${{ steps.diff.outputs.files }}
+  - name: Select all tracked checks on main and tags
+    id: lint
+    uses: tdesaules/github-actions/steps/workflow/get-changed-files@CATALOG_SHA
+    with:
+      before: ${{ github.event.before }}
+      after: ${{ github.sha }}
+      full: ${{ github.ref == 'refs/heads/main' || github.ref_type == 'tag' }}
+  - name: Check text and symlink integrity
+    uses: tdesaules/github-actions/steps/check/source@CATALOG_SHA
+    with:
+      before: ${{ steps.lint.outputs.full != 'true' && github.event.before || '' }}

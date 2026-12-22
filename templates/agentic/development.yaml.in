@@ -1,0 +1,86 @@
+name: development
+run-name: '(${{ github.ref_type }}/${{ github.ref_name }}): ${{ github.workflow }}'
+on:
+  push:
+    branches: ['**']
+    tags: ['**']
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.ref_type == 'tag' && 'agentic-publication' || format('development-{0}', github.ref) }}
+  cancel-in-progress: ${{ github.ref_type == 'branch' }}
+jobs:
+  check:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    outputs:
+      checks: ${{ steps.plan.outputs.checks }}
+      build: ${{ steps.plan.outputs.build }}
+      tag: ${{ steps.plan.outputs.tag }}
+    steps:
+      - id: plan
+        uses: tdesaules/github-actions/composites/agentic/check@CATALOG_SHA
+  lint:
+    needs: [check]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: tdesaules/github-actions/composites/agentic/lint@CATALOG_SHA
+        with:
+          checks: ${{ needs.check.outputs.checks }}
+          json: '["package.json","package-lock.json","renovate.json","PRODUCT_CONFIG"]'
+  PRODUCT_NAME:
+    needs: [check, lint]
+    if: ${{ needs.check.outputs.build == 'true' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    outputs:
+      digest: ${{ steps.native.outputs.digest }}
+      artifact-id: ${{ steps.native.outputs.artifact-id }}
+    steps:
+      - id: native
+        uses: tdesaules/github-actions/composites/agentic/build@CATALOG_SHA
+  publish:
+    needs: [check, lint, PRODUCT_NAME]
+    if: >-
+      ${{ !cancelled() && github.event_name == 'push' && github.ref_type == 'tag' &&
+          needs.check.result == 'success' && needs.check.outputs.tag == github.ref_name &&
+          needs.lint.result == 'success' && needs.check.outputs.build == 'true' &&
+          needs['PRODUCT_NAME'].result == 'success' }}
+    permissions:
+      actions: read
+      contents: read
+      packages: write
+      id-token: write
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    outputs:
+      reference: ${{ steps.distribute.outputs.reference }}
+    steps:
+      - id: distribute
+        uses: tdesaules/github-actions/composites/agentic/publish@CATALOG_SHA
+        with:
+          artifact-id: ${{ needs['PRODUCT_NAME'].outputs.artifact-id }}
+          digest: ${{ needs['PRODUCT_NAME'].outputs.digest }}
+          token: ${{ github.token }}
+  release:
+    needs: [check, lint, PRODUCT_NAME, publish]
+    if: >-
+      ${{ !cancelled() && github.event_name == 'push' && github.ref_type == 'tag' &&
+          needs.check.result == 'success' && needs.check.outputs.tag == github.ref_name &&
+          needs.lint.result == 'success' && needs.check.outputs.build == 'true' &&
+          needs['PRODUCT_NAME'].result == 'success' && needs.publish.result == 'success' }}
+    permissions:
+      actions: read
+      contents: write
+      packages: read
+      id-token: write
+    runs-on: ubuntu-26.04
+    timeout-minutes: 25
+    steps:
+      - uses: tdesaules/github-actions/composites/agentic/release@CATALOG_SHA
+        with:
+          artifact-id: ${{ needs['PRODUCT_NAME'].outputs.artifact-id }}
+          digest: ${{ needs['PRODUCT_NAME'].outputs.digest }}
+          reference: ${{ needs.publish.outputs.reference }}
+          token: ${{ github.token }}

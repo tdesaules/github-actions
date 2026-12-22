@@ -1,5 +1,5 @@
 name: oci-inspect-artifact
-description: Resolve and verify skill OCI manifest identities
+description: Resolve and verify OCI manifest identities against qualified artifacts
 inputs:
   versions:
     description: Skill name to version JSON map
@@ -20,6 +20,8 @@ inputs:
   gh-token:
     description: Job-scoped GitHub token
 outputs:
+  files:
+    description: Verified ORAS file list for an agentic guest
   components:
     description: Component selection flags as JSON
   matrix:

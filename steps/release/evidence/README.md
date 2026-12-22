@@ -9,6 +9,10 @@ verifier with `reports/evidence-IMAGE-ARCH/` for every native variant.
 Only current qualifications count as tests. Reused subjects keep their
 original source and digest. Missing or failed tests block publication.
 
+For a single agentic product, provide `AGENTIC_REFERENCE` from the last
+authenticated registry verification and `QUALIFIED_DIGEST` from the KVM
+job. Download its payload and reports under `delivery/` and `security/`.
+
 The new `release-assets/` directory contains `release-evidence.json`,
 `release-notes.md`, `SHA256SUMS`, `test-report.json`, `test-report.junit.xml`,
 `security-report.json`, `provenance.intoto.jsonl` and available `sbom.tar.gz`,

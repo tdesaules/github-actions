@@ -1,12 +1,14 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"go.yaml.in/yaml/v3"
 	"log"
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 )
 
@@ -41,6 +43,29 @@ func validate(data []byte, names []string) error {
 			return fmt.Errorf("missing job: %s", n)
 		}
 	}
+	if product := os.Getenv("AGENTIC_PRODUCT"); product != "" {
+		if len(names) != 1 || names[0] != product {
+			return fmt.Errorf("expected a single agentic component")
+		}
+		for id, bundle := range map[string]string{"check": "check", "lint": "lint", product: "build", "publish": "publish", "release": "release"} {
+			j := w.Jobs[id]
+			if !strings.Contains(j.Steps[0].Uses, "/composites/agentic/"+bundle+"@") {
+				return fmt.Errorf("incorrect %s bundle", id)
+			}
+			required := map[string][]string{"lint": {"check"}, product: {"check", "lint"}, "publish": {"check", "lint", product}, "release": {"check", "lint", product, "publish"}}[id]
+			if !slices.Equal(j.Needs, required) {
+				return fmt.Errorf("incorrect dependencies for %s", id)
+			}
+			if id == "publish" || id == "release" {
+				for _, guard := range []string{"github.event_name == 'push'", "github.ref_type == 'tag'", "needs.check.outputs.tag == github.ref_name", "needs['" + product + "'].result == 'success'"} {
+					if !strings.Contains(j.If, guard) {
+						return fmt.Errorf("missing %s gate: %s", id, guard)
+					}
+				}
+			}
+		}
+		return nil
+	}
 	for _, n := range names {
 		j := w.Jobs[n]
 		s := j.Steps[0]
@@ -64,6 +89,17 @@ func validate(data []byte, names []string) error {
 	}
 	return nil
 }
+func selectsBuild(paths []string) bool {
+	for _, p := range paths {
+		if strings.HasSuffix(p, ".md") || p == "lychee.toml" || p == "cliff.toml" || p == "renovate.json" || p == ".gitignore" ||
+			p == ".github/workflows/maintenance.yaml" || p == ".github/workflows/release.yaml" {
+			continue
+		}
+		return true
+	}
+	return false
+}
+
 func main() {
 	if len(os.Args) > 1 && os.Args[1] == "--tool-version" {
 		fmt.Println("workflow-components 1")
@@ -72,6 +108,30 @@ func main() {
 	data, e := os.ReadFile(".github/workflows/development.yaml")
 	if e != nil {
 		log.Fatal(e)
+	}
+	if product := os.Getenv("AGENTIC_PRODUCT"); product != "" {
+		if (product != "agentic-runtime" && product != "gondolin-image") || os.Getenv("GITHUB_REPOSITORY") != "tdesaules-agentic/"+product {
+			log.Fatal("unknown product")
+		}
+		if err := validate(data, []string{product}); err != nil {
+			log.Fatal(err)
+		}
+		var paths []string
+		full := os.Getenv("PUSH_FULL")
+		if err := json.Unmarshal([]byte(os.Getenv("PUSH_FILES")), &paths); err != nil || paths == nil || (full != "true" && full != "false") {
+			log.Fatal("invalid push selection")
+		}
+		f, err := os.OpenFile(os.Getenv("GITHUB_OUTPUT"), os.O_APPEND|os.O_WRONLY, 0600)
+		if err != nil {
+			log.Fatal(err)
+		}
+		if _, err = fmt.Fprintf(f, "build=%t\n", full == "true" || selectsBuild(paths)); err != nil {
+			log.Fatal(err)
+		}
+		if err = f.Close(); err != nil {
+			log.Fatal(err)
+		}
+		return
 	}
 	paths, _ := filepath.Glob("*/SKILL.md")
 	var names []string

@@ -16,6 +16,8 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+
+	"github.com/tdesaules/github-actions/shared/agentic"
 )
 
 const output = "release-assets"
@@ -213,7 +215,9 @@ func (s subject) tests(t *suite, raw files) error {
 	if s.Archive != "" {
 		raw[s.key()+"/receipt.json"] = s.dir + "/receipt.json"
 		t.Cases = append(t.Cases, testCase{Class: s.key(), Name: "qualified archive and receipt"})
-		return nil
+		if s.dir != agentic.Directory {
+			return nil
+		}
 	}
 	path := s.dir + "/runtime-tests.json"
 	var cases []struct {
@@ -389,6 +393,9 @@ func render(repo, tag, sha, parent, run, notes string, items []subject) error {
 			if s.Platform != "" {
 				platforms = "amd64, arm64"
 			}
+			if s.dir == agentic.Directory {
+				platforms = "amd64"
+			}
 			ref := s.Distribution
 			if ref == "" {
 				ref = s.Reference
@@ -478,7 +485,18 @@ func run() error {
 		return fmt.Errorf("tag and checkout differ")
 	}
 	var items []subject
-	if os.Getenv("REFERENCES") != "" {
+	if ref := os.Getenv("AGENTIC_REFERENCE"); ref != "" {
+		r, err := agentic.Verify()
+		if err != nil {
+			return err
+		}
+		prefix := "ghcr.io/" + repo + "@"
+		digest := strings.TrimPrefix(ref, prefix)
+		if !strings.HasPrefix(ref, prefix) || !digestRE.MatchString(digest) || (r.Name == "agentic-runtime" && digest != r.Digest) {
+			return fmt.Errorf("invalid agentic release reference")
+		}
+		items = []subject{{Name: r.Name, Reference: ref, Digest: digest, Version: tag, Source: sha, Platform: "linux/amd64", Archive: r.SHA256, dir: agentic.Directory, security: "security"}}
+	} else if os.Getenv("REFERENCES") != "" {
 		items, e = packages()
 	} else {
 		items, e = images(tag, sha)
@@ -500,6 +518,9 @@ func run() error {
 	}
 	if notes == "" {
 		return fmt.Errorf("missing tag notes")
+	}
+	if os.Getenv("AGENTIC_REFERENCE") != "" {
+		notes += fmt.Sprintf("\n[Qualification](https://github.com/%s/actions/runs/%s) · [Inventory](https://github.com/%s/releases/download/%s/release-evidence.json)\n", repo, os.Getenv("GITHUB_RUN_ID"), repo, tag)
 	}
 	return render(repo, tag, sha, ids[2], "https://github.com/"+repo+"/actions/runs/"+os.Getenv("GITHUB_RUN_ID"), notes, items)
 }

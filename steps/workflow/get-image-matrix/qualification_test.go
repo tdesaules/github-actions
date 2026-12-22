@@ -6,6 +6,15 @@ import (
 	"testing"
 )
 
+func TestKVMRequiresDedicatedUpstreamAndCaller(t *testing.T) {
+	const owner = "composites/agentic/build"
+	const launcher = "tdesaules/github-actions/steps/workflow/test-build-artifact/kvm"
+	if !kvmLauncher(owner, launcher) || kvmLauncher("composites/agentic/publish", launcher) ||
+		kvmLauncher(owner, launcher+"/other") || kvmLauncher(owner, "other/"+launcher) {
+		t.Fatal("only the unprivileged qualification job may request the KVM launcher")
+	}
+}
+
 const qualificationFixture = `name: main
 jobs:
   build:
