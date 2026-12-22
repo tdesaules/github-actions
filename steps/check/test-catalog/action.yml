@@ -9,7 +9,7 @@ inputs:
     default: .
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/check-test-catalog@sha256:1d317eb92377851bd66c3aa0e51f0aa8691bce8c6c907eb90b5d2fa42ad13453
+  image: docker://ghcr.io/tdesaules/github-actions/check-test-catalog@sha256:256d709fec810a97e01332f8d31f27e99870751359b1b1fa25b3c06e30285483
   args:
     - --allow-source=${{ inputs.allow-source }}
     - --directory=${{ inputs.directory }}

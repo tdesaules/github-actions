@@ -24,7 +24,7 @@ outputs:
     description: Published GitHub Release URL
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-publish-atomic-release@sha256:fece2a57aa64227fc6df4b75fd34b6842b8011e5998afad7e5f5ecdecc3127e4
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-publish-atomic-release@sha256:0789eec99d0f7a62ba4cf334e2403292ab842858bb811c8192b59cdbc51a9fb6
   env:
     INPUT_TOKEN: ${{ inputs.token }}
     INPUT_REGISTRY_USERNAME: ${{ inputs.registry-username }}

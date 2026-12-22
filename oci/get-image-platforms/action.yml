@@ -23,7 +23,7 @@ outputs:
     description: ARM64 native manifest digest
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/oci-get-image-platforms@sha256:0900d1b17fcf551b2284787ebe72d91a27e39e0ac908be4ae0320b3e954186c4
+  image: docker://ghcr.io/tdesaules/github-actions/oci-get-image-platforms@sha256:f2770624b14988181bd67dc83245dc10e0cefa95ebecf2e82ad5486b8506c1b4
   env:
     INPUT_REGISTRY_PASSWORD: ${{ inputs.registry-password }}
   args:

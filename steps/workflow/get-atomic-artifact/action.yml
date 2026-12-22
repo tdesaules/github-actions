@@ -34,7 +34,7 @@ outputs:
 runs:
   using: docker
   # BOOTSTRAP ONLY: publish qualified native images before consumer activation.
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-get-atomic-artifact@sha256:83855f1371b4cf85c84f6a3c811a1a89dec502a619b0d424cd34e6993a3cab83
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-get-atomic-artifact@sha256:95f5445702f9df6034bacbbc0cbc6904495079caed0dce51c0a9e427345795bc
   env:
     INPUT_TOKEN: ${{ inputs.token }}
   args:

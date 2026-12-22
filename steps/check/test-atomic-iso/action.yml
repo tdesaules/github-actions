@@ -38,7 +38,7 @@ outputs:
     description: ISO byte size
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/check-test-atomic-iso@sha256:2ea053913d0fe49cabd5c96041de4e265a656a64a72c5c4d14613de04b569275
+  image: docker://ghcr.io/tdesaules/github-actions/check-test-atomic-iso@sha256:3741973d38fdbf10fe9df5ac1e8339f9bf492197a6dbfae56c6522f5d93e75a7
   args:
     - --iso=${{ inputs.iso }}
     - --receipt=${{ inputs.receipt }}

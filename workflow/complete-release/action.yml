@@ -18,7 +18,7 @@ inputs:
     required: true
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-complete-release@sha256:3bddfc4dad8225522eaf165ca6848b4e823ceb2c488b0334740f2cd053ef957c
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-complete-release@sha256:3e5376977b43ed770c148915e723a60406a4bc163de81a241e567cc0b415c6da
   env:
     VERSION: ${{ inputs.application-version }}
     APP_DIGESTS: ${{ inputs.application-digests }}

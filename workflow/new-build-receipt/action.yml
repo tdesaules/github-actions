@@ -24,7 +24,7 @@ inputs:
     required: true
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-new-build-receipt@sha256:ecac385631182378470fd94824c2cfe00a131b06b59b36bc798d68907e456604
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-new-build-receipt@sha256:6589a3cfd5c7fb8a9f2238ffc87fd9e470724c377623f35d0e11c7e1c8acba1d
   args:
     - --archive=${{ inputs.archive }}
     - --output=${{ inputs.output }}

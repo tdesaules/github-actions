@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.0.1 - 2026-12-22
+
+- Updated shared build inputs
+
 ## 1.0.0 - 2026-12-20
 
 - Initial independent release of workflow-publish-atomic-release

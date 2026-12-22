@@ -21,7 +21,7 @@ outputs:
     description: Verified payload directory
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/oci-get-artifact@sha256:d4dc138e6224b5514092430c293c0c884e2b93ca0b376f81188bff15334ab778
+  image: docker://ghcr.io/tdesaules/github-actions/oci-get-artifact@sha256:03edbc267e014f068f1ce6fbf4ecca504c77858c51380edf650acabc9b995162
   env:
     INPUT_REGISTRY_PASSWORD: ${{ inputs.registry-password }}
   args:

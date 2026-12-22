@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.1.0 - 2026-12-22
+
+- track native suite dependencies
+
 ## 1.0.0 - 2026-12-20
 
 - Initial independent release of workflow-get-image-matrix
