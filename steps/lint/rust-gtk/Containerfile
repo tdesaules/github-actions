@@ -10,21 +10,26 @@ COPY shared/rustgtk/ ./shared/rustgtk/
 COPY steps/lint/rust-gtk/main.go ./lint/rust-gtk/main.go
 RUN CGO_ENABLED=0 go build -mod=readonly -trimpath -ldflags='-s -w' -o /entrypoint ./lint/rust-gtk
 
+# Keep npm's cache and Node compile cache out of the runner's /tmp.
+FROM quay.io/fedora/fedora:44 AS npm-patch
+# hadolint ignore=DL3041
+RUN dnf install -y --setopt=install_weak_deps=False nodejs22 nodejs22-bin nodejs22-npm nodejs22-npm-bin ca-certificates && dnf clean all
+WORKDIR /patch
+COPY shared/rustgtk/npm-patch/ ./
+RUN npm ci --ignore-scripts --no-audit --no-fund \
+    && mv node_modules/cross-spawn /cross-spawn \
+    && mv node_modules /cross-spawn/node_modules \
+    && node -e 'const spawn=require("/cross-spawn"); process.exit(spawn.sync(process.execPath,["--version"]).status ?? 1)'
+
 FROM quay.io/fedora/fedora:44 AS final
 # Packaged compiler and GTK headers are required by Clippy; never bootstrap rustup.
 # hadolint ignore=DL3041
 RUN dnf install -y --setopt=install_weak_deps=False rust-1.100.1-1.fc44 cargo-1.100.1-1.fc44 rustfmt-1.100.1-1.fc44 clippy-1.100.1-1.fc44 gcc gtk4-devel pkgconf-pkg-config nodejs22 nodejs22-bin nodejs22-npm nodejs22-npm-bin python3 desktop-file-utils git ca-certificates \
     && dnf clean all
-# Fedora 44 npm bundles cross-spawn 7.0.6. Keep the patched dependency tree private to npm.
-COPY shared/rustgtk/npm-patch/ /tmp/npm-patch/
-RUN target=/usr/lib/node_modules_22/npm/node_modules/cross-spawn \
-    && test -f "$target/package.json" \
-    && npm ci --prefix /tmp/npm-patch --cache /tmp/npm-cache --ignore-scripts --no-audit --no-fund \
-    && rm -rf "$target" \
-    && mv /tmp/npm-patch/node_modules/cross-spawn "$target" \
-    && mv /tmp/npm-patch/node_modules "$target/node_modules" \
-    && node -e 'const spawn=require(process.argv[1]); process.exit(spawn.sync(process.execPath,["--version"]).status ?? 1)' "$target" \
-    && rm -rf /tmp/npm-patch /tmp/npm-cache
+# Replace the vulnerable bundled module without overlaying old files.
+RUN test -f /usr/lib/node_modules_22/npm/node_modules/cross-spawn/package.json \
+    && rm -rf /usr/lib/node_modules_22/npm/node_modules/cross-spawn
+COPY --from=npm-patch /cross-spawn/ /usr/lib/node_modules_22/npm/node_modules/cross-spawn/
 COPY --from=build /entrypoint /entrypoint
 COPY LICENSE /usr/share/licenses/github-actions/LICENSE
 ENV PYTHONDONTWRITEBYTECODE=1
