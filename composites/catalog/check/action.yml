@@ -62,7 +62,7 @@ runs:
       if-no-files-found: error
   - name: Select independent image chains
     id: images
-    uses: tdesaules/github-actions/steps/workflow/get-image-matrix@d3b42a5602f10306091492a34cfe991554dfdb23
+    uses: tdesaules/github-actions/steps/workflow/get-image-matrix@2b03db0c49b2059ce5e2b97a62cd8a054e409bed
     with:
       files: ${{ steps.sources.outputs.files }}
       full: ${{ steps.sources.outputs.full }}
