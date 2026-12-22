@@ -1,12 +1,5 @@
-name: Qualify agentic candidate
-description: Build once, boot on KVM and retain the tested AMD64 payload
-outputs:
-  digest:
-    description: Tested runtime manifest or guest layer digest
-    value: ${{ steps.qualified.outputs.digest }}
-  artifact-id:
-    description: Immutable artifact ID from this run
-    value: ${{ steps.upload.outputs.artifact-id }}
+name: Build agentic candidate
+description: Produce an AMD64 OCI transport archive and verify its build receipt
 runs:
   using: composite
   steps:
@@ -17,7 +10,7 @@ runs:
       persist-credentials: false
   - name: Build native candidate
     id: build
-    uses: tdesaules/github-actions/steps/oci/build-image@2b03db0c49b2059ce5e2b97a62cd8a054e409bed
+    uses: tdesaules/github-actions/steps/oci/build-image@70c4639017e66080ff762fca437bf33dce3cfc98
     with:
       image: localhost/${{ github.event.repository.name }}
       platform: linux/amd64
@@ -25,7 +18,7 @@ runs:
       labels: '{"org.opencontainers.image.revision":"${{ github.sha }}","org.opencontainers.image.source":"${{ github.server_url }}/${{ github.repository }}"}'
       output: .build/candidate/image.oci.tar
   - name: Bind archive to source
-    uses: tdesaules/github-actions/steps/workflow/new-build-receipt@2b03db0c49b2059ce5e2b97a62cd8a054e409bed
+    uses: tdesaules/github-actions/steps/workflow/new-build-receipt@70c4639017e66080ff762fca437bf33dce3cfc98
     with:
       archive: .build/candidate/image.oci.tar
       output: .build/candidate/build.json
@@ -34,92 +27,21 @@ runs:
       architecture: amd64
       revision: ${{ github.sha }}
       version: ${{ github.sha }}
-  - name: Checkout the companion for this boot test
-    uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+  - name: Verify candidate before upload
+    uses: tdesaules/github-actions/steps/workflow/test-build-artifact@70c4639017e66080ff762fca437bf33dce3cfc98
     with:
-      repository: ${{ github.event.repository.name == 'agentic-runtime' && 'tdesaules-agentic/gondolin-image' || 'tdesaules-agentic/agentic-runtime' }}
-      ref: ${{ github.event.repository.name == 'agentic-runtime' && '57756c6dc9ac004c5f3548f9ab56e063631343dd' || '5914429f189d83d2feccf55fa2f65e17d4dc645d' }}
-      persist-credentials: false
-      path: .peer
-  - name: Build the pinned test fixture without a registry dependency cycle
-    id: fixture
-    uses: tdesaules/github-actions/steps/oci/build-image@2b03db0c49b2059ce5e2b97a62cd8a054e409bed
-    with:
-      context: .peer
-      containerfile: .peer/Containerfile
-      image: localhost/agentic-fixture
-      version: ${{ github.sha }}
-      platform: linux/amd64
-      output: .build/fixture.oci.tar
-  - name: Boot both archives and exercise Pi delegation
-    id: kvm
-    uses: tdesaules/github-actions/steps/workflow/test-build-artifact/kvm@efd142bd69aa641e208fdb5f8ad7f33306bf20e0
-    with:
-      candidate-sha256: ${{ steps.build.outputs.archive-sha256 }}
-      fixture-sha256: ${{ steps.fixture.outputs.archive-sha256 }}
-  - name: Bind successful KVM qualification to unchanged build bytes
-    id: qualified
-    uses: tdesaules/github-actions/steps/workflow/test-build-artifact@2b03db0c49b2059ce5e2b97a62cd8a054e409bed
-    with:
-      qualification: .build/candidate/qualified.json
-      tested-digest: ${{ steps.kvm.outputs.digest }}
       archive: .build/candidate/image.oci.tar
       receipt: .build/candidate/build.json
       image: ${{ github.event.repository.name }}
       architecture: amd64
       revision: ${{ github.sha }}
       version: ${{ github.sha }}
-  - name: Transfer the qualified candidate
-    id: upload
+  - name: Retain unqualified candidate
     uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
     with:
-      name: qualified-${{ github.event.repository.name }}-amd64-${{ github.run_id }}-${{ github.run_attempt }}
-      path: |
-        .build/candidate
-        qualified
+      name: candidate-${{ github.event.repository.name }}-amd64-${{ github.run_id }}-${{ github.run_attempt }}
+      path: .build/candidate
       include-hidden-files: true
       compression-level: 0
       retention-days: 7
       if-no-files-found: error
-  - name: Generate the SPDX inventory
-    id: spdx
-    continue-on-error: true
-    uses: tdesaules/github-actions/steps/security/new-sbom@2b03db0c49b2059ce5e2b97a62cd8a054e409bed
-    with:
-      source: ${{ steps.kvm.outputs.scan-source }}
-      output: security/sbom.spdx.json
-  - name: Generate the CycloneDX inventory
-    continue-on-error: true
-    uses: tdesaules/github-actions/steps/security/new-sbom@2b03db0c49b2059ce5e2b97a62cd8a054e409bed
-    with:
-      source: ${{ steps.kvm.outputs.scan-source }}
-      format: cyclonedx-json
-      output: security/sbom.cdx.json
-  - name: Scan the qualified product with Grype
-    id: scan
-    if: ${{ !cancelled() && steps.spdx.outcome == 'success' }}
-    continue-on-error: true
-    uses: tdesaules/github-actions/steps/security/test-vulnerabilities@2b03db0c49b2059ce5e2b97a62cd8a054e409bed
-    with:
-      sbom: security/sbom.spdx.json
-      output: security/grype.json
-      fail-on: none
-  - name: Report critical findings and tool failures
-    if: ${{ !cancelled() && steps.qualified.outcome == 'success' }}
-    continue-on-error: true
-    uses: tdesaules/github-actions/steps/workflow/summarize-security@2b03db0c49b2059ce5e2b97a62cd8a054e409bed
-    with:
-      subject: ${{ steps.kvm.outputs.subject }}
-      sbom-outcome: ${{ steps.spdx.outcome }}
-      scan-outcome: ${{ steps.scan.outcome }}
-      sbom: security/sbom.spdx.json
-      report: security/grype.json
-      output: security/summary.json
-  - name: Retain advisory reports
-    if: ${{ !cancelled() && steps.qualified.outcome == 'success' }}
-    continue-on-error: true
-    uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-    with:
-      name: security-${{ github.run_id }}-${{ github.run_attempt }}
-      path: security
-      if-no-files-found: warn

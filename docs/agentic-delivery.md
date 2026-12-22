@@ -11,13 +11,15 @@ and a guest tests against a known runtime source.
 
 1. Merge the step changes with their commit IDs intact. Qualify the catalog
    on main and run its manual release. Check both native jobs and the tag
-   publication. The build composite can run before publication of the new
-   registry and evidence actions. Do not tag either product at this stage.
+   publication. The current planner rejects the KVM exception by design
+   until upgraded. Do not tag either product at this stage.
 2. From a clean checkout of the released catalog tag, run
    `python3 .github/scripts/activate-agentic.py --release TAG` with the actual
    tag. The script verifies published Docker indexes via containerized ORAS.
    It refuses to generate the delivery jobs against the old executables.
-   Commit the check, publish and release bundles with their component scopes
+   Commit only `composites/catalog/check/action.yml` with scope
+   `composite-catalog-check`. Run the same script with `--bundles`.
+   Commit the agentic bundles with their component scopes
    and register the two new jobs with `ci(catalog)`. Run `task test-repository`
    and `task test-action-metadata`. Push those commits without squashing.
 3. After the catalog main run succeeds, from that clean main revision run

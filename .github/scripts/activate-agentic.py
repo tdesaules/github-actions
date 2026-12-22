@@ -12,7 +12,7 @@ TEMPLATES = ROOT / "templates/agentic"
 BUNDLES = ROOT / "composites/agentic"
 PRODUCTS = {"agentic-runtime": "settings.json", "gondolin-image": "development.json"}
 UPDATED = {"check/commit-messages", "check/workflow-components",
-           "oci/inspect-artifact", "release/evidence"}
+           "oci/inspect-artifact", "release/evidence", "workflow/get-image-matrix"}
 
 
 def git(*args, cwd=ROOT):
@@ -37,14 +37,16 @@ def verify_release(tag):
     if remote != f"{sha}\trefs/tags/{tag}^{{}}":
         raise ValueError("release differs from origin")
     tool = image(git("show", "1.17.0:steps/oci/publish-artifact/action.yml"))
-    steps = set()
+    steps = {"workflow/get-image-matrix"}
     for template in TEMPLATES.glob("*.yaml.in"):
         steps.update(re.findall(r"uses: tdesaules/github-actions/steps/([\w/-]+)@", template.read_text()))
     if not UPDATED <= steps:
         raise ValueError("incomplete agentic action interfaces")
+    steps.discard("workflow/test-build-artifact/kvm")
     for step in sorted(steps):
         path = f"steps/{step}/action.yml"
-        ref = image(git("show", f"{sha}:{path}"))
+        metadata = git("show", f"{sha}:{path}")
+        ref = image(metadata.replace("        BUILDER_IMAGE:", "  image:"))
         if step in UPDATED and ref == image(git("show", "1.17.0:" + path)):
             raise ValueError(f"{step}: previous executable still pinned")
         raw = subprocess.check_output(["podman", "run", "--rm", "--entrypoint",
@@ -58,9 +60,29 @@ def verify_release(tag):
     return sha
 
 
-def render_bundles(dest, sha):
+def render_planner(dest, sha):
+    path = Path("composites/catalog/check/action.yml")
+    text = (ROOT / path).read_text()
+    text, count = re.subn(r"(steps/workflow/get-image-matrix@)[0-9a-f]{40}",
+                          rf"\g<1>{sha}", text)
+    if count != 1:
+        raise ValueError("unexpected planner interface")
+    (dest / path).parent.mkdir(parents=True, exist_ok=True)
+    (dest / path).write_text(text)
+
+
+def render_bundles(dest, sha, planner):
+    for name in ("development", "release"):
+        path = Path(f".github/workflows/{name}.yaml")
+        text = (ROOT / path).read_text()
+        text, count = re.subn(r"(composites/catalog/check@)[0-9a-f]{40}",
+                              rf"\g<1>{planner}", text)
+        if count != 1:
+            raise ValueError("unexpected catalog check job")
+        (dest / path).parent.mkdir(parents=True, exist_ok=True)
+        (dest / path).write_text(text)
     graph = Path(".github/workflows/development.yaml")
-    workflow = (ROOT / graph).read_text()
+    workflow = (dest / graph).read_text()
     start = workflow.index("  composite-agentic-release-prepare:\n")
     end = workflow.index("\n  composite-lint:\n", start)
     block = workflow[start:end]
@@ -69,11 +91,14 @@ def render_bundles(dest, sha):
         raise ValueError("unexpected catalog graph")
     additions = ""
     deps = ""
-    for name in ("check", "publish", "release"):
+    for name in ("build", "check", "publish", "release"):
         folder = dest / "composites/agentic" / name
-        folder.mkdir(parents=True, exist_ok=name == "check")
+        folder.mkdir(parents=True, exist_ok=name in ("build", "check"))
         text = (TEMPLATES / f"{name}.yaml.in").read_text().replace("@CATALOG_SHA", "@" + sha)
         (folder / "action.yml").write_text(text)
+        if name == "build":
+            (folder / "README.md").write_bytes((TEMPLATES / "build.md").read_bytes())
+            continue
         if name == "check":
             continue
         (folder / "cliff.toml").write_bytes((BUNDLES / "check/cliff.toml").read_bytes())
@@ -101,16 +126,25 @@ def main():
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--preview", type=Path, help="new directory outside all checkouts")
     group.add_argument("--release", help="catalog tag with published Docker steps")
+    group.add_argument("--bundles", action="store_true", help="after committing the checked planner pin")
     group.add_argument("--consumer", type=Path, help="clean product checkout, after composite push")
     args = parser.parse_args()
     if args.preview:
         args.preview.mkdir(parents=True)
         sha = git("rev-parse", "HEAD")
-        render_bundles(args.preview / "catalog", sha)
+        render_planner(args.preview / "catalog", sha)
+        render_bundles(args.preview / "catalog", sha, sha)
         for product in PRODUCTS:
             render_product(args.preview / product, product, sha)
     elif args.release:
-        render_bundles(ROOT, verify_release(args.release))
+        render_planner(ROOT, verify_release(args.release))
+    elif args.bundles:
+        parent = git("rev-parse", "HEAD^")
+        if (git("status", "--porcelain") or
+                git("diff", "--name-only", parent, "HEAD") != "composites/catalog/check/action.yml" or
+                "get-image-matrix@" + parent not in (ROOT / "composites/catalog/check/action.yml").read_text()):
+            raise ValueError("commit only the verified planner change first")
+        render_bundles(ROOT, parent, git("rev-parse", "HEAD"))
     else:
         sha = git("rev-parse", "HEAD")
         if git("status", "--porcelain") or git("ls-remote", "origin", "refs/heads/main") != sha + "\trefs/heads/main":
