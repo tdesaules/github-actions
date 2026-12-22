@@ -21,13 +21,13 @@ runs:
     with:
       source: oci-archive:.build/${{ fromJSON(inputs.row).image }}/${{ fromJSON(inputs.row).arch }}/${{ fromJSON(inputs.row).rebuild && 'image' || 'scan' }}.oci.tar
       output: .build/${{ fromJSON(inputs.row).image }}/${{ fromJSON(inputs.row).arch }}/sbom.spdx.json
-  - name: Generate CycloneDX for the verified tag image
+  - name: Generate CycloneDX from the exact candidate archive
     id: security-cdx
-    if: inputs.mode == 'release' && fromJSON(inputs.row).scan
+    if: fromJSON(inputs.row).rebuild || (inputs.mode == 'release' && fromJSON(inputs.row).scan)
     continue-on-error: true
     uses: ./security/new-sbom
     with:
-      source: oci-archive:.build/${{ fromJSON(inputs.row).image }}/${{ fromJSON(inputs.row).arch }}/scan.oci.tar
+      source: oci-archive:.build/${{ fromJSON(inputs.row).image }}/${{ fromJSON(inputs.row).arch }}/${{ fromJSON(inputs.row).rebuild && 'image' || 'scan' }}.oci.tar
       format: cyclonedx-json
       output: .build/${{ fromJSON(inputs.row).image }}/${{ fromJSON(inputs.row).arch }}/sbom.cdx.json
   - name: Capture candidate package symbols and file hashes

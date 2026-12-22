@@ -16,6 +16,27 @@ type nativeStep struct {
 	Continue          string `yaml:"continue-on-error"`
 }
 
+func TestNativeInventoriesShareArchive(t *testing.T) {
+	data, err := os.ReadFile("../../workflow/catalog-native/security/action.yml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var action struct{ Runs struct{ Steps []nativeStep } }
+	if err := yaml.Unmarshal(data, &action); err != nil {
+		t.Fatal(err)
+	}
+	byID := map[string]nativeStep{}
+	for _, step := range action.Runs.Steps {
+		byID[step.ID] = step
+	}
+	spdx, cdx := byID["security-spdx"], byID["security-cdx"]
+	if cdx.With["source"] != spdx.With["source"] || !strings.Contains(cdx.With["source"], "rebuild && 'image' || 'scan'") ||
+		!strings.HasPrefix(cdx.If, "fromJSON(inputs.row).rebuild ||") || cdx.With["format"] != "cyclonedx-json" ||
+		!strings.HasSuffix(cdx.With["output"], "/sbom.cdx.json") || cdx.Continue != "true" {
+		t.Fatal("CycloneDX must cover rebuilds and use the exact SPDX input without gating publication")
+	}
+}
+
 // Follow the local actions as the runner resolves them after checkout. A
 // misplaced guard or an assertion in the parent scope silently loses coverage.
 func TestNativeQualification(t *testing.T) {
