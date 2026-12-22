@@ -41,6 +41,21 @@ def owners():
         yield image, owner, rel
 
 
+def control_revision(tag):
+    """Allow Agentic bundle commits after a release, never unpublished step edits."""
+    head = git("rev-parse", "HEAD")
+    if not tag:
+        return head
+    if not ci.SEMVER.fullmatch(tag) or git("cat-file", "-t", "refs/tags/" + tag) != "tag":
+        raise ValueError("expected an annotated catalog release")
+    revision = git("rev-parse", f"refs/tags/{tag}^{{commit}}")
+    git("merge-base", "--is-ancestor", revision, head)
+    allowed = ("composites/agentic/", "composites/catalog/check/", ".github/workflows/")
+    if any(not path.startswith(allowed) for path in git("diff", "--name-only", revision, head).splitlines()):
+        raise ValueError("only Agentic bundles, planner wiring and workflows may follow the release")
+    return revision
+
+
 def verify_controls(revision):
     """Compare actual native publications, not only the syntactic digest pins."""
     tags = git("tag", "--points-at", revision).splitlines()
@@ -158,19 +173,23 @@ def callers(revision):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("phase", choices=["native", "controls", "callers"])
-    phase = parser.parse_args().phase
+    parser.add_argument("--release", help="published tag before Agentic bundle commits (controls only)")
+    args = parser.parse_args()
+    phase = args.phase
+    if args.release is not None and phase != "controls":
+        parser.error("--release applies only to controls")
     if phase == "native":
         for path, data in native_routes():
             write(path, data)
         return
     if git("status", "--porcelain"):
         parser.error("start each activation phase at a clean committed revision")
-    revision = git("rev-parse", "HEAD")
     if phase == "controls":
+        revision = control_revision(args.release)
         verify_controls(revision)
         changes = controls(revision)
     else:
-        changes = callers(revision)
+        changes = callers(git("rev-parse", "HEAD"))
     for path, text in changes.items():
         path.write_text(text)
 

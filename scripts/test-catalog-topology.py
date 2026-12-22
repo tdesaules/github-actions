@@ -82,6 +82,16 @@ def exercise():
             commit("chore(release): version " + first["version"])
             run("git", "tag", "-a", first["version"], "-m", "Fixture")
         before = run("git", "rev-parse", "HEAD")
+        # Exercise the two activation phases against the disposable repository.
+        topology.ROOT = Path.cwd()
+        tag = "0.0.0-activation-fixture"
+        run("git", "tag", "-a", tag, "-m", "Local activation fixture")
+        planner = Path("composites/catalog/check/action.yml")
+        with planner.open("a") as out:
+            print("# staged planner", file=out)
+        commit("ci(composite-catalog-check): stage the planner")
+        assert topology.control_revision(tag) == before
+        before = run("git", "rev-parse", "HEAD")
         files = ["steps/lint/lychee/main.go", "composites/maintenance/action.yml"]
         for path, suffix, title in zip(files, ["// fixture", "# fixture"],
                                       ["fix(step-lint-lychee): retry limited requests",
@@ -89,6 +99,13 @@ def exercise():
             with open(path, "a") as out:
                 print(suffix, file=out)
             commit(title)
+        try:
+            topology.control_revision(tag)
+        except ValueError as exc:
+            assert "only Agentic" in str(exc)
+        else:
+            raise AssertionError("accepted unpublished step changes")
+        run("git", "tag", "-d", tag)
         run("go", "run", "./steps/check/commit-messages", EXPLICIT_COMPONENTS="true", BEFORE=before)
         products = plan(files)
         assert set(products) == {"step-lint-lychee", "composite-maintenance"}
