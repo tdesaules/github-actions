@@ -17,6 +17,11 @@ import (
 	"go.yaml.in/yaml/v3"
 )
 
+func kvmLauncher(owner, path string) bool {
+	return owner == "composites/agentic/build" &&
+		path == "tdesaules/github-actions/steps/workflow/test-build-artifact/kvm"
+}
+
 // Ensure a directory cannot ship without a job, or be silently omitted from
 // the publication gate. Read the actual caller, not a second component list.
 func validateProducts(components []catalog.Component) error {
@@ -109,7 +114,8 @@ func validateProducts(components []catalog.Component) error {
 			if regexp.MustCompile(`^actions/(checkout|download-artifact|upload-artifact|create-github-app-token)$`).MatchString(path) {
 				continue
 			}
-			if !regexp.MustCompile(`^tdesaules/github-actions/(steps/[a-z0-9-]+/[a-z0-9-]+|workflow/catalog-(native|promote|release-assets))$`).MatchString(path) {
+			kvm := kvmLauncher(c.Directory, path)
+			if !kvm && !regexp.MustCompile(`^tdesaules/github-actions/(steps/[a-z0-9-]+/[a-z0-9-]+|workflow/catalog-(native|promote|release-assets))$`).MatchString(path) {
 				return fmt.Errorf("unsupported composite dependency %s", path)
 			}
 			target := strings.TrimPrefix(path, "tdesaules/github-actions/")
@@ -119,12 +125,23 @@ func validateProducts(components []catalog.Component) error {
 			}
 			var metadata struct {
 				Inputs map[string]struct{ Required bool }
-				Runs   struct{ Using, Image string }
+				Runs   struct {
+					Using, Image string
+					Steps        []struct{ Run, Shell string }
+				}
 			}
 			if err = yaml.Unmarshal([]byte(source), &metadata); err != nil {
 				return err
 			}
-			if strings.HasPrefix(target, "steps/") && target != "steps/oci/build-image" && (metadata.Runs.Using != "docker" || !catalog.Pinned.MatchString(strings.TrimPrefix(metadata.Runs.Image, "docker://"))) {
+			if kvm {
+				r := metadata.Runs
+				if r.Using != "composite" || len(r.Steps) != 1 || r.Steps[0].Shell != "bash" || r.Steps[0].Run != `bash "$GITHUB_ACTION_PATH/boot.sh"` {
+					return fmt.Errorf("invalid agentic KVM launcher")
+				}
+				if _, err := workflow.Git("cat-file", "-e", sha+":"+target+"/boot.sh"); err != nil {
+					return err
+				}
+			} else if strings.HasPrefix(target, "steps/") && target != "steps/oci/build-image" && (metadata.Runs.Using != "docker" || !catalog.Pinned.MatchString(strings.TrimPrefix(metadata.Runs.Image, "docker://"))) {
 				return fmt.Errorf("missing published dependency: %s", s.Uses)
 			}
 			for k := range s.With {
