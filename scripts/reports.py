@@ -2,8 +2,6 @@
 """Generate reports from the exact archive; pinned upstream tools break bootstrap cycles."""
 import argparse
 import json
-import os
-from pathlib import Path
 import subprocess
 
 from images import ENGINE, ROOT, architecture, mount, run

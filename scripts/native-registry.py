@@ -2,7 +2,6 @@
 """Prepare an isolated TLS endpoint reachable by actual native Docker actions."""
 import argparse
 import os
-from pathlib import Path
 import subprocess
 import ssl
 import time
