@@ -1,27 +1,22 @@
 FROM quay.io/fedora/fedora:45 AS build
 # hadolint ignore=DL3041
-RUN dnf install -y golang-1.27.5-2.fc45 ca-certificates wget && dnf clean all
+RUN dnf install -y golang-1.27.5-2.fc45 ca-certificates && dnf clean all
 ENV GOTOOLCHAIN=local
 WORKDIR /src
 COPY go.mod ./
 COPY shared/runtime/ ./shared/runtime/
 COPY steps/release/sign-checksums/main.go ./steps/release/sign-checksums/main.go
 RUN CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o /entrypoint ./steps/release/sign-checksums
-RUN case "$(uname -m)" in \
-      x86_64) arch=amd64; sha=424e2c97d0b45fd7a6b608a87f090f35633f4c23ece5f092d48bba11aaf4bbfa ;; \
-      aarch64) arch=arm64; sha=ade83b7aac62e131cacfe96d958948b2150cc9efec46a570a2649b8e27dedad2 ;; \
-      *) exit 1 ;; esac && \
-    wget -qO cosign "https://github.com/sigstore/cosign/releases/download/v3.1.4/cosign-linux-$arch" && \
-    wget -qO LICENSE.cosign https://raw.githubusercontent.com/sigstore/cosign/v3.1.4/LICENSE && \
-    echo "$sha  cosign" > checksums && \
-    echo 'c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4  LICENSE.cosign' >> checksums && \
-    sha256sum -c checksums && chmod 755 cosign && mkdir -p /runtime/tmp && chmod 1777 /runtime/tmp
+
+FROM build AS upstream
+RUN sh shared/runtime/compile-cosign.sh
+
 FROM scratch AS final
 COPY LICENSE /usr/share/licenses/github-actions/LICENSE
-COPY --from=build /src/LICENSE.cosign /usr/share/licenses/cosign/LICENSE
-COPY --from=build /runtime/ /
+COPY --from=upstream /tool-source/LICENSE /usr/share/licenses/cosign/LICENSE
+COPY --from=upstream /runtime/ /
 COPY --from=build /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem /etc/ssl/certs/ca-certificates.crt
-COPY --from=build /src/cosign /cosign
+COPY --from=upstream /tool /cosign
 COPY --from=build /entrypoint /entrypoint
 ENV HOME=/tmp
 WORKDIR /github/workspace
