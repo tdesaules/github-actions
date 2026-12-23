@@ -18,7 +18,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: check
-      uses: tdesaules/github-actions/composites/catalog/check@3e2c6b14be39dca22e05c010f5843c7c6a1a0aa0
+      uses: tdesaules/github-actions/composites/catalog/check@a89ce3def2dc358db05b2705b6ee516aa77195a7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
       id: plan
@@ -34,7 +34,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: lint
-      uses: tdesaules/github-actions/composites/catalog/lint@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      uses: tdesaules/github-actions/composites/catalog/lint@a89ce3def2dc358db05b2705b6ee516aa77195a7
       with:
         checks: ${{ needs.check.outputs.checks }}
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
