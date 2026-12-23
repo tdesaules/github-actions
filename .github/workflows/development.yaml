@@ -18,7 +18,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: check
-      uses: tdesaules/github-actions/composites/catalog/check@d46b6d65bfac44dffde7d76e2f21644210f985e9
+      uses: tdesaules/github-actions/composites/catalog/check@3e2c6b14be39dca22e05c010f5843c7c6a1a0aa0
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
       id: plan
@@ -3630,6 +3630,36 @@ jobs:
     - check
     - lint
     if: ${{ fromJSON(needs.check.outputs.products)['composite-agentic-release-prepare'] != null }}
+  composite-agentic-publish:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    steps:
+    - name: Verify, package and scan composite archive
+      uses: tdesaules/github-actions/composites/catalog/artifact@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        directory: composites/agentic/publish
+        name: agentic-publish
+        version: ${{ fromJSON(needs.check.outputs.products)['composite-agentic-publish'].version }}
+        source: ${{ fromJSON(needs.check.outputs.products)['composite-agentic-publish'].source }}
+    needs:
+    - check
+    - lint
+    if: ${{ fromJSON(needs.check.outputs.products)['composite-agentic-publish'] != null }}
+  composite-agentic-release:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    steps:
+    - name: Verify, package and scan composite archive
+      uses: tdesaules/github-actions/composites/catalog/artifact@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        directory: composites/agentic/release
+        name: agentic-release
+        version: ${{ fromJSON(needs.check.outputs.products)['composite-agentic-release'].version }}
+        source: ${{ fromJSON(needs.check.outputs.products)['composite-agentic-release'].source }}
+    needs:
+    - check
+    - lint
+    if: ${{ fromJSON(needs.check.outputs.products)['composite-agentic-release'] != null }}
   composite-lint:
     runs-on: ubuntu-26.04
     timeout-minutes: 90
@@ -3893,6 +3923,8 @@ jobs:
     - composite-agentic-check
     - composite-agentic-lint
     - composite-agentic-release-prepare
+    - composite-agentic-publish
+    - composite-agentic-release
     - composite-lint
     - composite-maintenance
     - composite-skills-check
@@ -4063,6 +4095,8 @@ jobs:
     - composite-agentic-check
     - composite-agentic-lint
     - composite-agentic-release-prepare
+    - composite-agentic-publish
+    - composite-agentic-release
     - composite-lint
     - composite-maintenance
     - composite-skills-check
