@@ -8,7 +8,7 @@ inputs:
     description: Optional repository Lychee TOML overrides for external checks
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/maintenance-check-links@sha256:22964d937c9d0fe9d0da25e3c245a8b6eb4ec1f28c1a38fba01378017245c157
+  image: docker://ghcr.io/tdesaules/github-actions/maintenance-check-links@sha256:4e424ba6954c6f98c1ccd6a585110930523b1318f1f2bb22cb3eb4f5162933a1
   env:
     FILES: ${{ inputs.files }}
     CONFIG: ${{ inputs.config }}

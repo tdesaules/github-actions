@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.0.2 - 2026-12-23
+
+- rebuild Alpine actions with supported toolchains and libraries
+
 ## 1.0.1 - 2026-12-22
 
 - Updated shared build inputs

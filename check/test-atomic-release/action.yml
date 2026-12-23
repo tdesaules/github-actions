@@ -34,7 +34,7 @@ outputs:
     description: ISO payload checksum
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/check-test-atomic-release@sha256:1bb55f0e8be90c1ded108bb29296ac46dccf663d5624c9531b0515efd529b4c5
+  image: docker://ghcr.io/tdesaules/github-actions/check-test-atomic-release@sha256:c98cfa14f754f3fc5e73f12532b9211144e844c1c0f2726735a52f7bb6e92ad3
   args:
     - --qualified-directory=${{ inputs.qualified-directory }}
     - --source-sha=${{ inputs.source-sha }}

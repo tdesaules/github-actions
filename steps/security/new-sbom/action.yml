@@ -15,7 +15,7 @@ outputs:
     description: Generated SBOM path
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/oci-new-sbom@sha256:e9f2240de820d9671683b2feae509c50d9ce228f06823fd3058f71068bafe2aa
+  image: docker://ghcr.io/tdesaules/github-actions/oci-new-sbom@sha256:a65d14d78911ed704aa9b756e65231ac096ff01e2367dc0dd289f99ce5a54aeb
   args:
     - --source=${{ inputs.source }}
     - --format=${{ inputs.format }}

@@ -8,7 +8,7 @@ outputs:
   image: {description: Published image reference when present}
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-read-pantavisor-published@sha256:52a2b6b596f8c1e867d9480b12c2433327d3f299604920c01f8dc77ce5ed7512
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-read-pantavisor-published@sha256:b97428536a392bcf4da0040ecf56e08589137e677f7a1c6521f7109f86bd9a15
   env:
     INPUT_TOKEN: ${{ inputs.token }}
   args: []

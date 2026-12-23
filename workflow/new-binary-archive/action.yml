@@ -25,7 +25,7 @@ outputs:
     description: Candidate archive checksum
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-new-binary-archive@sha256:a010b11d0d1ea80484f8fdcee69cc7315ac77c9b3e402219aca646eed46f679a
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-new-binary-archive@sha256:6d8f25ac99835a3f8b0e64e96d6bbb590e574482720e16ca40f958d3cfe2bafd
   args:
     - --directory=${{ inputs.directory }}
     - --version=${{ inputs.version }}

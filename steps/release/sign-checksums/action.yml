@@ -2,4 +2,4 @@ name: Sign release checksums
 description: Sign the qualified SHA256SUMS with GitHub OIDC and retain the Sigstore bundle
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/release-sign-checksums@sha256:5aa61250e0c73e526b82aaf7aa1e64ad6e99d288cd1ba96fc8a9d12338cb669e
+  image: docker://ghcr.io/tdesaules/github-actions/release-sign-checksums@sha256:16517bd23c019aad5da851a101de572bb5fc265a9310566de1ed75d50c6feda9

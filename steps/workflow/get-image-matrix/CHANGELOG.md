@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.2.0 - 2026-12-23
+
+- validate the dedicated KVM exception
+
 ## 1.1.0 - 2026-12-22
 
 - track native suite dependencies

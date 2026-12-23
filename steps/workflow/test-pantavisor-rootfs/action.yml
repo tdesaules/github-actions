@@ -9,7 +9,7 @@ inputs:
     default: dist/component
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-test-pantavisor-rootfs@sha256:c3bdeb34b52edc7d986f4daf177cc4dea10708cd6e6ce3ad01c4bd551194fa9a
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-test-pantavisor-rootfs@sha256:9d8492360d35c71579011b4ba29564f0db69d902dd42fdddabb181e6c84baff1
   args:
     - --directory=${{ inputs.directory }}
     - --component=${{ inputs.component }}

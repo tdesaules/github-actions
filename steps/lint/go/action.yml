@@ -6,6 +6,6 @@ inputs:
     required: true
 runs:
   using: docker
-  image: Containerfile
+  image: docker://ghcr.io/tdesaules/github-actions/lint-go@sha256:bd198aa75b66d0427a919c5b5c7c843411fe3afb1a753b388a6c6568e85c8a18
   env:
     FILES: ${{ inputs.files }}

@@ -19,7 +19,7 @@ outputs:
     description: Published transport reference
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/oci-publish-image@sha256:4f5046ed997fd3560c0423a2320561bf26aeb78cdf120a0ef7d593c31ab9363d
+  image: docker://ghcr.io/tdesaules/github-actions/oci-publish-image@sha256:f6f1b5a64227b19758177fbb9b4e92ac610e719af7b19f33dc8632790978b83d
   args:
     - --source=${{ inputs.source }}
     - --destination=${{ inputs.destination }}

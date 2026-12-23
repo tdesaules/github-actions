@@ -2,4 +2,4 @@ name: Start test registry
 description: Serve an ephemeral TLS registry and its public fixture CA inside a private job service
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-start-test-registry@sha256:4a4864573db5a6c742c61e03245b03da8c0cf34c36786b8c83bab7ac0588e2b0
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-start-test-registry@sha256:b81216a706c10dabdf04ba77c4c7d397d0bcf97152fdf546e8bbf579ea462597

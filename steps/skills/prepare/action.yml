@@ -5,4 +5,4 @@ outputs:
     description: Stable catalog version
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/skills-prepare@sha256:e852ab4ae7f55019dbbd4bceedf2929297f136820ac10bd8011574ee8736ff47
+  image: docker://ghcr.io/tdesaules/github-actions/skills-prepare@sha256:76717bd0a7cc05f3dc5a331cd3905f8b962dd128c5aa110cdccd8a9d5fd1e24d

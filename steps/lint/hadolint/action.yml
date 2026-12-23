@@ -11,6 +11,6 @@ outputs:
     description: Whether every selected file passed
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/check-test-containerfile@sha256:23f2a0d2796907df9e3545a6abc9624f3861d8e8267a913fcda070663501ef74
+  image: docker://ghcr.io/tdesaules/github-actions/check-test-containerfile@sha256:7418a018fe66beb8f694565f4e4edbf60a61cde39f7c4ffe876c7f8c813389d1
   args:
     - --files=${{ inputs.files }}

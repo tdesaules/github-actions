@@ -28,7 +28,7 @@ outputs:
     description: Verification report path
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/oci-test-image-signature@sha256:638cd7e37db741e413f89d21672caa87731a1ec59761400d7e8741e6d3bcb4cd
+  image: docker://ghcr.io/tdesaules/github-actions/oci-test-image-signature@sha256:c95d4d9519d476b7293c9a3cdd78715f5837224c3e0510b11f5d0c2df5c9ca3b
   args:
     - --image=${{ inputs.image }}
     - --identity=${{ inputs.identity }}

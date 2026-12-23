@@ -5,6 +5,6 @@ inputs:
     description: Literal JSON file list
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/lint-python@sha256:3509c6c773d4d24e64eeb0da1fdf42c0bde4279407eb56f01c812d89e221d0d2
+  image: docker://ghcr.io/tdesaules/github-actions/lint-python@sha256:650011ec188e93745d464c065485c8954f567fb4c1551dfff2f2c7ed4f726d14
   env:
     FILES: ${{ inputs.files }}

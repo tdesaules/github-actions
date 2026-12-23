@@ -9,7 +9,7 @@ inputs:
     default: tests/unit
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/check-test-python@sha256:48e1dbd38da5df951ae416bbb46b6e22bf4e0c6c3f3469ba6dcf42863d304774
+  image: docker://ghcr.io/tdesaules/github-actions/check-test-python@sha256:ca21b358b2a35971085e20866c0f8358e3c2c917e56475c87b1b537bd9b3a327
   env:
     INPUT_TESTS-DIRECTORY: ${{ inputs.tests-directory }}
   args:

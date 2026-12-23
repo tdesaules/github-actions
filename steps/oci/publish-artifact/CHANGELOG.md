@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.0.2 - 2026-12-23
+
+- refresh native Go builders to the 1.27.5 index
+
 ## 1.0.1 - 2026-12-22
 
 - Updated shared build inputs

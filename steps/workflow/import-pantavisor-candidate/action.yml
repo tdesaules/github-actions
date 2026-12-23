@@ -6,6 +6,6 @@ outputs:
   revision: {description: Imported candidate commit}
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-import-pantavisor-candidate@sha256:a445b8da3b9eca5ee29f5b6c95afb2f70f918f44ff59afaf1bb53cd8ae9fea52
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-import-pantavisor-candidate@sha256:c29be27ee4bddef2959c696a596c444bd70335183a20dcb499628f2b55df7e1f
   args:
     - --directory=${{ inputs.directory }}

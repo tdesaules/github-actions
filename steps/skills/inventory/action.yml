@@ -5,4 +5,4 @@ outputs:
     description: True when the inventory includes software dependencies
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/skills-inventory@sha256:74817102a3d22f1948cec8fe99f7829d9de4f13f4b4c4dd93b3100f9663b1678
+  image: docker://ghcr.io/tdesaules/github-actions/skills-inventory@sha256:0c7221b4caec6bc2710d902c9e14edaec4b84dc2aac941850ae014283379fa53

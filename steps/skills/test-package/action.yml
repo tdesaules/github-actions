@@ -14,7 +14,7 @@ outputs:
     description: Archive SHA-256
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/skills-test-package@sha256:dbd0cd2c681f75730b48c8f0469d98509ca6c168d67d9209b796c3eda9f581b8
+  image: docker://ghcr.io/tdesaules/github-actions/skills-test-package@sha256:4fb9e7d6be4e0c2deef6c9a97879c34bd71de06d087327a26d8e672e0e182247
   env:
     NAME: ${{ inputs.name }}
     VERSION: ${{ inputs.version }}

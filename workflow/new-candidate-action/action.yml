@@ -15,7 +15,7 @@ inputs:
     required: true
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-new-candidate-action@sha256:91eb2f6cdd8f69a1959dcbdc9263b16d9226ca9c953302aa48547b6b5095b788
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-new-candidate-action@sha256:5ea03507d83593a6af2b836c8d9e71caca8b066669a21a25cf068305cd1eb668
   env:
     APP_SMOKE: ${{ inputs.application-smoke }}
   args:

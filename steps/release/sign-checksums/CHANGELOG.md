@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.0.1 - 2026-12-23
+
+- rebuild Alpine actions with supported toolchains and libraries
+- sign with the verified Cosign build
+
 ## 1.0.0 - 2026-12-20
 
 - Initial independent release of release-sign-checksums

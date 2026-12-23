@@ -9,7 +9,7 @@ inputs:
     default: .build/lint/rust-gtk.json
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/lint-rust-gtk@sha256:bc89aa9921eb2369679242b252ad44dca1a9642189ec176a721c199b53e9d4db
+  image: docker://ghcr.io/tdesaules/github-actions/lint-rust-gtk@sha256:f977d5ecf11fc8670fdb2c56fd761486d9f6d32ff7e69b0d6e09bb3a5b871f87
   args:
     - --directory=${{ inputs.directory }}
     - --output=${{ inputs.output }}

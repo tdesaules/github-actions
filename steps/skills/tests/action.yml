@@ -2,4 +2,4 @@ name: skills-tests
 description: Run portable, repository and release integration suites on the selected checkout
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/skills-tests@sha256:1bc278ebb8354974724a5b2cdd578be1c98a3ce0884ebebe59605771a65be753
+  image: docker://ghcr.io/tdesaules/github-actions/skills-tests@sha256:c0a22f8928803100662fab7b0d20d8d218e560cc9d52968da25729e82ad354d7

@@ -8,7 +8,7 @@ outputs:
   k0s-id: {description: Latest retained k0s profile receipt for this build}
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-get-pantavisor-qualification@sha256:e9ce6b47747487d89b31087837c3227b3eaed97b74ffcfdd5901a8f771f9a54f
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-get-pantavisor-qualification@sha256:f348b46cdac310984cd4ce022e8ce406a53dfe1afe6d9cff441ac350772802ae
   env:
     INPUT_TOKEN: ${{ inputs.token }}
   args:

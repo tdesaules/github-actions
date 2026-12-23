@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.1.0 - 2026-12-23
+
+- qualify the exact product and report security
+- stage KVM activation behind the published planner
+
 ## 1.0.0 - 2026-12-20
 
 - Initial independent release of agentic-build
