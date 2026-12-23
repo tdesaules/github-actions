@@ -17,7 +17,7 @@ runs:
       persist-credentials: false
   - name: Build native candidate
     id: build
-    uses: tdesaules/github-actions/steps/oci/build-image@2b03db0c49b2059ce5e2b97a62cd8a054e409bed
+    uses: tdesaules/github-actions/steps/oci/build-image@CATALOG_SHA
     with:
       image: localhost/${{ github.event.repository.name }}
       platform: linux/amd64
@@ -25,7 +25,7 @@ runs:
       labels: '{"org.opencontainers.image.revision":"${{ github.sha }}","org.opencontainers.image.source":"${{ github.server_url }}/${{ github.repository }}"}'
       output: .build/candidate/image.oci.tar
   - name: Bind archive to source
-    uses: tdesaules/github-actions/steps/workflow/new-build-receipt@2b03db0c49b2059ce5e2b97a62cd8a054e409bed
+    uses: tdesaules/github-actions/steps/workflow/new-build-receipt@CATALOG_SHA
     with:
       archive: .build/candidate/image.oci.tar
       output: .build/candidate/build.json
@@ -43,7 +43,7 @@ runs:
       path: .peer
   - name: Build the pinned test fixture without a registry dependency cycle
     id: fixture
-    uses: tdesaules/github-actions/steps/oci/build-image@2b03db0c49b2059ce5e2b97a62cd8a054e409bed
+    uses: tdesaules/github-actions/steps/oci/build-image@CATALOG_SHA
     with:
       context: .peer
       containerfile: .peer/Containerfile
@@ -59,7 +59,7 @@ runs:
       fixture-sha256: ${{ steps.fixture.outputs.archive-sha256 }}
   - name: Bind successful KVM qualification to unchanged build bytes
     id: qualified
-    uses: tdesaules/github-actions/steps/workflow/test-build-artifact@2b03db0c49b2059ce5e2b97a62cd8a054e409bed
+    uses: tdesaules/github-actions/steps/workflow/test-build-artifact@CATALOG_SHA
     with:
       qualification: .build/candidate/qualified.json
       tested-digest: ${{ steps.kvm.outputs.digest }}
@@ -84,13 +84,13 @@ runs:
   - name: Generate the SPDX inventory
     id: spdx
     continue-on-error: true
-    uses: tdesaules/github-actions/steps/security/new-sbom@2b03db0c49b2059ce5e2b97a62cd8a054e409bed
+    uses: tdesaules/github-actions/steps/security/new-sbom@CATALOG_SHA
     with:
       source: ${{ steps.kvm.outputs.scan-source }}
       output: security/sbom.spdx.json
   - name: Generate the CycloneDX inventory
     continue-on-error: true
-    uses: tdesaules/github-actions/steps/security/new-sbom@2b03db0c49b2059ce5e2b97a62cd8a054e409bed
+    uses: tdesaules/github-actions/steps/security/new-sbom@CATALOG_SHA
     with:
       source: ${{ steps.kvm.outputs.scan-source }}
       format: cyclonedx-json
@@ -99,7 +99,7 @@ runs:
     id: scan
     if: ${{ !cancelled() && steps.spdx.outcome == 'success' }}
     continue-on-error: true
-    uses: tdesaules/github-actions/steps/security/test-vulnerabilities@2b03db0c49b2059ce5e2b97a62cd8a054e409bed
+    uses: tdesaules/github-actions/steps/security/test-vulnerabilities@CATALOG_SHA
     with:
       sbom: security/sbom.spdx.json
       output: security/grype.json
@@ -107,7 +107,7 @@ runs:
   - name: Report critical findings and tool failures
     if: ${{ !cancelled() && steps.qualified.outcome == 'success' }}
     continue-on-error: true
-    uses: tdesaules/github-actions/steps/workflow/summarize-security@2b03db0c49b2059ce5e2b97a62cd8a054e409bed
+    uses: tdesaules/github-actions/steps/workflow/summarize-security@CATALOG_SHA
     with:
       subject: ${{ steps.kvm.outputs.subject }}
       sbom-outcome: ${{ steps.spdx.outcome }}
