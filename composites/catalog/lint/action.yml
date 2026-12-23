@@ -56,3 +56,21 @@ runs:
       ALLOW_SOURCE_ACTIONS: ${{ inputs.mode != 'release' }}
     with:
       files: ${{ toJSON(fromJSON(inputs.checks)['action-metadata']) }}
+  - name: Lint gofmt
+    uses: tdesaules/github-actions/steps/lint/go@824eca5c5fca1c5d43d8d74d59d42fbcdb19cdef
+    with:
+      files: ${{ toJSON(fromJSON(inputs.checks).gofmt) }}
+    if: ${{ !cancelled() && fromJSON(inputs.checks).gofmt[0] != null }}
+  - name: Lint ruff
+    uses: tdesaules/github-actions/steps/lint/python@824eca5c5fca1c5d43d8d74d59d42fbcdb19cdef
+    with:
+      files: ${{ toJSON(fromJSON(inputs.checks).ruff) }}
+    if: ${{ !cancelled() && fromJSON(inputs.checks).ruff[0] != null }}
+  - name: Lint json
+    uses: tdesaules/github-actions/steps/lint/json@824eca5c5fca1c5d43d8d74d59d42fbcdb19cdef
+    with:
+      files: ${{ toJSON(fromJSON(inputs.checks).json) }}
+    if: ${{ !cancelled() && fromJSON(inputs.checks).json[0] != null }}
+  - name: Lint renovate
+    uses: tdesaules/github-actions/steps/lint/renovate@824eca5c5fca1c5d43d8d74d59d42fbcdb19cdef
+    if: ${{ !cancelled() && fromJSON(inputs.checks).renovate[0] != null }}
