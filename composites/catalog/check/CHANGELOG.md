@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.0.3 - 2026-12-23
+
+- recognize the dedicated Agentic KVM launcher
+- expose complete lint selections and branch ranges
+
 ## 1.0.2 - 2026-12-23
 
 - handle forced branch updates safely
