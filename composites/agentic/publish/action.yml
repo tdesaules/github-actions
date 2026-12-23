@@ -1,0 +1,110 @@
+name: Publish an agentic product
+description: Promote only the current tag attempt's qualified bytes to GHCR
+inputs:
+  artifact-id:
+    description: Artifact ID from the product job
+    required: true
+  digest:
+    description: Digest from KVM qualification
+    required: true
+  token:
+    description: Repository GITHUB_TOKEN with packages write
+    required: true
+outputs:
+  reference:
+    description: Verified immutable registry reference
+    value: ${{ steps.verify.outputs.existing }}
+runs:
+  using: composite
+  steps:
+  - name: Fetch current release refs before writing packages
+    uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+    with:
+      ref: ${{ github.sha }}
+      fetch-depth: 0
+      persist-credentials: false
+  - name: Reject a moved or deleted release tag
+    uses: tdesaules/github-actions/steps/check/commit-messages@824eca5c5fca1c5d43d8d74d59d42fbcdb19cdef
+    env:
+      AGENTIC_PRODUCT: ${{ github.event.repository.name }}
+    with:
+      tag: ${{ github.ref_name }}
+  - name: Download this attempt's exact qualification
+    uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+    with:
+      artifact-ids: ${{ inputs.artifact-id }}
+      path: delivery
+      merge-multiple: true
+  - name: Rehash the OCI archive and verify the tested receipt
+    id: receipt
+    uses: tdesaules/github-actions/steps/workflow/test-build-artifact@824eca5c5fca1c5d43d8d74d59d42fbcdb19cdef
+    with:
+      archive: delivery/.build/candidate/image.oci.tar
+      receipt: delivery/.build/candidate/build.json
+      qualification: delivery/.build/candidate/qualified.json
+      image: ${{ github.event.repository.name }}
+      architecture: amd64
+      revision: ${{ github.sha }}
+      version: ${{ github.sha }}
+  - name: Verify the booted payload and reject conflicting registry bytes
+    id: prior
+    uses: tdesaules/github-actions/steps/oci/inspect-artifact@824eca5c5fca1c5d43d8d74d59d42fbcdb19cdef
+    env:
+      AGENTIC_PRODUCT: ${{ github.event.repository.name }}
+      QUALIFIED_DIGEST: ${{ inputs.digest == steps.receipt.outputs.digest && inputs.digest || '' }}
+    with:
+      gh-token: ${{ inputs.token }}
+  - name: Publish the tested runtime without rebuilding
+    if: ${{ github.event.repository.name == 'agentic-runtime' && steps.prior.outputs.existing == '' }}
+    uses: tdesaules/github-actions/steps/oci/publish-image@824eca5c5fca1c5d43d8d74d59d42fbcdb19cdef
+    with:
+      source: oci-archive:delivery/.build/candidate/image.oci.tar
+      destination: docker://ghcr.io/${{ github.repository }}:${{ github.ref_name }}
+      registry-username: ${{ github.actor }}
+      registry-password: ${{ inputs.token }}
+  - name: Publish only the booted guest tarball with ORAS
+    id: guest
+    if: ${{ github.event.repository.name == 'gondolin-image' && steps.prior.outputs.existing == '' }}
+    uses: tdesaules/github-actions/steps/oci/publish-artifact@824eca5c5fca1c5d43d8d74d59d42fbcdb19cdef
+    with:
+      directory: delivery/qualified
+      files: ${{ steps.prior.outputs.files }}
+      reference: ghcr.io/${{ github.repository }}:${{ github.ref_name }}
+      artifact-type: application/vnd.tdesaules-agentic.gondolin.guest.v1
+      registry-username: ${{ github.actor }}
+      registry-password: ${{ inputs.token }}
+  - name: Round-trip an existing guest by digest
+    if: ${{ github.event.repository.name == 'gondolin-image' && steps.prior.outputs.existing != '' }}
+    uses: tdesaules/github-actions/steps/oci/get-artifact@824eca5c5fca1c5d43d8d74d59d42fbcdb19cdef
+    with:
+      reference: ${{ steps.prior.outputs.existing }}
+      files: ${{ steps.prior.outputs.files }}
+      output: restored
+      registry-username: ${{ github.actor }}
+      registry-password: ${{ inputs.token }}
+  - name: Verify the published version by immutable identity
+    id: verify
+    uses: tdesaules/github-actions/steps/oci/inspect-artifact@824eca5c5fca1c5d43d8d74d59d42fbcdb19cdef
+    env:
+      AGENTIC_PRODUCT: ${{ github.event.repository.name }}
+      QUALIFIED_DIGEST: ${{ inputs.digest }}
+      REQUIRE_PUBLICATION: 'true'
+      EXPECTED_REFERENCE: ${{ steps.prior.outputs.existing || steps.guest.outputs.reference || format('ghcr.io/{0}@{1}', github.repository, inputs.digest) }}
+    with:
+      gh-token: ${{ inputs.token }}
+  - name: Sign immutable package with Cosign
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/oci/new-image-signature@824eca5c5fca1c5d43d8d74d59d42fbcdb19cdef
+    with:
+      image: ${{ steps.verify.outputs.existing }}
+      registry-username: ${{ github.actor }}
+      registry-password: ${{ inputs.token }}
+  - name: Check Sigstore issuer and tag workflow identity
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/oci/test-image-signature@824eca5c5fca1c5d43d8d74d59d42fbcdb19cdef
+    with:
+      image: ${{ steps.verify.outputs.existing }}
+      identity: https://github.com/${{ github.repository }}/.github/workflows/development.yaml@${{ github.ref }}
+      issuer: https://token.actions.githubusercontent.com
+      registry-username: ${{ github.actor }}
+      registry-password: ${{ inputs.token }}
