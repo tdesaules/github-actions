@@ -19,6 +19,18 @@
   ],
   "packageRules": [
     {
+      "description": "BlueBuild is imported only by the renderer",
+      "matchPackageNames": ["ghcr.io/blue-build/cli"],
+      "matchFileNames": ["steps/workflow/render-bluebuild/Containerfile"],
+      "semanticCommitScope": "step-workflow-render-bluebuild"
+    },
+    {
+      "description": "The fixture service owns the distribution registry source",
+      "matchPackageNames": ["github.com/distribution/distribution/v3"],
+      "matchFileNames": ["steps/workflow/start-test-registry/Containerfile"],
+      "semanticCommitScope": "step-workflow-start-test-registry"
+    },
+    {
       "description": "Shared base updates span multiple image owners",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["docker.io/library/alpine", "docker.io/library/golang", "docker.io/library/ubuntu", "docker.io/library/docker", "alpine", "golang", "ubuntu", "docker"],

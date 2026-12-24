@@ -79,7 +79,10 @@ runs:
       SECURITY_SUBJECT: ${{ github.sha }}
       SECURITY_OUTPUT: .build/maintenance/security-status.json
     with:
-      outcomes: ${{ toJSON(steps) }}
+      # Full step outputs include the entire file inventory and the bot token.
+      outcomes: >-
+        {"security-sboms":{"outcome":"${{ steps.security-sboms.outcome }}"},
+        "security-catalog-scan":{"outcome":"${{ steps.security-catalog-scan.outcome }}"}}
   - name: Retain diagnostics
     if: always()
     continue-on-error: true
@@ -93,6 +96,8 @@ runs:
     uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
     with:
       ref: ${{ steps.policy.outputs.maintenance-tag }}
+      # Keep the Docker-owned reports. Checkout still resets tracked files to the tag.
+      clean: false
       fetch-depth: 0
       persist-credentials: false
     if: '!cancelled() && steps.policy.outcome == ''success'' && steps.policy.outputs.maintenance-tag != '''''
