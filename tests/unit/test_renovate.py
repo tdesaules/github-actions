@@ -17,6 +17,13 @@ class RenovateTests(unittest.TestCase):
             self.assertIn("docker.io/library/" + base, scopes["catalog"]["matchPackageNames"])
         package = scopes["step-maintenance-update-dependencies"]
         self.assertIn("steps/maintenance/update-dependencies/**", package["matchFileNames"])
+        for owner, dependency in (("render-bluebuild", "ghcr.io/blue-build/cli"),
+                                  ("start-test-registry", "github.com/distribution/distribution/v3")):
+            rule = scopes["step-workflow-" + owner]
+            recipe = f"steps/workflow/{owner}/Containerfile"
+            self.assertEqual(rule["matchFileNames"], [recipe])
+            self.assertIn(dependency, rule["matchPackageNames"])
+            self.assertIn(dependency, (ROOT / recipe).read_text())
         for rule in config["packageRules"]:
             if rule.get("matchCurrentValue") == "44":
                 for path in rule["matchFileNames"]:
