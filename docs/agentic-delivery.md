@@ -7,32 +7,22 @@ App credentials, socket mount or registry writes. The two pinned checkouts
 break the bootstrap cycle: a runtime tests against a known guest source,
 and a guest tests against a known runtime source.
 
-## Activation order
+## Updating the delivery graph
 
-1. Merge the step changes with their commit IDs intact. Qualify the catalog
-   on main and run its manual release. Check both native jobs and the tag
-   publication. The current planner rejects the KVM exception by design
-   until upgraded. Do not tag either product at this stage.
-2. From a clean checkout of the released catalog tag, run
-   `python3 .github/scripts/activate-agentic.py --release TAG` with the actual
-   tag. The script verifies published Docker indexes via containerized ORAS.
-   It refuses to generate the delivery jobs against the old executables.
-   Commit only `composites/catalog/check/action.yml` with scope
-   `composite-catalog-check`. Run the same script with `--bundles`.
-   Commit the agentic bundles with their component scopes
-   and register the two new jobs with `ci(catalog)`. Run `task test-repository`
-   and `task test-action-metadata`. Push those commits without squashing.
-3. After the catalog main run succeeds, from that clean main revision run
-   `python3 .github/scripts/activate-agentic.py --consumer PATH` separately
-   for each clean agentic repository. Review and commit each rendered graph.
-   The offline renderer never pushes, tags, or dispatches anything. Use
-   `--preview NEW_DIRECTORY` for a disposable syntax and contract rehearsal
-   only. Retire the staging templates once both consumers use the published
-   check, publish and release bundles.
-4. Verify the branch KVM job and manually exercise maintenance with the
-   dedicated App. Only then dispatch release on main. A versioned tag must
-   pass all five jobs. Verify the package is public with an anonymous pull
-   and compare the release attachments to `SHA256SUMS`.
+The four delivery bundles are published from catalog 1.19.0 onwards. Their
+sources are the actions under `composites/agentic/`. The consumers own their
+three workflow files. The example under `steps/check/workflow-components/testdata/`
+is a regression fixture, not a workflow generator.
+
+1. Qualify new Docker steps on both architectures and verify their published
+   indexes. Update only the affected bundle pins, preserving prior commits.
+2. After catalog qualification and publication, update the consumer workflow
+   pins to the verified catalog commit. Keep `check`, `lint`, the product,
+   `publish` and `release` explicit. Never grant the build package write access.
+3. Verify both hosted branch boots and the main maintenance workflows. Confirm
+   the repository-scoped App can operate in each repository before dispatching
+   a release. For each product, verify the annotated tag, five successful jobs,
+   anonymous GHCR pull and signed release checksums.
 
 ## Promotion
 

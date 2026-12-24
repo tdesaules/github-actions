@@ -13,13 +13,16 @@ func TestMissing(t *testing.T) {
 }
 
 func TestAgenticDeliveryGates(t *testing.T) {
-	template, err := os.ReadFile("../../../templates/agentic/development.yaml.in")
+	fixture, err := os.ReadFile("testdata/agentic-runtime.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, product := range []string{"agentic-runtime", "gondolin-image"} {
 		t.Setenv("AGENTIC_PRODUCT", product)
-		graph := strings.NewReplacer("PRODUCT_NAME", product, "CATALOG_SHA", strings.Repeat("a", 40)).Replace(string(template))
+		graph := strings.ReplaceAll(string(fixture), "agentic-runtime", product)
+		if product == "gondolin-image" {
+			graph = strings.ReplaceAll(graph, "settings.json", "development.json")
+		}
 		if err := validate([]byte(graph), []string{product}); err != nil {
 			t.Fatal(err)
 		}

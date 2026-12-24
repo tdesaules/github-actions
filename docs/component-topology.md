@@ -14,11 +14,7 @@ workflows from historical graphs.
    Run `uv run scripts/test-catalog-topology.py` in a committed checkout.
 2. After branch qualification, prepare a release. Verify the tag run and its
    published native pairs, then fast-forward to that clean release revision.
-3. If also [activating Agentic](agentic-delivery.md), first commit its planner
-   pin alone and render and commit its bundles as documented. Then run
-   `uv run scripts/catalog_topology.py controls --release TAG` with the same
-   published tag. The tag must be an ancestor with unchanged step sources.
-   Otherwise run `uv run scripts/catalog_topology.py controls` directly on
+3. Run `uv run scripts/catalog_topology.py controls` directly on
    the clean release. It checks published
    indexes before updating catalog check, maintenance and lint. Review and
    commit each composite separately. The JSON, Ruff, Go and Renovate routes
