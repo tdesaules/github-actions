@@ -94,6 +94,17 @@ runs:
       scan-outcome: ${{ steps.scan.outcome }}
       sbom: .build/security/sbom.spdx.json
       report: .build/security/grype.json
+  - name: Generate the release CycloneDX inventory from the same tested archive
+    if: ${{ !cancelled() && github.ref_type == 'tag' && steps.qualify.outcome == 'success' }}
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/security/new-sbom@6fefea9f5ccfd55cfecd526ff5b033a1a8c75c12
+    env:
+      GOMEMLIMIT: 4GiB
+      SYFT_PARALLELISM: '1'
+    with:
+      source: oci-archive:${{ steps.qualify.outputs.archive }}
+      format: cyclonedx-json
+      output: .build/security/sbom.cdx.json
   - name: Retain advisory diagnostics
     if: ${{ always() }}
     continue-on-error: true
