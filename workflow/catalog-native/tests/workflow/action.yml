@@ -138,6 +138,11 @@ runs:
   - name: Test workflow/package-pantavisor-component
     uses: ./steps/workflow/package-pantavisor-component/tests
     if: fromJSON(inputs.row).image == 'workflow-package-pantavisor-component'
+  - name: Test workflow/plan-atomic-delivery
+    uses: ./steps/workflow/plan-atomic-delivery/tests
+    with:
+      row: ${{ inputs.row }}
+    if: fromJSON(inputs.row).image == 'workflow-plan-atomic-delivery'
   - name: Test workflow/plan-atomic-release
     uses: ./steps/workflow/plan-atomic-release/tests
     with:

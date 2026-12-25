@@ -1,0 +1,25 @@
+name: Qualify workflow-plan-atomic-delivery
+description: Exercise the candidate without remote writes
+inputs:
+  row:
+    description: Native qualification row
+    required: true
+runs:
+  using: composite
+  steps:
+  - name: Run the local delivery fixtures
+    uses: ./check/test-go
+    with:
+      directory: steps/workflow/plan-atomic-delivery
+  - name: Reject unrelated catalog invocation
+    id: invalid
+    continue-on-error: true
+    uses: ./.candidate-actions/steps/workflow/plan-atomic-delivery
+    with:
+      before: invalid-fixture
+      forced: invalid-fixture
+  - name: Require rejection before any registry or release write
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid"]'

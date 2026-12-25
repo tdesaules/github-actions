@@ -1,0 +1,30 @@
+name: workflow-plan-atomic-delivery
+description: Validate Atomic push history and select native qualification
+inputs:
+  before:
+    description: Full push base ID, including zero for new branches
+    required: true
+  forced:
+    description: Push forced flag
+    required: true
+outputs:
+  target:
+    description: Checkout commit
+  tag:
+    description: Validated stable tag or empty
+  version:
+    description: Candidate or tag version
+  has-lint:
+    description: Whether lint has inputs
+  lint:
+    description: JSON file lists
+  os:
+    description: Whether to qualify the native OS
+  iso:
+    description: Whether to qualify the installer
+runs:
+  using: docker
+  image: Containerfile
+  env:
+    BEFORE: ${{ inputs.before }}
+    FORCED: ${{ inputs.forced }}
