@@ -1,0 +1,147 @@
+name: Maintain Atomic dependencies, external links and native inventories
+description: Maintain Atomic dependencies, external links and native inventories using pinned catalog steps
+inputs:
+  app-id:
+    description: Shared GitHub App ID
+    required: true
+  private-key:
+    description: Shared App PEM key, passed only to the token action
+    required: true
+  link-config:
+    description: Optional repository TOML overrides for external Lychee checks
+    required: false
+runs:
+  using: composite
+  steps:
+  - name: Require main
+    id: policy
+    uses: tdesaules/github-actions/steps/check/test-maintenance-event@6fefea9f5ccfd55cfecd526ff5b033a1a8c75c12
+  - name: Checkout exact revision
+    env:
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: init.defaultBranch
+      GIT_CONFIG_VALUE_0: main
+    uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+    with:
+      ref: ${{ github.sha }}
+      persist-credentials: 'false'
+      fetch-depth: '0'
+  - name: Mint repository-scoped App token
+    id: bot
+    if: ${{ !cancelled() && steps.policy.outcome == 'success' }}
+    uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e
+    with:
+      app-id: ${{ inputs.app-id }}
+      private-key: ${{ inputs.private-key }}
+      owner: ${{ github.repository_owner }}
+      repositories: ${{ github.event.repository.name }}
+  - name: Renovate
+    if: ${{ !cancelled() && steps.bot.outcome == 'success' }}
+    uses: tdesaules/github-actions/steps/maintenance/update-dependencies@6fefea9f5ccfd55cfecd526ff5b033a1a8c75c12
+    with:
+      repository: ${{ github.repository }}
+      dry-run: ${{ github.event_name == 'workflow_dispatch' }}
+      token: ${{ steps.bot.outputs.token }}
+  - name: Select documentation
+    id: docs
+    if: ${{ !cancelled() && steps.policy.outcome == 'success' }}
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/workflow/get-changed-files@6fefea9f5ccfd55cfecd526ff5b033a1a8c75c12
+    with:
+      full: 'true'
+  - name: Check external links (advisory)
+    id: links
+    if: ${{ !cancelled() && steps.docs.outcome == 'success' && steps.docs.outputs.lychee-changed == 'true' }}
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/maintenance/check-links@6fefea9f5ccfd55cfecd526ff5b033a1a8c75c12
+    with:
+      files: ${{ steps.docs.outputs.lychee-files }}
+      config: ${{ inputs.link-config }}
+  - name: Retain external link report
+    if: ${{ !cancelled() && steps.links.outcome != 'skipped' }}
+    continue-on-error: true
+    uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+    with:
+      name: external-links
+      path: external-links.json
+      overwrite: 'true'
+      if-no-files-found: warn
+  - name: Resolve both published Fedora 45 manifests
+    id: platforms
+    if: ${{ !cancelled() && steps.policy.outcome == 'success' }}
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/oci/get-image-platforms@6fefea9f5ccfd55cfecd526ff5b033a1a8c75c12
+    with:
+      image: ghcr.io/${{ github.repository }}:45
+  - name: Inventory amd64
+    id: sbom_amd64
+    if: ${{ !cancelled() && steps.policy.outcome == 'success' && steps.platforms.outcome == 'success' }}
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/oci/new-atomic-sbom@6fefea9f5ccfd55cfecd526ff5b033a1a8c75c12
+    with:
+      reference: ${{ steps.platforms.outputs.image-amd64 }}
+      architecture: amd64
+      output: .build/security/amd64/sbom.spdx.json
+      binding: .build/security/amd64/sbom.spdx.json.binding.json
+  - name: Scan amd64 with Grype
+    id: scan_amd64
+    if: ${{ !cancelled() && steps.policy.outcome == 'success' && steps.sbom_amd64.outcome == 'success' }}
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/security/test-vulnerabilities@6fefea9f5ccfd55cfecd526ff5b033a1a8c75c12
+    with:
+      sbom: .build/security/amd64/sbom.spdx.json
+      fail-on: none
+      update-database: 'true'
+      output: .build/security/amd64/grype.json
+  - name: Report amd64 outcomes
+    if: ${{ !cancelled() && steps.policy.outcome == 'success' }}
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/workflow/summarize-security@6fefea9f5ccfd55cfecd526ff5b033a1a8c75c12
+    with:
+      subject: ${{ steps.platforms.outputs.digest-amd64 || format('git:{0}', github.sha) }}
+      sbom-outcome: ${{ steps.sbom_amd64.outcome }}
+      scan-outcome: ${{ steps.scan_amd64.outcome }}
+      sbom: .build/security/amd64/sbom.spdx.json
+      report: .build/security/amd64/grype.json
+      output: .build/security/amd64/summary.json
+  - name: Inventory arm64
+    id: sbom_arm64
+    if: ${{ !cancelled() && steps.policy.outcome == 'success' && steps.platforms.outcome == 'success' }}
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/oci/new-atomic-sbom@6fefea9f5ccfd55cfecd526ff5b033a1a8c75c12
+    with:
+      reference: ${{ steps.platforms.outputs.image-arm64 }}
+      architecture: arm64
+      output: .build/security/arm64/sbom.spdx.json
+      binding: .build/security/arm64/sbom.spdx.json.binding.json
+  - name: Scan arm64 with Grype
+    id: scan_arm64
+    if: ${{ !cancelled() && steps.policy.outcome == 'success' && steps.sbom_arm64.outcome == 'success' }}
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/security/test-vulnerabilities@6fefea9f5ccfd55cfecd526ff5b033a1a8c75c12
+    with:
+      sbom: .build/security/arm64/sbom.spdx.json
+      fail-on: none
+      update-database: 'true'
+      output: .build/security/arm64/grype.json
+  - name: Report arm64 outcomes
+    if: ${{ !cancelled() && steps.policy.outcome == 'success' }}
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/workflow/summarize-security@6fefea9f5ccfd55cfecd526ff5b033a1a8c75c12
+    with:
+      subject: ${{ steps.platforms.outputs.digest-arm64 || format('git:{0}', github.sha) }}
+      sbom-outcome: ${{ steps.sbom_arm64.outcome }}
+      scan-outcome: ${{ steps.scan_arm64.outcome }}
+      sbom: .build/security/arm64/sbom.spdx.json
+      report: .build/security/arm64/grype.json
+      output: .build/security/arm64/summary.json
+  - name: Retain advisory security evidence
+    if: ${{ always() }}
+    continue-on-error: true
+    uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+    with:
+      name: maintenance-security-${{ github.run_id }}-${{ github.run_attempt }}
+      path: .build/security/
+      include-hidden-files: true
+      if-no-files-found: warn
+      retention-days: 30

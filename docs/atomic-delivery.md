@@ -8,7 +8,7 @@ tag. Do not mix protocols in one workflow.
 
 1. Qualify the five new source owners and the updated release evidence image
    on both native architectures. Check the literal candidate routes in the
-   hosted logs. The OS and ISO composites already use published step pins.
+   hosted logs. The OS, ISO and maintenance composites use published step pins.
 2. Use the normal artifact-first catalog release to publish the tested pairs.
    Verify the tag run and release, then start a clean activation branch at
    that release commit. Keep the referenced commits reachable.
@@ -51,5 +51,7 @@ attempts of that same run, never a branch-run receipt.
 Use `release.yaml` only for `release-prepare` on a manual main dispatch. Supply
 `vars.BOT_APP_ID` and `secrets.BOT_APP_PRIVATE_KEY`. The action requires an
 existing stable release, a tracked changelog and a complete Git history.
-Use the shared maintenance interface for scheduled and manual main checks.
+Use `composites/atomic/maintenance` for scheduled and manual main checks.
+It rescans the published OS on both architectures. Pass the external link
+configuration separately from the required offline configuration.
 Do not grant either qualification job package write access.
