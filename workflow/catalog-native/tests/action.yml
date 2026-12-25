@@ -43,6 +43,11 @@ runs:
       port: ${{ inputs.port }}
       row: ${{ inputs.row }}
     if: startsWith(fromJSON(inputs.row).directory, 'steps/oci/')
+  - name: Test release actions
+    uses: ./workflow/catalog-native/tests/release
+    with:
+      row: ${{ inputs.row }}
+    if: startsWith(fromJSON(inputs.row).directory, 'steps/release/')
   - name: Test security actions
     uses: ./workflow/catalog-native/tests/security
     with:

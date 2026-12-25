@@ -1,0 +1,14 @@
+name: release-atomic
+description: Reconcile the GitHub Release from verified Atomic publication evidence
+inputs:
+  token:
+    description: Job token with contents write and packages read
+    required: true
+outputs:
+  release-url:
+    description: Verified GitHub Release URL
+runs:
+  using: docker
+  image: Containerfile
+  env:
+    GITHUB_TOKEN: ${{ inputs.token }}
