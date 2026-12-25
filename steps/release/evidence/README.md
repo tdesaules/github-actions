@@ -13,6 +13,11 @@ For a single agentic product, provide `AGENTIC_REFERENCE` from the last
 authenticated registry verification and `QUALIFIED_DIGEST` from the KVM
 job. Download its payload and reports under `delivery/` and `security/`.
 
+For Atomic delivery, set `ATOMIC_PUBLICATION=true` and download the promotion
+receipt as `.build/atomic-publication.json`. The index, native manifest digests,
+installer digest and qualification receipts must match the current tag run.
+Optional OS diagnostics belong under `security/amd64` and `security/arm64`.
+
 The new `release-assets/` directory contains `release-evidence.json`,
 `release-notes.md`, `SHA256SUMS`, `test-report.json`, `test-report.junit.xml`,
 `security-report.json`, `provenance.intoto.jsonl` and available `sbom.tar.gz`,
