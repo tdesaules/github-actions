@@ -1,7 +1,7 @@
 # Start test registry
 
 A fixed-operation service image for the private GitHub job network. Starts
-Distribution 3.1.2 with an ephemeral self-signed CA and a TLS listener on 5443.
+Distribution 3.1.5 with an ephemeral self-signed CA and a TLS listener on 5443.
 Port 5000 exposes the public fixture CA and a proxy used only by the private
 `candidate-registry` transport. Registry redirects remain relative so Docker can
 pull candidates through the runner's mapped loopback port without daemon changes.
