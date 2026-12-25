@@ -6,6 +6,8 @@ WORKDIR /src
 COPY go.mod go.sum ./
 COPY shared/workflow/ ./shared/workflow/
 COPY shared/atomicrelease/ ./shared/atomicrelease/
+COPY shared/binaryrelease/ ./shared/binaryrelease/
+COPY shared/cargoproject/ ./shared/cargoproject/
 COPY steps/release/atomic/ ./release/atomic/
 RUN CGO_ENABLED=0 go build -mod=readonly -trimpath -ldflags='-s -w' -o /entrypoint ./release/atomic
 FROM quay.io/fedora/fedora:45 AS final

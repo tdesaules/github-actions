@@ -170,6 +170,7 @@ func VerifyDelivery(e Evidence) (Delivery, error) {
 		return d, err
 	}
 	d.Evidence = e
+	d.Notes += fmt.Sprintf("\n\n[Qualification](https://github.com/%s/actions/runs/%s) · [Inventory](https://github.com/%s/releases/download/%s/release-evidence.json)", repo, e.Qualified.AMD64.RunID, repo, e.Version)
 	_, err = d.Remote.CheckRelease(e, d.Target, d.Notes)
 	return d, err
 }
