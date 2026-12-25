@@ -8,7 +8,7 @@ COPY shared/workflow/ ./shared/workflow/
 COPY steps/workflow/render-bluebuild/ ./workflow/render-bluebuild/
 RUN CGO_ENABLED=0 go build -mod=readonly -trimpath -ldflags='-s -w' -o /entrypoint ./workflow/render-bluebuild
 
-FROM ghcr.io/blue-build/cli:latest-installer@sha256:46153cc9a0089aaed427b306fdbcfdc915f7653d094d40a03ed32213b5edbf34 AS bluebuild
+FROM ghcr.io/blue-build/cli:latest-installer@sha256:8dd8e1401cc7edaa49fddebade1398e83eaa8090dad6fb10b979083bf2152689 AS bluebuild
 
 FROM quay.io/fedora/fedora:45 AS final
 # BlueBuild checks an engine's version even for generation; no engine is started.
