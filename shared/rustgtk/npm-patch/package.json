@@ -3,6 +3,6 @@
   "private": true,
   "version": "1.0.0",
   "dependencies": {
-    "cross-spawn": "7.1.0"
+    "cross-spawn": "7.1.2"
   }
 }
