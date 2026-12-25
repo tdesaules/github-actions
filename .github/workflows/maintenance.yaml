@@ -17,7 +17,7 @@ jobs:
     timeout-minutes: 300
     steps:
     - name: Maintain catalog
-      uses: tdesaules/github-actions/composites/catalog/maintenance@a942f426c9f025379394d5cb0f4c9ed1cd459441
+      uses: tdesaules/github-actions/composites/catalog/maintenance@cef947d23df205663f7c3591dae6b43450784522
       with:
         app-id: ${{ vars.BOT_APP_ID }}
         private-key: ${{ secrets.BOT_APP_PRIVATE_KEY }}
