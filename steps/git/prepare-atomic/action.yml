@@ -1,0 +1,16 @@
+name: git-prepare-atomic
+description: Prepare Atomic changelog and annotated tag on main
+inputs:
+  app-token:
+    description: Job-local App installation token with contents write
+    required: true
+outputs:
+  tag:
+    description: Prepared release tag
+  changed:
+    description: Whether a version was prepared
+runs:
+  using: docker
+  image: Containerfile
+  env:
+    APP_TOKEN: ${{ inputs.app-token }}

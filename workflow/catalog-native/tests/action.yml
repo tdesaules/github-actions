@@ -22,6 +22,11 @@ runs:
       port: ${{ inputs.port }}
       row: ${{ inputs.row }}
     if: startsWith(fromJSON(inputs.row).directory, 'steps/check/')
+  - name: Test git actions
+    uses: ./workflow/catalog-native/tests/git
+    with:
+      row: ${{ inputs.row }}
+    if: startsWith(fromJSON(inputs.row).directory, 'steps/git/')
   - name: Test lint actions
     uses: ./workflow/catalog-native/tests/lint
     with:
