@@ -1,0 +1,25 @@
+FROM quay.io/fedora/fedora:45 AS build
+# hadolint ignore=DL3041
+RUN dnf install -y golang-1.27.5-2.fc45 ca-certificates && dnf clean all
+ENV GOTOOLCHAIN=local
+WORKDIR /src
+COPY go.mod go.sum ./
+COPY shared/workflow/ ./shared/workflow/
+COPY shared/runtime/ ./shared/runtime/
+COPY steps/oci/sign-rpm-ostree/main.go ./steps/oci/sign-rpm-ostree/main.go
+RUN CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o /entrypoint ./steps/oci/sign-rpm-ostree
+
+FROM build AS upstream
+RUN sh shared/runtime/compile-cosign.sh
+
+FROM scratch AS final
+COPY LICENSE /usr/share/licenses/github-actions/LICENSE
+COPY --from=upstream /tool-source/LICENSE /usr/share/licenses/cosign/LICENSE
+COPY --from=upstream /runtime/ /
+COPY --from=build /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem /etc/ssl/certs/ca-certificates.crt
+COPY --from=upstream /tool /cosign
+COPY --from=build /entrypoint /entrypoint
+ENV HOME=/tmp
+WORKDIR /github/workspace
+ENTRYPOINT ["/entrypoint"]
+LABEL org.opencontainers.image.title="oci-sign-rpm-ostree" org.opencontainers.image.source="https://github.com/tdesaules/github-actions" org.opencontainers.image.licenses="GPL-3.0-only AND Apache-2.0"

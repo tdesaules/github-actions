@@ -76,6 +76,11 @@ runs:
     with:
       row: ${{ inputs.row }}
     if: fromJSON(inputs.row).image == 'oci-publish-image'
+  - name: Test oci/sign-rpm-ostree
+    uses: ./steps/oci/sign-rpm-ostree/tests
+    with:
+      row: ${{ inputs.row }}
+    if: fromJSON(inputs.row).image == 'oci-sign-rpm-ostree'
   - name: Test oci/test-component
     uses: ./steps/oci/test-component/tests
     if: fromJSON(inputs.row).image == 'oci-test-component'
