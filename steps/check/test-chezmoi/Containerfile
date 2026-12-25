@@ -1,6 +1,8 @@
 FROM quay.io/fedora/fedora:45 AS build
+COPY shared/fedora-metadata.sh /fedora-metadata.sh
 # hadolint ignore=DL3041
-RUN dnf install -y golang-1.27.5-2.fc45 curl tar gzip && dnf clean all
+RUN sh /fedora-metadata.sh && rm /fedora-metadata.sh \
+    && dnf install -y golang-1.27.5-2.fc45 curl tar gzip && dnf clean all
 ENV GOTOOLCHAIN=local
 WORKDIR /src
 COPY go.mod go.sum ./
@@ -18,8 +20,10 @@ RUN case "$(uname -m)" in \
     && mkdir /cliff && tar -xzf /tmp/cliff.tar.gz --strip-components=1 -C /cliff
 
 FROM quay.io/fedora/fedora:45 AS final
+COPY shared/fedora-metadata.sh /fedora-metadata.sh
 # hadolint ignore=DL3041
-RUN dnf install -y --setopt=install_weak_deps=False python3 git jq chezmoi-2.75.0-2.fc45 util-linux-core findutils diffutils && dnf clean all
+RUN sh /fedora-metadata.sh && rm /fedora-metadata.sh \
+    && dnf install -y --setopt=install_weak_deps=False python3 git jq chezmoi-2.75.0-2.fc45 util-linux-core findutils diffutils && dnf clean all
 COPY --from=build /cliff/git-cliff /usr/local/bin/git-cliff
 COPY --from=build /cliff/LICENSE-APACHE /usr/share/licenses/git-cliff/LICENSE-APACHE
 COPY --from=build /cliff/LICENSE-MIT /usr/share/licenses/git-cliff/LICENSE-MIT
