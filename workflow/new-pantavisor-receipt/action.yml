@@ -7,7 +7,7 @@ inputs:
   output: {description: Receipt outside the inventoried directory, default: artifacts/build-receipt.json}
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-new-pantavisor-receipt@sha256:37f43ad5f28320446f6ec7684bfc6a718335c25c4dbae25cde8bcacb49db002a
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-new-pantavisor-receipt@sha256:041edc2f182f774200ac23882c3a2c879a959a582561112c13b7de64408bd87a
   args:
     - --directory=${{ inputs.directory }}
     - --project=${{ inputs.project }}

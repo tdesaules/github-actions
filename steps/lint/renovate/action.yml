@@ -6,6 +6,6 @@ inputs:
     default: .
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/lint-renovate@sha256:f5ae7a8343fd6b3f5488620dfb1ee99b2f9604c3bda6615bf5da9cbb5f87e8c4
+  image: docker://ghcr.io/tdesaules/github-actions/lint-renovate@sha256:39ede4c3d89750fd57aebd77d52f9cc20f33da0b7894c6a14b81557455465538
   env:
     INPUT_DIRECTORY: ${{ inputs.directory }}

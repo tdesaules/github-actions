@@ -6,6 +6,6 @@ inputs:
     default: .
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/check-test-go@sha256:337d3ceba8608e6bda79a4ca5cae4e82bef64b1f7ceaeacebf8629ed6b2731a0
+  image: docker://ghcr.io/tdesaules/github-actions/check-test-go@sha256:3467b5c7d5c47bc324f151f9793a359285391e94098cc7bbf49ecb803a7250c7
   args:
     - --directory=${{ inputs.directory }}

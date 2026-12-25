@@ -15,7 +15,7 @@ outputs:
     description: Whether index, archives and registry state passed verification
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-test-index-result@sha256:f7344b03c702b70dc28d35207895777e1496af97fa2f5942289d8ec690cb5afe
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-test-index-result@sha256:975926d9aca5fcdb8d1ec8b8d48e46fbb4fd349286a39f1646c51c4bce4de826
   args:
     - --directory=${{ inputs.directory }}
     - --index=${{ inputs.index }}

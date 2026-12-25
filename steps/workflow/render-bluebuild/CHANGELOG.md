@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.0.3 - 2026-12-25
+
+- refresh the installer digest
+
 ## 1.0.2 - 2026-12-23
 
 - Updated shared build inputs

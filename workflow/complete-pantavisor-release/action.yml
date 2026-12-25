@@ -7,7 +7,7 @@ inputs:
   token: {description: Release App token with contents and workflow permissions, required: true}
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-complete-pantavisor-release@sha256:8fdf1dab2ae33b6d59cfff8d1b3ee72d3dd7de3f83e7405c51127c4a1522a6a6
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-complete-pantavisor-release@sha256:702844f77ebadbf6e8e050f446daf654a9959ce0f0d1133a9756a6c35665e65b
   env:
     INPUT_TOKEN: ${{ inputs.token }}
   args:

@@ -7,6 +7,6 @@ outputs:
   k0s: {description: Immutable k0s component reference}
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-read-pantavisor-components@sha256:2888de77a4cf188b3ed934d020007d4eb66ad681c39c160f8e095c16eb3117f4
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-read-pantavisor-components@sha256:e25c265dc0570c6ac5a65334f37b2f29859a0bfc6dc7b8232bb48b839efb9235
   args:
     - --file=${{ inputs.file }}

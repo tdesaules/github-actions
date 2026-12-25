@@ -18,7 +18,7 @@ outputs:
     description: Report path, including on threshold failure
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/oci-test-vulnerabilities@sha256:3881e6b577fedc9bf4b23276897fd96af653227a2f6e5a59f40d4112c747707d
+  image: docker://ghcr.io/tdesaules/github-actions/oci-test-vulnerabilities@sha256:ae0b920bdd9331445640d074d1d3b7a8e6c6819376d3c98a4ff7e3c708570729
   args:
     - --sbom=${{ inputs.sbom }}
     - --fail-on=${{ inputs.fail-on }}

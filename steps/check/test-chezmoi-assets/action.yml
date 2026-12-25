@@ -9,7 +9,7 @@ inputs:
     required: true
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/check-test-chezmoi-assets@sha256:ca657368b50a3d5e36681bd1e4045cf3f87b5de47d633f1bdbd40b820a05e705
+  image: docker://ghcr.io/tdesaules/github-actions/check-test-chezmoi-assets@sha256:67c819ab6887d7aa69e2735a0eb6abb647cecebbd736dc4c96fa12d635777ce3
   env:
     GITHUB_TOKEN: ${{ inputs.token }}
     INPUT_DIRECTORY: ${{ inputs.directory }}

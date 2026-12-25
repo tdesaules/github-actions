@@ -18,7 +18,7 @@ inputs:
     default: .build/candidate
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-new-rust-binary@sha256:44ebb34e3850f30894c4a150b6dd5c6c5e0c5119918917050e15be196bab6ae7
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-new-rust-binary@sha256:f62a222e269acd53b371e02d356186aad95ab96f0e08ec51a0416aa053e55a58
   args:
     - --directory=${{ inputs.directory }}
     - --version=${{ inputs.version }}

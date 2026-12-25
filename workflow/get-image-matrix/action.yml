@@ -85,7 +85,7 @@ outputs:
     description: Qualification version or release tag
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-get-image-matrix@sha256:4a8092173953998cc563ad6fa3d38013103cae2adcfaf56fb25fbb50ae7a2b05
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-get-image-matrix@sha256:a35c67abfdab2e72f899cb6a7dbab11ec04b5d31023503e61c14f95cdc748675
   env:
     APPLICATION_DEFINITION: ${{ inputs.application-definition }}
     MATRIX_OUTPUT: ${{ inputs.output }}

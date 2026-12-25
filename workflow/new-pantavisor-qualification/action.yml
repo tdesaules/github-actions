@@ -8,7 +8,7 @@ inputs:
   profile: {description: System profile qualified by this matrix instance, default: ''}
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-new-pantavisor-qualification@sha256:dd47421d4e0fca946cf71da428889ef922ed4d5b24f4124f49891a64c60f9369
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-new-pantavisor-qualification@sha256:47ec0f704473ae52421a3693b90b7d3b07514d89899f436fc0a7cd72f7ae1a6b
   args:
     - --directory=${{ inputs.directory }}
     - --receipt=${{ inputs.receipt }}

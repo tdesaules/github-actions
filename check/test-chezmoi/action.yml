@@ -6,6 +6,6 @@ inputs:
     default: .
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/check-test-chezmoi@sha256:b8180d617f3753f8f5c15012b6f6808de25a8715e9b628eacd79d03c81a35584
+  image: docker://ghcr.io/tdesaules/github-actions/check-test-chezmoi@sha256:641ff94718aa1c9699a78a9754e8358690f2587e68b58019aaeb392f27981674
   env:
     INPUT_DIRECTORY: ${{ inputs.directory }}

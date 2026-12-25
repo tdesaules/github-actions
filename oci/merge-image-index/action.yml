@@ -24,7 +24,7 @@ outputs:
     description: SHA-256 of the exact index manifest
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/oci-merge-image-index@sha256:21281e80dbc21871ce3821bf019b601d3ccf6fbb4844031e55a869aa49ab1a42
+  image: docker://ghcr.io/tdesaules/github-actions/oci-merge-image-index@sha256:126f7cdc3f20e61d9ffe10119a2501edf0c76b3e1c44f56f38b171c83a6dbe3d
   args:
     - --sources=${{ inputs.sources }}
     - --destination=${{ inputs.destination }}

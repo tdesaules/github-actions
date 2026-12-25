@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.1.1 - 2026-12-25
+
+- Updated shared build inputs
+
 ## 1.1.0 - 2026-12-23
 
 - boot agentic archives on KVM
