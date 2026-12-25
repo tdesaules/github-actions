@@ -67,6 +67,21 @@ def exercise():
         # Render the pending control changes in memory, never execute a source
         # action through a public composite or commit the rehearsal pins.
         revision = run("git", "rev-parse", "HEAD")
+        # Rehearse the Atomic rollout in memory. Never bypass the publication
+        # check to write source-only dependencies into public composites.
+        if not Path("composites/atomic/check").exists():
+            pending, required = topology.atomic_bundles(revision)
+            assert {"git/prepare-atomic", "workflow/plan-atomic-delivery", "oci/promote-atomic",
+                    "oci/sign-rpm-ostree", "release/atomic", "release/evidence"} <= required
+            proposed = yaml.safe_load(pending[root / ".github/workflows/development.yaml"])["jobs"]
+            for name in ("check", "release-prepare", "publish", "release"):
+                key = "composite-atomic-" + name
+                assert key in proposed["publish"]["needs"] and key in proposed["release"]["needs"]
+                action = yaml.safe_load(pending[root / "composites/atomic" / name / "action.yml"])
+                for step in action["runs"]["steps"]:
+                    assert "run" not in step and step["name"]
+                    assert step["uses"].startswith("actions/") or step["uses"].endswith("@" + revision)
+            assert "composite-atomic-check" not in graph
         rendered = topology.controls(revision)
         lint = yaml.safe_load(rendered[root / "composites/catalog/lint/action.yml"])
         for key, step in topology.LINTERS.items():

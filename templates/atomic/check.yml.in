@@ -1,0 +1,47 @@
+name: Check Atomic delivery
+description: Validate source, commit ownership and tag or branch selection
+outputs:
+  target:
+    description: Exact checkout
+    value: ${{ steps.plan.outputs.target }}
+  tag:
+    description: Validated tag or empty
+    value: ${{ steps.plan.outputs.tag }}
+  version:
+    description: Candidate or stable release version
+    value: ${{ steps.plan.outputs.version }}
+  lint:
+    description: Selected linter paths
+    value: ${{ steps.plan.outputs.lint }}
+  has-lint:
+    description: Whether any files require lint
+    value: ${{ steps.plan.outputs.has-lint }}
+  os:
+    description: Whether to qualify both OS architectures
+    value: ${{ steps.plan.outputs.os }}
+  iso:
+    description: Whether to qualify AMD64 media
+    value: ${{ steps.plan.outputs.iso }}
+runs:
+  using: composite
+  steps:
+  - name: Fetch complete history and annotated tags
+    uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+    with:
+      ref: ${{ github.sha }}
+      fetch-depth: 0
+      persist-credentials: false
+  - name: Validate the graph and plan the push
+    id: plan
+    uses: tdesaules/github-actions/steps/workflow/plan-atomic-delivery@CATALOG
+    with:
+      before: ${{ github.event.before }}
+      forced: ${{ github.event.forced }}
+  - name: Check text and symlink integrity
+    uses: tdesaules/github-actions/steps/check/source@CATALOG
+  - name: Check local documentation links offline
+    if: ${{ fromJSON(steps.plan.outputs.lint).markdownlint != null }}
+    uses: tdesaules/github-actions/steps/lint/lychee@CATALOG
+    with:
+      files: ${{ toJSON(fromJSON(steps.plan.outputs.lint).markdownlint) }}
+      config: lychee-offline.toml
