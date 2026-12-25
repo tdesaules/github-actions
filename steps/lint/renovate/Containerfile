@@ -1,6 +1,8 @@
 FROM quay.io/fedora/fedora:45 AS build
+COPY shared/fedora-metadata.sh /fedora-metadata.sh
 # hadolint ignore=DL3041
-RUN dnf install -y golang-1.27.5-2.fc45 && dnf clean all
+RUN sh /fedora-metadata.sh && rm /fedora-metadata.sh \
+    && dnf install -y golang-1.27.5-2.fc45 && dnf clean all
 ENV GOTOOLCHAIN=local
 WORKDIR /src
 COPY go.mod go.sum ./
@@ -10,8 +12,10 @@ COPY steps/lint/renovate/main.go ./lint/renovate/main.go
 RUN CGO_ENABLED=0 go build -mod=readonly -trimpath -ldflags='-s -w' -o /entrypoint ./lint/renovate
 
 FROM quay.io/fedora/fedora:45 AS dependencies
+COPY shared/fedora-metadata.sh /fedora-metadata.sh
 # hadolint ignore=DL3041
-RUN dnf install -y nodejs24-24.18.0-4.fc45 nodejs24-npm ca-certificates && dnf clean all \
+RUN sh /fedora-metadata.sh && rm /fedora-metadata.sh \
+    && dnf install -y nodejs24-24.18.0-4.fc45 nodejs24-npm ca-certificates && dnf clean all \
     && ln -s /usr/bin/node-24 /usr/local/bin/node \
     && ln -s /usr/bin/npm-24 /usr/local/bin/npm
 WORKDIR /deps
@@ -25,8 +29,10 @@ RUN npm ci --ignore-scripts --omit=dev --no-audit --no-fund \
 
 FROM dependencies AS tool
 # Compile the optional RE2 acceleration against the same distro Node ABI.
+COPY shared/fedora-metadata.sh /fedora-metadata.sh
 # hadolint ignore=DL3041
-RUN dnf install -y nodejs24-devel-24.18.0-4.fc45 gcc-c++ make python3 && dnf clean all
+RUN sh /fedora-metadata.sh && rm /fedora-metadata.sh \
+    && dnf install -y nodejs24-devel-24.18.0-4.fc45 gcc-c++ make python3 && dnf clean all
 WORKDIR /renovate-install
 COPY steps/maintenance/update-dependencies/dependencies.renovate/package.json steps/maintenance/update-dependencies/dependencies.renovate/package-lock.json ./
 RUN npm ci --ignore-scripts --omit=dev --no-audit --no-fund
@@ -45,8 +51,10 @@ RUN /usr/local/renovate/node /patch-braces.cjs \
     && /usr/local/renovate/node /update-undici.cjs
 
 FROM quay.io/fedora/fedora:45 AS final
+COPY shared/fedora-metadata.sh /fedora-metadata.sh
 # hadolint ignore=DL3041
-RUN dnf install -y --setopt=install_weak_deps=False nodejs24-24.18.0-4.fc45 git ca-certificates && dnf clean all
+RUN sh /fedora-metadata.sh && rm /fedora-metadata.sh \
+    && dnf install -y --setopt=install_weak_deps=False nodejs24-24.18.0-4.fc45 git ca-certificates && dnf clean all
 COPY --from=tool /usr/local/renovate/ /usr/local/renovate/
 COPY LICENSE /usr/share/licenses/github-actions/LICENSE
 COPY --from=build /entrypoint /entrypoint

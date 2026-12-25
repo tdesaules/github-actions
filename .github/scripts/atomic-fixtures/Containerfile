@@ -1,6 +1,8 @@
 FROM quay.io/fedora/fedora:45 AS build
+COPY shared/fedora-metadata.sh /fedora-metadata.sh
 # hadolint ignore=DL3041
-RUN dnf install -y --setopt=install_weak_deps=False golang && dnf clean all
+RUN sh /fedora-metadata.sh && rm /fedora-metadata.sh \
+    && dnf install -y --setopt=install_weak_deps=False golang && dnf clean all
 ENV GOTOOLCHAIN=local
 WORKDIR /src
 COPY go.mod go.sum ./
@@ -8,8 +10,10 @@ COPY .github/scripts/atomic-fixtures/ ./.github/scripts/atomic-fixtures/
 RUN CGO_ENABLED=0 go build -mod=readonly -trimpath -ldflags='-s -w' -o /entrypoint ./.github/scripts/atomic-fixtures
 FROM quay.io/fedora/fedora:45 AS final
 # No mounts, sockets or privileged operations are needed for ISO authoring.
+COPY shared/fedora-metadata.sh /fedora-metadata.sh
 # hadolint ignore=DL3041
-RUN dnf install -y --setopt=install_weak_deps=False xorriso isomd5sum && dnf clean all
+RUN sh /fedora-metadata.sh && rm /fedora-metadata.sh \
+    && dnf install -y --setopt=install_weak_deps=False xorriso isomd5sum && dnf clean all
 COPY --from=build /entrypoint /entrypoint
 COPY --from=build /usr/share/licenses/golang/ /usr/share/licenses/golang/
 COPY LICENSE /usr/share/licenses/atomic-fixtures/LICENSE
