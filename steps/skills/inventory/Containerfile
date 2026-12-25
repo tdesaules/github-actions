@@ -2,8 +2,8 @@ FROM docker.io/library/alpine:3.24@sha256:f59abe656b692d901e184be3445e0847866021
 RUN apk add --no-cache go=1.26.12-r0
 WORKDIR /src
 COPY steps/skills/inventory/main.go ./
-RUN go mod init inventory && go get github.com/pelletier/go-toml/v2@v2.4.3 go.yaml.in/yaml/v3@v3.0.5
-RUN CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o /entrypoint main.go
+COPY go.mod go.sum ./
+RUN CGO_ENABLED=0 go build -mod=readonly -trimpath -ldflags='-s -w' -o /entrypoint main.go
 RUN mkdir -p /runtime/tmp && chmod 1777 /runtime/tmp
 
 FROM scratch AS final
