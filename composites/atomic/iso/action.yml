@@ -1,0 +1,79 @@
+name: Qualify Atomic installer media
+description: Build an AMD64 installer from the exact tested OS and verify the embedded manifest
+inputs:
+  source:
+    description: Exact checkout commit selected by the Atomic planner
+    required: true
+  version:
+    description: Stable no-v version or development candidate
+    required: true
+outputs:
+  artifact-id:
+    description: Immutable installer artifact ID in this run
+    value: ${{ steps.upload.outputs.artifact-id }}
+runs:
+  using: composite
+  steps:
+  - name: Checkout the selected source
+    uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+    with:
+      ref: ${{ inputs.source }}
+      persist-credentials: false
+  - name: Resolve the current native qualification
+    id: native
+    uses: tdesaules/github-actions/steps/workflow/get-atomic-artifact@6fefea9f5ccfd55cfecd526ff5b033a1a8c75c12
+    with:
+      repository: ${{ github.repository }}
+      run-id: ${{ github.run_id }}
+      workflow-sha: ${{ github.sha }}
+      max-attempt: ${{ github.run_attempt }}
+      kind: qualified
+      architecture: amd64
+      token: ${{ github.token }}
+  - name: Download the tested AMD64 archive
+    uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+    with:
+      artifact-ids: ${{ steps.native.outputs.artifact-id }}
+      path: .build/qualified/amd64
+  - name: Validate the tested manifest and transport checksum
+    id: os
+    uses: tdesaules/github-actions/steps/workflow/test-build-artifact@6fefea9f5ccfd55cfecd526ff5b033a1a8c75c12
+    with:
+      archive: .build/qualified/amd64/image.oci.tar
+      receipt: .build/qualified/amd64/build-receipt.json
+      image: os
+      architecture: amd64
+      revision: ${{ inputs.source }}
+      version: ${{ inputs.version }}
+      qualification: .build/qualified/amd64/tested.json
+  - name: Construct installer media using the isolated Lorax worker
+    id: iso
+    uses: tdesaules/github-actions/steps/workflow/build-atomic-iso@6fefea9f5ccfd55cfecd526ff5b033a1a8c75c12
+    with:
+      archive: .build/qualified/amd64/image.oci.tar
+      sha256: ${{ steps.os.outputs.archive-sha256 }}
+      repository: ghcr.io/${{ github.repository }}
+      revision: ${{ inputs.source }}
+      version: ${{ inputs.version }}
+      output: .build/media/niri-tomic-os-x86_64.iso
+  - name: Check media and every embedded OCI blob
+    uses: tdesaules/github-actions/steps/check/test-atomic-iso@6fefea9f5ccfd55cfecd526ff5b033a1a8c75c12
+    with:
+      iso: ${{ steps.iso.outputs.iso }}
+      receipt: ${{ steps.iso.outputs.receipt }}
+      revision: ${{ inputs.source }}
+      version: ${{ inputs.version }}
+      os-archive-sha256: ${{ steps.os.outputs.archive-sha256 }}
+      os-manifest-digest: ${{ steps.os.outputs.digest }}
+      image-name: ${{ github.event.repository.name }}
+      output: .build/media/iso-qualification.json
+  - name: Transfer the installer and its receipts
+    id: upload
+    uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+    with:
+      name: qualified-iso-amd64-${{ github.run_id }}-${{ github.run_attempt }}
+      path: .build/media/
+      include-hidden-files: true
+      if-no-files-found: error
+      compression-level: 0
+      retention-days: 7

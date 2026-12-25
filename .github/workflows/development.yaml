@@ -3450,6 +3450,21 @@ jobs:
     - check
     - lint
     if: ${{ fromJSON(needs.check.outputs.products)['composite-atomic-os'] != null }}
+  composite-atomic-iso:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    steps:
+    - name: Verify, package and scan composite archive
+      uses: tdesaules/github-actions/composites/catalog/artifact@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        directory: composites/atomic/iso
+        name: atomic-iso
+        version: ${{ fromJSON(needs.check.outputs.products)['composite-atomic-iso'].version }}
+        source: ${{ fromJSON(needs.check.outputs.products)['composite-atomic-iso'].source }}
+    needs:
+    - check
+    - lint
+    if: ${{ fromJSON(needs.check.outputs.products)['composite-atomic-iso'] != null }}
   composite-catalog-artifact:
     runs-on: ubuntu-26.04
     timeout-minutes: 90
@@ -3926,6 +3941,7 @@ jobs:
     - step-workflow-test-rust-gtk
     - step-workflow-test-step-outcomes
     - composite-atomic-os
+    - composite-atomic-iso
     - composite-catalog-artifact
     - composite-catalog-check
     - composite-catalog-lint
@@ -4099,6 +4115,7 @@ jobs:
     - step-workflow-test-rust-gtk
     - step-workflow-test-step-outcomes
     - composite-atomic-os
+    - composite-atomic-iso
     - composite-catalog-artifact
     - composite-catalog-check
     - composite-catalog-lint
