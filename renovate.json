@@ -19,6 +19,11 @@
   ],
   "packageRules": [
     {
+      "description": "Refresh the module graph and checksums together",
+      "matchManagers": ["gomod"],
+      "postUpdateOptions": ["gomodTidy"]
+    },
+    {
       "description": "BlueBuild is imported only by the renderer",
       "matchPackageNames": ["ghcr.io/blue-build/cli"],
       "matchFileNames": ["steps/workflow/render-bluebuild/Containerfile"],

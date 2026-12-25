@@ -8,6 +8,16 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class RenovateTests(unittest.TestCase):
+    def test_go_updates_keep_checksums_in_sync(self):
+        config = json.loads((ROOT / "renovate.json").read_text())
+        self.assertTrue(any("gomod" in rule.get("matchManagers", [])
+                            and "gomodTidy" in rule.get("postUpdateOptions", [])
+                            for rule in config["packageRules"]))
+        version = re.search(r"go\.yaml\.in/yaml/v3 (\S+)", (ROOT / "go.mod").read_text())[1]
+        sums = (ROOT / "go.sum").read_text()
+        for suffix in ("", "/go.mod"):
+            self.assertIn(f"go.yaml.in/yaml/v3 {version}{suffix} h1:", sums)
+
     def test_owner_scopes_and_rationale(self):
         config = json.loads((ROOT / "renovate.json").read_text())
         self.assertTrue(config["commitBody"].strip())

@@ -59,6 +59,11 @@ def exercise():
         assert len(portable) == len(list(Path("composites").rglob("action.yml")))
         assert all(len(job["steps"]) == 1 for job in graph.values())
         assert all("strategy" not in graph[k] for k in portable)
+        maintenance = yaml.safe_load(Path("composites/catalog/maintenance/action.yml").read_text())
+        renovate = next(s for s in maintenance["runs"]["steps"] if s.get("name") == "Renovate")
+        # The runner supplies an unwritable HOME and Renovate filters image env.
+        child = json.loads(renovate["env"]["RENOVATE_CUSTOM_ENV_VARIABLES"])
+        assert child["GOCACHE"].startswith("/tmp/") and ".." not in Path(child["GOCACHE"]).parts
         # Render the pending control changes in memory, never execute a source
         # action through a public composite or commit the rehearsal pins.
         revision = run("git", "rev-parse", "HEAD")

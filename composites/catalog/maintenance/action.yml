@@ -67,6 +67,9 @@ runs:
   - name: Renovate
     if: ${{ !cancelled() && steps.policy.outcome == 'success' && steps.bot-token.outcome == 'success' }}
     uses: tdesaules/github-actions/steps/maintenance/update-dependencies@824eca5c5fca1c5d43d8d74d59d42fbcdb19cdef
+    env:
+      # Renovate filters the image environment; the runner's HOME is read-only for UID 65532.
+      RENOVATE_CUSTOM_ENV_VARIABLES: '{"GOCACHE":"/tmp/go-cache","GOTOOLCHAIN":"local"}'
     with:
       repository: ${{ github.repository }}
       token: ${{ steps.bot-token.outputs.token }}
