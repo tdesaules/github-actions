@@ -1,0 +1,48 @@
+name: Reconcile the Atomic GitHub Release
+description: Verify tag-run evidence and registry subjects independently of the publisher
+inputs:
+  publication-id:
+    description: Current run publication receipt artifact ID
+    required: true
+outputs:
+  release-url:
+    description: Created or verified release
+    value: ${{ steps.release.outputs.release-url }}
+runs:
+  using: composite
+  steps:
+  - name: Fetch the exact tag checkout
+    uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+    with:
+      ref: ${{ github.sha }}
+      fetch-depth: 0
+      persist-credentials: false
+  - name: Download the publication receipt
+    uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+    with:
+      artifact-ids: ${{ inputs.publication-id || '0' }}
+      path: .build
+  - name: Download available AMD64 diagnostics
+    continue-on-error: true
+    uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+    with:
+      name: security-os-amd64-${{ github.run_id }}-${{ github.run_attempt }}
+      path: security/amd64
+  - name: Download available ARM64 diagnostics
+    continue-on-error: true
+    uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+    with:
+      name: security-os-arm64-${{ github.run_id }}-${{ github.run_attempt }}
+      path: security/arm64
+  - name: Assemble release evidence from the qualified subjects
+    uses: tdesaules/github-actions/steps/release/evidence@CATALOG
+    env:
+      ATOMIC_PUBLICATION: 'true'
+  - name: Sign release checksums
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/release/sign-checksums@CATALOG
+  - name: Recheck the published index and installer before writing release notes
+    id: release
+    uses: tdesaules/github-actions/steps/release/atomic@CATALOG
+    with:
+      token: ${{ github.token }}

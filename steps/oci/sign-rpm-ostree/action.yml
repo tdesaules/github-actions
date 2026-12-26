@@ -1,0 +1,20 @@
+name: oci-sign-rpm-ostree
+description: Sign the Atomic index and its manifests for rpm-ostree
+inputs:
+  image:
+    description: Immutable OS index reference
+    required: true
+  key:
+    description: Cosign private key
+    required: true
+  token:
+    description: Registry writer token
+    required: true
+runs:
+  using: docker
+  image: Containerfile
+  env:
+    OS_INDEX: ${{ inputs.image }}
+    COSIGN_PRIVATE_KEY: ${{ inputs.key }}
+    GITHUB_TOKEN: ${{ inputs.token }}
+    COSIGN_PASSWORD: ''

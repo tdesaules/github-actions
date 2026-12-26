@@ -1,0 +1,19 @@
+name: oci-promote-atomic
+description: Promote verified Atomic tag artifacts to Fedora update channels
+inputs:
+  image:
+    description: Immutable published native index
+    required: true
+  iso:
+    description: Immutable published installer
+    required: true
+  token:
+    description: Job token with packages write and contents read
+    required: true
+runs:
+  using: docker
+  image: Containerfile
+  env:
+    OS_INDEX: ${{ inputs.image }}
+    INSTALLER: ${{ inputs.iso }}
+    GITHUB_TOKEN: ${{ inputs.token }}

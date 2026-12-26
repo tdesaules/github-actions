@@ -7,6 +7,15 @@ import (
 	"testing"
 )
 
+func TestAtomicMediaUsesInstallerSubject(t *testing.T) {
+	raw := files{}
+	var report suite
+	s := subject{Name: "iso", Platform: "linux/amd64", atomicChecks: []string{"installer-media"}}
+	if err := s.tests(&report, raw); err != nil || len(report.Cases) != 1 || report.Cases[0].Class != "iso/amd64" || raw["atomic-publication.json"] == "" {
+		t.Fatal(report, raw, err)
+	}
+}
+
 func TestCatalogEvidence(t *testing.T) {
 	t.Chdir(t.TempDir())
 	for _, arch := range []string{"amd64", "arm64"} {

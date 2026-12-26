@@ -1,0 +1,194 @@
+name: Publish qualified Atomic artifacts
+description: Recheck the tag, verify the tested bytes and promote the published index
+inputs:
+  iso-id:
+    description: Current run installer artifact ID
+    required: true
+  signing-key:
+    description: Optional Cosign signing secret for advisory signatures
+outputs:
+  publication-id:
+    description: Publication receipt artifact ID for the release job
+    value: ${{ steps.transfer.outputs.artifact-id }}
+runs:
+  using: composite
+  steps:
+  - name: Fetch tag history and the public key
+    uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+    with:
+      ref: ${{ github.sha }}
+      fetch-depth: 0
+      persist-credentials: false
+  - name: Revalidate the annotated tag before registry writes
+    id: plan
+    uses: tdesaules/github-actions/steps/workflow/plan-atomic-delivery@CATALOG
+    with:
+      before: ${{ github.event.before }}
+      forced: ${{ github.event.forced }}
+  - name: Resolve the qualified AMD64 transfer
+    id: amd64
+    uses: tdesaules/github-actions/steps/workflow/get-atomic-artifact@CATALOG
+    with:
+      repository: ${{ github.repository }}
+      run-id: ${{ github.run_id }}
+      workflow-sha: ${{ github.sha }}
+      max-attempt: ${{ github.run_attempt }}
+      kind: qualified
+      architecture: amd64
+      token: ${{ github.token }}
+  - name: Download AMD64
+    uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+    with:
+      artifact-ids: ${{ steps.amd64.outputs.artifact-id }}
+      path: .build/qualified/amd64
+  - name: Resolve the qualified ARM64 transfer
+    id: arm64
+    uses: tdesaules/github-actions/steps/workflow/get-atomic-artifact@CATALOG
+    with:
+      repository: ${{ github.repository }}
+      run-id: ${{ github.run_id }}
+      workflow-sha: ${{ github.sha }}
+      max-attempt: ${{ github.run_attempt }}
+      kind: qualified
+      architecture: arm64
+      token: ${{ github.token }}
+  - name: Download ARM64
+    uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+    with:
+      artifact-ids: ${{ steps.arm64.outputs.artifact-id }}
+      path: .build/qualified/arm64
+  - name: Download qualified media and sidecars
+    uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+    with:
+      artifact-ids: ${{ inputs.iso-id || '0' }}
+      path: .build/qualified/amd64
+  - name: Verify the native pair and embedded installer identity
+    id: complete
+    uses: tdesaules/github-actions/steps/check/test-atomic-release@CATALOG
+    with:
+      source-sha: ${{ github.sha }}
+      version: ${{ steps.plan.outputs.tag }}
+  - name: Publish the tested native archives by digest
+    id: index
+    uses: tdesaules/github-actions/steps/oci/merge-image-index@CATALOG
+    with:
+      sources: '[".build/qualified/amd64/image.oci.tar",".build/qualified/arm64/image.oci.tar"]'
+      destination: docker://ghcr.io/${{ github.repository }}
+      output: .build/published-index.json
+      registry-username: ${{ github.actor }}
+      registry-password: ${{ github.token }}
+  - name: Publish the installer and verify the downloaded payloads
+    id: iso
+    uses: tdesaules/github-actions/steps/oci/publish-artifact@CATALOG
+    with:
+      directory: ${{ steps.complete.outputs.iso_directory }}
+      files: ${{ steps.complete.outputs.iso_files }}
+      reference: ghcr.io/${{ github.repository }}-iso:release-${{ steps.plan.outputs.tag }}-${{ github.run_id }}-${{ github.run_attempt }}
+      artifact-type: application/vnd.niri-tonic.installer.v1
+      registry-username: ${{ github.actor }}
+      registry-password: ${{ github.token }}
+  - name: Sign the OS index
+    id: sign_os
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/oci/new-image-signature@CATALOG
+    env:
+      COSIGN_PRIVATE_KEY: ${{ inputs.signing-key }}
+      COSIGN_PASSWORD: ''
+    with:
+      image: ${{ steps.index.outputs.image }}
+      key: env://COSIGN_PRIVATE_KEY
+      registry-username: ${{ github.actor }}
+      registry-password: ${{ github.token }}
+  - name: Sign legacy rpm-ostree attachments
+    id: legacy
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/oci/sign-rpm-ostree@CATALOG
+    with:
+      image: ${{ steps.index.outputs.image }}
+      key: ${{ inputs.signing-key }}
+      token: ${{ github.token }}
+  - name: Sign the installer
+    id: sign_iso
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/oci/new-image-signature@CATALOG
+    env:
+      COSIGN_PRIVATE_KEY: ${{ inputs.signing-key }}
+      COSIGN_PASSWORD: ''
+    with:
+      image: ${{ steps.iso.outputs.reference }}
+      key: env://COSIGN_PRIVATE_KEY
+      registry-username: ${{ github.actor }}
+      registry-password: ${{ github.token }}
+  - name: Verify the OS signature
+    id: verify_os
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/oci/test-image-signature@CATALOG
+    with:
+      image: ${{ steps.index.outputs.image }}
+      key: cosign.pub
+      output: .build/signatures/os.json
+      registry-username: ${{ github.actor }}
+      registry-password: ${{ github.token }}
+  - name: Verify the installer signature
+    id: verify_iso
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/oci/test-image-signature@CATALOG
+    with:
+      image: ${{ steps.iso.outputs.reference }}
+      key: cosign.pub
+      output: .build/signatures/iso.json
+      registry-username: ${{ github.actor }}
+      registry-password: ${{ github.token }}
+  - name: Report OS signature outcomes
+    if: ${{ !cancelled() && steps.index.outcome == 'success' }}
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/workflow/summarize-signatures@CATALOG
+    with:
+      subject: ${{ steps.index.outputs.image }}
+      sign-outcome: ${{ steps.sign_os.outcome }}
+      signed: ${{ steps.sign_os.outputs.signed || 'false' }}
+      verify-outcome: ${{ steps.verify_os.outcome }}
+      report: .build/signatures/os.json
+      output: .build/signatures/os-summary.json
+  - name: Report legacy signing outcome
+    if: ${{ !cancelled() && steps.index.outcome == 'success' }}
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/workflow/summarize-signatures@CATALOG
+    with:
+      subject: ${{ steps.index.outputs.image }}
+      sign-outcome: ${{ steps.legacy.outcome }}
+      signed: ${{ steps.legacy.outcome == 'success' }}
+      output: .build/signatures/legacy-summary.json
+  - name: Report installer signature outcomes
+    if: ${{ !cancelled() && steps.iso.outcome == 'success' }}
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/workflow/summarize-signatures@CATALOG
+    with:
+      subject: ${{ steps.iso.outputs.reference }}
+      sign-outcome: ${{ steps.sign_iso.outcome }}
+      signed: ${{ steps.sign_iso.outputs.signed || 'false' }}
+      verify-outcome: ${{ steps.verify_iso.outcome }}
+      report: .build/signatures/iso.json
+      output: .build/signatures/iso-summary.json
+  - name: Preserve advisory diagnostics
+    if: ${{ always() }}
+    continue-on-error: true
+    uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+    with:
+      name: signatures-${{ github.run_id }}-${{ github.run_attempt }}
+      path: .build/signatures/
+      include-hidden-files: true
+  - name: Recheck GHCR and promote the latest eligible index
+    uses: tdesaules/github-actions/steps/oci/promote-atomic@CATALOG
+    with:
+      image: ${{ steps.index.outputs.image }}
+      iso: ${{ steps.iso.outputs.reference }}
+      token: ${{ github.token }}
+  - name: Transfer the verified publication receipt
+    id: transfer
+    uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+    with:
+      name: publication-${{ github.run_id }}-${{ github.run_attempt }}
+      path: .build/atomic-publication.json
+      include-hidden-files: true
+      if-no-files-found: error

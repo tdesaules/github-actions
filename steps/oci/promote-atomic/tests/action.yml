@@ -1,0 +1,26 @@
+name: Qualify oci-promote-atomic
+description: Exercise the candidate without remote writes
+inputs:
+  row:
+    description: Native qualification row
+    required: true
+runs:
+  using: composite
+  steps:
+  - name: Run the local delivery fixtures
+    uses: ./check/test-go
+    with:
+      directory: shared/atomicrelease
+  - name: Reject unrelated catalog invocation
+    id: invalid
+    continue-on-error: true
+    uses: ./.candidate-actions/steps/oci/promote-atomic
+    with:
+      image: invalid-fixture
+      iso: invalid-fixture
+      token: invalid-fixture
+  - name: Require rejection before any registry or release write
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: '["invalid"]'

@@ -57,6 +57,11 @@ runs:
   - name: Test oci/new-rootfs-image
     uses: ./steps/oci/new-rootfs-image/tests
     if: fromJSON(inputs.row).image == 'oci-new-rootfs-image'
+  - name: Test oci/promote-atomic
+    uses: ./steps/oci/promote-atomic/tests
+    with:
+      row: ${{ inputs.row }}
+    if: fromJSON(inputs.row).image == 'oci-promote-atomic'
   - name: Test oci/publish-artifact
     uses: ./steps/oci/publish-artifact/tests
     with:
@@ -71,6 +76,11 @@ runs:
     with:
       row: ${{ inputs.row }}
     if: fromJSON(inputs.row).image == 'oci-publish-image'
+  - name: Test oci/sign-rpm-ostree
+    uses: ./steps/oci/sign-rpm-ostree/tests
+    with:
+      row: ${{ inputs.row }}
+    if: fromJSON(inputs.row).image == 'oci-sign-rpm-ostree'
   - name: Test oci/test-component
     uses: ./steps/oci/test-component/tests
     if: fromJSON(inputs.row).image == 'oci-test-component'

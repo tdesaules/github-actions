@@ -41,7 +41,7 @@ def owners():
         yield image, owner, rel
 
 
-def verify_controls(revision):
+def verify_controls(revision, required=None):
     """Compare actual native publications, not only the syntactic digest pins."""
     tags = git("tag", "--points-at", revision).splitlines()
     if not any(ci.SEMVER.fullmatch(tag) for tag in tags):
@@ -49,7 +49,7 @@ def verify_controls(revision):
     git("merge-base", "--is-ancestor", revision, "origin/main")
     if not git("show", revision + ":steps/workflow/get-image-matrix/action.yml").count("  products:"):
         raise ValueError("the tagged selector does not expose per-component plans")
-    remaining = set(CONTROLS) | set(LINTERS.values())
+    remaining = set(CONTROLS) | set(LINTERS.values()) if required is None else set(required)
     for image, owner, rel in owners():
         if rel not in remaining:
             continue
@@ -66,6 +66,52 @@ def verify_controls(revision):
             raise ValueError(f"{image}: required native pair missing")
     if remaining:
         raise ValueError(f"missing controls: {sorted(remaining)}")
+
+
+def atomic_bundles(revision):
+    """Render the pending bundles only after all referenced steps are published."""
+    graph = ROOT / ".github/workflows/development.yaml"
+    text = graph.read_text()
+    start = text.index("  composite-atomic-os:")
+    job = text[start:text.index("\n  composite-", start + 1) + 1]
+    changes = {}
+    required = set()
+    for template in sorted((ROOT / "templates/atomic").glob("*.yml.in")):
+        name = template.name.removesuffix(".yml.in")
+        directory = ROOT / "composites/atomic" / name
+        if directory.exists():
+            raise ValueError(f"{directory}: already activated")
+        source = template.read_text()
+        meta = yaml.safe_load(source)
+        for step in meta["runs"]["steps"]:
+            uses = step["uses"]
+            if re.fullmatch(r"actions/[a-z-]+@[0-9a-f]{40}", uses):
+                continue
+            match = re.fullmatch(r"tdesaules/github-actions/steps/([a-z0-9-]+/[a-z0-9-]+)@CATALOG", uses)
+            if not match:
+                raise ValueError(f"invalid Atomic dependency {uses}")
+            path = match[1]
+            required.add(path)
+            inputs = read(ROOT / "steps" / path / "action.yml").get("inputs", {})
+            supplied = set(step.get("with", {}))
+            mandatory = {k for k, v in inputs.items() if v.get("required") and "default" not in v}
+            if supplied - inputs.keys() or mandatory - supplied:
+                raise ValueError(f"{template}: incompatible inputs for {path}")
+        changes[directory / "action.yml"] = source.replace("@CATALOG", "@" + revision)
+        changes[directory / "README.md"] = (
+            f"# {meta['name']}\n\n{meta['description']}.\n\n"
+            "See the [interface](action.yml) and [delivery contract](../../../docs/atomic-delivery.md).\n"
+        )
+        changes[directory / "CHANGELOG.md"] = "# Changelog\n\n## Unreleased\n"
+        changes[directory / "cliff.toml"] = (directory.parent / "os/cliff.toml").read_text()
+        product = "atomic-" + name
+        new = job.replace("atomic-os", product).replace("atomic/os", "atomic/" + name)
+        text = text.replace(job, new + job).replace(
+            "    - composite-atomic-os\n", f"    - composite-{product}\n    - composite-atomic-os\n")
+        if text.count(f"    - composite-{product}\n") != 2:
+            raise ValueError("expected separate publish and release dependencies")
+    changes[graph] = text
+    return changes, required
 
 
 def native_routes():
@@ -157,7 +203,7 @@ def callers(revision):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("phase", choices=["native", "controls", "callers"])
+    parser.add_argument("phase", choices=["native", "controls", "callers", "atomic"])
     phase = parser.parse_args().phase
     if phase == "native":
         for path, data in native_routes():
@@ -165,13 +211,18 @@ def main():
         return
     if git("status", "--porcelain"):
         parser.error("start each activation phase at a clean committed revision")
-    if phase == "controls":
+    if phase == "atomic":
+        revision = git("rev-parse", "HEAD")
+        changes, required = atomic_bundles(revision)
+        verify_controls(revision, required)
+    elif phase == "controls":
         revision = git("rev-parse", "HEAD")
         verify_controls(revision)
         changes = controls(revision)
     else:
         changes = callers(git("rev-parse", "HEAD"))
     for path, text in changes.items():
+        path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text)
 
 

@@ -2575,6 +2575,136 @@ jobs:
       packages: read
     env:
       VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-git-prepare-atomic:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
+      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      with:
+        mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-git-prepare-atomic (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-git-prepare-atomic'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-git-prepare-atomic'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-workflow-plan-atomic-delivery:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
+      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      with:
+        mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-workflow-plan-atomic-delivery (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-workflow-plan-atomic-delivery'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-workflow-plan-atomic-delivery'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-oci-promote-atomic:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
+      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      with:
+        mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-oci-promote-atomic (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-oci-promote-atomic'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-oci-promote-atomic'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-release-atomic:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
+      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      with:
+        mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-release-atomic (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-release-atomic'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-release-atomic'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  step-oci-sign-rpm-ostree:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 90
+    steps:
+    - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
+      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      with:
+        mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
+        row: ${{ toJSON(matrix) }}
+        port: ${{ job.services.candidate-registry.ports['5000'] }}
+    needs:
+    - check
+    - lint
+    name: step-oci-sign-rpm-ostree (${{ matrix.arch }})
+    if: ${{ fromJSON(needs.check.outputs.products)['step-oci-sign-rpm-ostree'] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.products)['step-oci-sign-rpm-ostree'] }}
+    services:
+      candidate-registry: *id001
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    env:
+      VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
   step-workflow-plan-atomic-release:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 90
@@ -3435,6 +3565,51 @@ jobs:
       packages: read
     env:
       VERSION: ${{ needs.check.outputs.version }}-${{ github.run_id }}
+  composite-atomic-os:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    steps:
+    - name: Verify, package and scan composite archive
+      uses: tdesaules/github-actions/composites/catalog/artifact@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        directory: composites/atomic/os
+        name: atomic-os
+        version: ${{ fromJSON(needs.check.outputs.products)['composite-atomic-os'].version }}
+        source: ${{ fromJSON(needs.check.outputs.products)['composite-atomic-os'].source }}
+    needs:
+    - check
+    - lint
+    if: ${{ fromJSON(needs.check.outputs.products)['composite-atomic-os'] != null }}
+  composite-atomic-iso:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    steps:
+    - name: Verify, package and scan composite archive
+      uses: tdesaules/github-actions/composites/catalog/artifact@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        directory: composites/atomic/iso
+        name: atomic-iso
+        version: ${{ fromJSON(needs.check.outputs.products)['composite-atomic-iso'].version }}
+        source: ${{ fromJSON(needs.check.outputs.products)['composite-atomic-iso'].source }}
+    needs:
+    - check
+    - lint
+    if: ${{ fromJSON(needs.check.outputs.products)['composite-atomic-iso'] != null }}
+  composite-atomic-maintenance:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    steps:
+    - name: Verify, package and scan composite archive
+      uses: tdesaules/github-actions/composites/catalog/artifact@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      with:
+        directory: composites/atomic/maintenance
+        name: atomic-maintenance
+        version: ${{ fromJSON(needs.check.outputs.products)['composite-atomic-maintenance'].version }}
+        source: ${{ fromJSON(needs.check.outputs.products)['composite-atomic-maintenance'].source }}
+    needs:
+    - check
+    - lint
+    if: ${{ fromJSON(needs.check.outputs.products)['composite-atomic-maintenance'] != null }}
   composite-catalog-artifact:
     runs-on: ubuntu-26.04
     timeout-minutes: 90
@@ -3877,6 +4052,11 @@ jobs:
     - step-workflow-new-vulnerability-review
     - step-workflow-package-pantavisor-bsp
     - step-workflow-package-pantavisor-component
+    - step-git-prepare-atomic
+    - step-workflow-plan-atomic-delivery
+    - step-oci-promote-atomic
+    - step-release-atomic
+    - step-oci-sign-rpm-ostree
     - step-workflow-plan-atomic-release
     - step-workflow-plan-chezmoi
     - step-workflow-plan-rust-gtk-release
@@ -3910,6 +4090,9 @@ jobs:
     - step-workflow-test-rust
     - step-workflow-test-rust-gtk
     - step-workflow-test-step-outcomes
+    - composite-atomic-os
+    - composite-atomic-iso
+    - composite-atomic-maintenance
     - composite-catalog-artifact
     - composite-catalog-check
     - composite-catalog-lint
@@ -4049,6 +4232,11 @@ jobs:
     - step-workflow-new-vulnerability-review
     - step-workflow-package-pantavisor-bsp
     - step-workflow-package-pantavisor-component
+    - step-git-prepare-atomic
+    - step-workflow-plan-atomic-delivery
+    - step-oci-promote-atomic
+    - step-release-atomic
+    - step-oci-sign-rpm-ostree
     - step-workflow-plan-atomic-release
     - step-workflow-plan-chezmoi
     - step-workflow-plan-rust-gtk-release
@@ -4082,6 +4270,9 @@ jobs:
     - step-workflow-test-rust
     - step-workflow-test-rust-gtk
     - step-workflow-test-step-outcomes
+    - composite-atomic-os
+    - composite-atomic-iso
+    - composite-atomic-maintenance
     - composite-catalog-artifact
     - composite-catalog-check
     - composite-catalog-lint

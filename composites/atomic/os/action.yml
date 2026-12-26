@@ -1,0 +1,149 @@
+name: Qualify a native Atomic OS
+description: Build once, test userspace and transfer the checksum-bound native archive
+inputs:
+  source:
+    description: Exact checkout commit selected by the Atomic planner
+    required: true
+  version:
+    description: Stable no-v version or development candidate
+    required: true
+  arch:
+    description: Native amd64 or arm64 runner architecture
+    required: true
+runs:
+  using: composite
+  steps:
+  - name: Checkout the selected source
+    uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+    with:
+      ref: ${{ inputs.source }}
+      persist-credentials: false
+  - name: Render the BlueBuild recipe
+    id: render
+    uses: tdesaules/github-actions/steps/workflow/render-bluebuild@6fefea9f5ccfd55cfecd526ff5b033a1a8c75c12
+    env:
+      BB_BUILD_DRIVER: docker
+    with:
+      directory: .
+      recipe: recipes/recipe.yml
+      output: .build/Containerfile
+      repository: ghcr.io/${{ github.repository }}
+      platform: linux/${{ inputs.arch }}
+  - name: Build the native archive with the Atomic BuildKit worker
+    id: image
+    uses: tdesaules/github-actions/steps/workflow/build-atomic-image@6fefea9f5ccfd55cfecd526ff5b033a1a8c75c12
+    with:
+      context: .
+      containerfile: ${{ steps.render.outputs.containerfile }}
+      image: ghcr.io/${{ github.repository }}
+      version: ${{ inputs.version }}
+      platform: linux/${{ inputs.arch }}
+      labels: >-
+        {"org.opencontainers.image.revision":"${{ inputs.source }}",
+         "org.opencontainers.image.source":"https://github.com/${{ github.repository }}",
+         "org.opencontainers.image.version":"${{ inputs.version }}"}
+      output: .build/qualified/${{ inputs.arch }}/image.oci.tar
+  - name: Bind the archive to the checkout
+    uses: tdesaules/github-actions/steps/workflow/new-build-receipt@6fefea9f5ccfd55cfecd526ff5b033a1a8c75c12
+    with:
+      archive: .build/qualified/${{ inputs.arch }}/image.oci.tar
+      expected-sha256: ${{ steps.image.outputs.archive-sha256 }}
+      output: .build/qualified/${{ inputs.arch }}/build-receipt.json
+      image: os
+      architecture: ${{ inputs.arch }}
+      revision: ${{ inputs.source }}
+      version: ${{ inputs.version }}
+  - name: Test native desktop userspace
+    id: qualify
+    uses: tdesaules/github-actions/steps/check/test-atomic-image@6fefea9f5ccfd55cfecd526ff5b033a1a8c75c12
+    with:
+      archive: .build/qualified/${{ inputs.arch }}/image.oci.tar
+      sha256: ${{ steps.image.outputs.archive-sha256 }}
+      revision: ${{ inputs.source }}
+      architecture: ${{ inputs.arch }}
+      fedora-version: '45'
+      version: ${{ inputs.version }}
+      output: .build/qualified/${{ inputs.arch }}/qualification.json
+  - name: Inventory the tested archive
+    id: sbom
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/oci/new-atomic-sbom@6fefea9f5ccfd55cfecd526ff5b033a1a8c75c12
+    with:
+      archive: ${{ steps.qualify.outputs.archive }}
+      sha256: ${{ steps.qualify.outputs.sha256 }}
+      architecture: ${{ inputs.arch }}
+      revision: ${{ inputs.source }}
+      output: .build/security/sbom.spdx.json
+      binding: .build/security/sbom.spdx.json.binding.json
+  - name: Scan the native inventory with Grype
+    id: scan
+    if: ${{ !cancelled() && steps.sbom.outcome == 'success' }}
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/security/test-vulnerabilities@6fefea9f5ccfd55cfecd526ff5b033a1a8c75c12
+    with:
+      sbom: .build/security/sbom.spdx.json
+      fail-on: none
+      output: .build/security/grype.json
+  - name: Report actual inventory and scan outcomes
+    if: ${{ !cancelled() }}
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/workflow/summarize-security@6fefea9f5ccfd55cfecd526ff5b033a1a8c75c12
+    with:
+      subject: ${{ steps.qualify.outputs.sha256 || format('git:{0}', inputs.source) }}
+      sbom-outcome: ${{ steps.sbom.outcome }}
+      scan-outcome: ${{ steps.scan.outcome }}
+      sbom: .build/security/sbom.spdx.json
+      report: .build/security/grype.json
+  - name: Generate the release CycloneDX inventory from the same tested archive
+    if: ${{ !cancelled() && github.ref_type == 'tag' && steps.qualify.outcome == 'success' }}
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/security/new-sbom@6fefea9f5ccfd55cfecd526ff5b033a1a8c75c12
+    env:
+      GOMEMLIMIT: 4GiB
+      SYFT_PARALLELISM: '1'
+    with:
+      source: oci-archive:${{ steps.qualify.outputs.archive }}
+      format: cyclonedx-json
+      output: .build/security/sbom.cdx.json
+  - name: Retain advisory diagnostics
+    if: ${{ always() }}
+    continue-on-error: true
+    uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+    with:
+      name: security-os-${{ inputs.arch }}-${{ github.run_id }}-${{ github.run_attempt }}
+      path: .build/security/
+      include-hidden-files: true
+      if-no-files-found: warn
+      retention-days: 90
+  - name: Recheck bytes and record the tested native manifest
+    uses: tdesaules/github-actions/steps/workflow/test-build-artifact@6fefea9f5ccfd55cfecd526ff5b033a1a8c75c12
+    with:
+      archive: .build/qualified/${{ inputs.arch }}/image.oci.tar
+      receipt: .build/qualified/${{ inputs.arch }}/build-receipt.json
+      image: os
+      architecture: ${{ inputs.arch }}
+      revision: ${{ inputs.source }}
+      version: ${{ inputs.version }}
+      qualification: .build/qualified/${{ inputs.arch }}/tested.json
+      tested-digest: ${{ steps.qualify.outputs.manifest-digest }}
+  - name: Transfer the qualified native OS
+    id: upload
+    uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+    with:
+      name: qualified-os-${{ inputs.arch }}-${{ github.run_id }}-${{ github.run_attempt }}
+      path: .build/qualified/${{ inputs.arch }}/
+      include-hidden-files: true
+      if-no-files-found: error
+      compression-level: 0
+      retention-days: 7
+  - name: Confirm the exact current-run artifact is visible
+    uses: tdesaules/github-actions/steps/workflow/get-atomic-artifact@6fefea9f5ccfd55cfecd526ff5b033a1a8c75c12
+    with:
+      repository: ${{ github.repository }}
+      run-id: ${{ github.run_id }}
+      workflow-sha: ${{ github.sha }}
+      max-attempt: ${{ github.run_attempt }}
+      kind: qualified
+      architecture: ${{ inputs.arch }}
+      expected-artifact-id: ${{ steps.upload.outputs.artifact-id }}
+      token: ${{ github.token }}

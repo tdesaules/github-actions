@@ -18,6 +18,7 @@ import (
 	"strings"
 
 	"github.com/tdesaules/github-actions/shared/agentic"
+	"github.com/tdesaules/github-actions/shared/atomicrelease"
 )
 
 const output = "release-assets"
@@ -42,6 +43,7 @@ type subject struct {
 	Archive       string `json:"archive_sha256,omitempty"`
 	Reused        bool   `json:"reused"`
 	dir, security string
+	atomicChecks  []string
 }
 type testCase struct {
 	Class   string  `json:"component" xml:"classname,attr"`
@@ -209,6 +211,13 @@ func (s subject) key() string {
 	return s.Name + "/" + strings.TrimPrefix(s.Platform, "linux/")
 }
 func (s subject) tests(t *suite, raw files) error {
+	if len(s.atomicChecks) > 0 {
+		raw["atomic-publication.json"] = ".build/atomic-publication.json"
+		for _, name := range s.atomicChecks {
+			t.Cases = append(t.Cases, testCase{Class: s.key(), Name: name})
+		}
+		return nil
+	}
 	if s.Reused {
 		return nil
 	}
@@ -393,7 +402,7 @@ func render(repo, tag, sha, parent, run, notes string, items []subject) error {
 			if s.Platform != "" {
 				platforms = "amd64, arm64"
 			}
-			if s.dir == agentic.Directory {
+			if s.dir == agentic.Directory || (len(s.atomicChecks) > 0 && s.Name == "iso") {
 				platforms = "amd64"
 			}
 			ref := s.Distribution
@@ -474,6 +483,36 @@ func render(repo, tag, sha, parent, run, notes string, items []subject) error {
 	}
 	return os.WriteFile(output+"/SHA256SUMS", []byte(text.String()), 0644)
 }
+func atomicSubjects(repo, tag, sha string) ([]subject, error) {
+	var e atomicrelease.Evidence
+	if err := read(".build/atomic-publication.json", &e); err != nil {
+		return nil, err
+	}
+	if err := atomicrelease.ValidateEvidence(e, tag, repo); err != nil {
+		return nil, err
+	}
+	if err := atomicrelease.ValidateBundle(e.Qualified, sha, tag, os.Getenv("GITHUB_RUN_ID"), os.Getenv("GITHUB_RUN_ATTEMPT")); err != nil {
+		return nil, err
+	}
+	var result []subject
+	for _, r := range []atomicrelease.Receipt{e.Qualified.AMD64, e.Qualified.ARM64, e.Qualified.ISO} {
+		s := subject{Name: r.Component, Platform: "linux/" + r.Arch, Version: tag, Source: sha, Reference: e.Image, Digest: r.ManifestDigest, Archive: r.SHA256, security: "security/" + r.Arch}
+		if r.Component == "iso" {
+			s.Reference = e.ISO
+			_, s.Digest, _ = strings.Cut(e.ISO, "@")
+			s.security = "security/iso"
+			s.atomicChecks = []string{"installer-media"}
+		} else {
+			for name := range r.Checks {
+				s.atomicChecks = append(s.atomicChecks, name)
+			}
+			sort.Strings(s.atomicChecks)
+		}
+		result = append(result, s)
+	}
+	return result, nil
+}
+
 func run() error {
 	repo, tag, sha := os.Getenv("GITHUB_REPOSITORY"), os.Getenv("GITHUB_REF_NAME"), os.Getenv("GITHUB_SHA")
 	if repo == "" || !versionRE.MatchString(tag) || !shaRE.MatchString(sha) || os.Getenv("GITHUB_REF") != "refs/tags/"+tag || os.Getenv("GITHUB_EVENT_NAME") != "push" {
@@ -485,7 +524,10 @@ func run() error {
 		return fmt.Errorf("tag and checkout differ")
 	}
 	var items []subject
-	if ref := os.Getenv("AGENTIC_REFERENCE"); ref != "" {
+	atomic := os.Getenv("ATOMIC_PUBLICATION") == "true"
+	if atomic {
+		items, e = atomicSubjects(repo, tag, sha)
+	} else if ref := os.Getenv("AGENTIC_REFERENCE"); ref != "" {
 		r, err := agentic.Verify()
 		if err != nil {
 			return err
@@ -516,10 +558,16 @@ func run() error {
 			break
 		}
 	}
+	if atomic {
+		notes, e = atomicrelease.ReleaseNotes(string(data), tag)
+		if e != nil {
+			return e
+		}
+	}
 	if notes == "" {
 		return fmt.Errorf("missing tag notes")
 	}
-	if os.Getenv("AGENTIC_REFERENCE") != "" {
+	if atomic || os.Getenv("AGENTIC_REFERENCE") != "" {
 		notes += fmt.Sprintf("\n[Qualification](https://github.com/%s/actions/runs/%s) · [Inventory](https://github.com/%s/releases/download/%s/release-evidence.json)\n", repo, os.Getenv("GITHUB_RUN_ID"), repo, tag)
 	}
 	return render(repo, tag, sha, ids[2], "https://github.com/"+repo+"/actions/runs/"+os.Getenv("GITHUB_RUN_ID"), notes, items)
