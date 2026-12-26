@@ -68,12 +68,27 @@ def exercise():
         # action through a public composite or commit the rehearsal pins.
         revision = run("git", "rev-parse", "HEAD")
         # Exercise pending pins and all dependency gates without activating them.
-        pending_controls = topology.qualification_controls(revision)
+        for phase in ("qualification-controls", "qualification-callers"):
+            probe = subprocess.run(["uv", "run", "scripts/catalog_topology.py", phase],
+                                   env={**os.environ, "GIT_DIR": str(Path(temp) / "absent")},
+                                   capture_output=True, text=True)
+            assert probe.returncode and "invalid choice" not in probe.stderr and "git" in probe.stderr.lower()
+        active = "reused" in graph["check"]["outputs"]
+        pending_controls = ({p: p.read_text() for p in Path("composites/catalog").glob("*/action.yml")}
+                            if active else topology.qualification_controls(revision))
         for path, text in pending_controls.items():
             action = yaml.safe_load(text)
+            if path.parent.name == "check":
+                assert "vars.ENABLE_ARM64" not in text
+                assert action["inputs"]["enable-arm64"]["default"] == "true"
+                assert "${{ inputs.enable-arm64 }}" in text
             assert all("uses" in step and "run" not in step for step in action["runs"]["steps"])
-        for path, text in topology.qualification_callers(revision).items():
+        callers = ({workflows / f"{name}.yaml": (workflows / f"{name}.yaml").read_text()
+                    for name in ("development", "release")} if active else topology.qualification_callers(revision))
+        for path, text in callers.items():
             jobs = yaml.safe_load(text)["jobs"]
+            if path.stem == "development":
+                assert jobs["check"]["steps"][0]["with"]["enable-arm64"] == "${{ vars.ENABLE_ARM64 || 'true' }}"
             assert jobs["publish"]["strategy"]["max-parallel"] == 20
             final = "release" if path.stem == "development" else "release-prepare"
             for gate in ["publish", final]:

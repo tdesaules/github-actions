@@ -14,15 +14,21 @@ concurrency:
   cancel-in-progress: ${{ github.ref_type == 'branch' }}
 jobs:
   check:
+    permissions:
+      contents: read
+      packages: read
+      actions: read
     runs-on: ubuntu-26.04
     timeout-minutes: 90
     steps:
     - name: check
-      uses: tdesaules/github-actions/composites/catalog/check@a89ce3def2dc358db05b2705b6ee516aa77195a7
+      uses: tdesaules/github-actions/composites/catalog/check@7993130bd72e9c957ad5557859534f52e920815a
       with:
+        enable-arm64: ${{ vars.ENABLE_ARM64 || 'true' }}
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
       id: plan
     outputs:
+      reused: ${{ steps.plan.outputs.reused }}
       version: ${{ steps.plan.outputs.version }}
       registry: ${{ steps.plan.outputs.registry }}
       products: ${{ steps.plan.outputs.products }}
@@ -45,7 +51,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -74,7 +80,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -100,7 +106,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -126,7 +132,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -152,7 +158,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -178,7 +184,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -204,7 +210,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -230,7 +236,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -256,7 +262,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -282,7 +288,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -308,7 +314,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -334,7 +340,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -360,7 +366,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -386,7 +392,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -412,7 +418,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -438,7 +444,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -464,7 +470,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -490,7 +496,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -516,7 +522,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -542,7 +548,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -568,7 +574,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -594,7 +600,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -620,7 +626,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -646,7 +652,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -672,7 +678,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -698,7 +704,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -724,7 +730,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -750,7 +756,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -776,7 +782,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -802,7 +808,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -828,7 +834,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -854,7 +860,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -880,7 +886,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -906,7 +912,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -932,7 +938,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -958,7 +964,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -984,7 +990,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -1010,7 +1016,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -1036,7 +1042,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -1062,7 +1068,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -1088,7 +1094,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -1114,7 +1120,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -1140,7 +1146,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -1166,7 +1172,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -1194,7 +1200,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -1220,7 +1226,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -1248,7 +1254,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -1274,7 +1280,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -1300,7 +1306,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -1326,7 +1332,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -1352,7 +1358,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -1380,7 +1386,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -1406,7 +1412,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -1434,7 +1440,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -1460,7 +1466,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -1486,7 +1492,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -1512,7 +1518,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -1538,7 +1544,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -1564,7 +1570,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -1590,7 +1596,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -1616,7 +1622,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -1642,7 +1648,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -1668,7 +1674,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -1694,7 +1700,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -1720,7 +1726,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -1746,7 +1752,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -1772,7 +1778,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -1798,7 +1804,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -1824,7 +1830,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -1850,7 +1856,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -1876,7 +1882,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -1902,7 +1908,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -1928,7 +1934,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -1954,7 +1960,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -1980,7 +1986,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -2006,7 +2012,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -2032,7 +2038,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -2058,7 +2064,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -2084,7 +2090,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -2110,7 +2116,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -2136,7 +2142,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -2162,7 +2168,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -2188,7 +2194,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -2214,7 +2220,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -2240,7 +2246,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -2266,7 +2272,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -2292,7 +2298,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -2318,7 +2324,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -2344,7 +2350,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -2370,7 +2376,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -2396,7 +2402,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -2424,7 +2430,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -2450,7 +2456,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -2476,7 +2482,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -2502,7 +2508,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -2528,7 +2534,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -2554,7 +2560,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -2580,7 +2586,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -2606,7 +2612,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -2632,7 +2638,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -2658,7 +2664,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -2684,7 +2690,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -2710,7 +2716,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -2736,7 +2742,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -2762,7 +2768,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -2788,7 +2794,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -2814,7 +2820,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -2840,7 +2846,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -2866,7 +2872,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -2892,7 +2898,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -2918,7 +2924,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -2944,7 +2950,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -2970,7 +2976,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -2996,7 +3002,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -3022,7 +3028,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -3048,7 +3054,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -3074,7 +3080,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -3100,7 +3106,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -3126,7 +3132,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -3152,7 +3158,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -3178,7 +3184,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -3204,7 +3210,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -3230,7 +3236,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -3256,7 +3262,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -3282,7 +3288,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -3308,7 +3314,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -3334,7 +3340,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -3360,7 +3366,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -3388,7 +3394,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -3414,7 +3420,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -3440,7 +3446,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -3466,7 +3472,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -3492,7 +3498,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -3518,7 +3524,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -3544,7 +3550,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: ${{ matrix.rebuild && 'Build, test and scan' || (matrix.runtime-test && 'Test published digest' || 'Scan published digest') }} · ${{ matrix.image }} (${{ matrix.arch }})
-      uses: tdesaules/github-actions/composites/catalog/oci@fb304dbaa6d17a5a7a59e70f72755cc622622714
+      uses: tdesaules/github-actions/composites/catalog/oci@44723529099d8e0dd6c6d063a2edeab14d7b01d7
       with:
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
         row: ${{ toJSON(matrix) }}
@@ -4116,7 +4122,7 @@ jobs:
     - composite-skills-release
     - composite-skills-release-prepare
     name: publish (${{ matrix.kind }}-${{ matrix.name }})
-    if: ${{ !cancelled() && github.ref_type == 'tag' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'skipped') && !contains(needs.*.result, 'cancelled') }}
+    if: ${{ !cancelled() && github.ref_type == 'tag' && !contains(needs.*.result, 'failure') && needs.check.result == 'success' && needs.lint.result == 'success' && (needs.step-check-commit-messages.result == 'success' || contains(needs.check.outputs.reused, '|step-check-commit-messages|')) && (needs.step-check-source.result == 'success' || contains(needs.check.outputs.reused, '|step-check-source|')) && (needs.step-check-test-action-metadata.result == 'success' || contains(needs.check.outputs.reused, '|step-check-test-action-metadata|')) && (needs.step-check-test-atomic-image.result == 'success' || contains(needs.check.outputs.reused, '|step-check-test-atomic-image|')) && (needs.step-check-test-atomic-iso.result == 'success' || contains(needs.check.outputs.reused, '|step-check-test-atomic-iso|')) && (needs.step-check-test-atomic-release.result == 'success' || contains(needs.check.outputs.reused, '|step-check-test-atomic-release|')) && (needs.step-check-test-catalog.result == 'success' || contains(needs.check.outputs.reused, '|step-check-test-catalog|')) && (needs.step-check-test-chezmoi.result == 'success' || contains(needs.check.outputs.reused, '|step-check-test-chezmoi|')) && (needs.step-check-test-chezmoi-assets.result == 'success' || contains(needs.check.outputs.reused, '|step-check-test-chezmoi-assets|')) && (needs.step-lint-hadolint.result == 'success' || contains(needs.check.outputs.reused, '|step-lint-hadolint|')) && (needs.step-lint-actionlint.result == 'success' || contains(needs.check.outputs.reused, '|step-lint-actionlint|')) && (needs.step-check-test-go.result == 'success' || contains(needs.check.outputs.reused, '|step-check-test-go|')) && (needs.step-check-test-helmfile.result == 'success' || contains(needs.check.outputs.reused, '|step-check-test-helmfile|')) && (needs.step-lint-lychee.result == 'success' || contains(needs.check.outputs.reused, '|step-lint-lychee|')) && (needs.step-check-test-maintenance-event.result == 'success' || contains(needs.check.outputs.reused, '|step-check-test-maintenance-event|')) && (needs.step-lint-markdownlint.result == 'success' || contains(needs.check.outputs.reused, '|step-lint-markdownlint|')) && (needs.step-check-test-pantavisor-system.result == 'success' || contains(needs.check.outputs.reused, '|step-check-test-pantavisor-system|')) && (needs.step-check-test-python.result == 'success' || contains(needs.check.outputs.reused, '|step-check-test-python|')) && (needs.step-lint-shellcheck.result == 'success' || contains(needs.check.outputs.reused, '|step-lint-shellcheck|')) && (needs.step-lint-toml.result == 'success' || contains(needs.check.outputs.reused, '|step-lint-toml|')) && (needs.step-lint-yaml.result == 'success' || contains(needs.check.outputs.reused, '|step-lint-yaml|')) && (needs.step-check-workflow-components.result == 'success' || contains(needs.check.outputs.reused, '|step-check-workflow-components|')) && (needs.step-git-prepare-agentic.result == 'success' || contains(needs.check.outputs.reused, '|step-git-prepare-agentic|')) && (needs.step-git-push-release.result == 'success' || contains(needs.check.outputs.reused, '|step-git-push-release|')) && (needs.step-lint-chezmoi.result == 'success' || contains(needs.check.outputs.reused, '|step-lint-chezmoi|')) && (needs.step-lint-go.result == 'success' || contains(needs.check.outputs.reused, '|step-lint-go|')) && (needs.step-lint-json.result == 'success' || contains(needs.check.outputs.reused, '|step-lint-json|')) && (needs.step-lint-python.result == 'success' || contains(needs.check.outputs.reused, '|step-lint-python|')) && (needs.step-lint-renovate.result == 'success' || contains(needs.check.outputs.reused, '|step-lint-renovate|')) && (needs.step-lint-rust.result == 'success' || contains(needs.check.outputs.reused, '|step-lint-rust|')) && (needs.step-lint-rust-gtk.result == 'success' || contains(needs.check.outputs.reused, '|step-lint-rust-gtk|')) && (needs.step-maintenance-check-links.result == 'success' || contains(needs.check.outputs.reused, '|step-maintenance-check-links|')) && (needs.step-maintenance-new-catalog-sboms.result == 'success' || contains(needs.check.outputs.reused, '|step-maintenance-new-catalog-sboms|')) && (needs.step-maintenance-test-catalog-vulnerabilities.result == 'success' || contains(needs.check.outputs.reused, '|step-maintenance-test-catalog-vulnerabilities|')) && (needs.step-maintenance-update-dependencies.result == 'success' || contains(needs.check.outputs.reused, '|step-maintenance-update-dependencies|')) && (needs.step-oci-build-image.result == 'success' || contains(needs.check.outputs.reused, '|step-oci-build-image|')) && (needs.step-oci-export-image.result == 'success' || contains(needs.check.outputs.reused, '|step-oci-export-image|')) && (needs.step-oci-get-artifact.result == 'success' || contains(needs.check.outputs.reused, '|step-oci-get-artifact|')) && (needs.step-oci-get-component.result == 'success' || contains(needs.check.outputs.reused, '|step-oci-get-component|')) && (needs.step-oci-get-image-digest.result == 'success' || contains(needs.check.outputs.reused, '|step-oci-get-image-digest|')) && (needs.step-oci-get-image-platforms.result == 'success' || contains(needs.check.outputs.reused, '|step-oci-get-image-platforms|')) && (needs.step-oci-import-image.result == 'success' || contains(needs.check.outputs.reused, '|step-oci-import-image|')) && (needs.step-oci-inspect-artifact.result == 'success' || contains(needs.check.outputs.reused, '|step-oci-inspect-artifact|')) && (needs.step-oci-merge-image-index.result == 'success' || contains(needs.check.outputs.reused, '|step-oci-merge-image-index|')) && (needs.step-oci-new-atomic-sbom.result == 'success' || contains(needs.check.outputs.reused, '|step-oci-new-atomic-sbom|')) && (needs.step-oci-new-image-signature.result == 'success' || contains(needs.check.outputs.reused, '|step-oci-new-image-signature|')) && (needs.step-oci-new-rootfs-image.result == 'success' || contains(needs.check.outputs.reused, '|step-oci-new-rootfs-image|')) && (needs.step-security-new-sbom.result == 'success' || contains(needs.check.outputs.reused, '|step-security-new-sbom|')) && (needs.step-oci-publish-artifact.result == 'success' || contains(needs.check.outputs.reused, '|step-oci-publish-artifact|')) && (needs.step-oci-publish-component.result == 'success' || contains(needs.check.outputs.reused, '|step-oci-publish-component|')) && (needs.step-oci-publish-image.result == 'success' || contains(needs.check.outputs.reused, '|step-oci-publish-image|')) && (needs.step-oci-test-component.result == 'success' || contains(needs.check.outputs.reused, '|step-oci-test-component|')) && (needs.step-oci-test-image-signature.result == 'success' || contains(needs.check.outputs.reused, '|step-oci-test-image-signature|')) && (needs.step-security-test-vulnerabilities.result == 'success' || contains(needs.check.outputs.reused, '|step-security-test-vulnerabilities|')) && (needs.step-release-evidence.result == 'success' || contains(needs.check.outputs.reused, '|step-release-evidence|')) && (needs.step-release-sign-checksums.result == 'success' || contains(needs.check.outputs.reused, '|step-release-sign-checksums|')) && (needs.step-skills-inventory.result == 'success' || contains(needs.check.outputs.reused, '|step-skills-inventory|')) && (needs.step-skills-package.result == 'success' || contains(needs.check.outputs.reused, '|step-skills-package|')) && (needs.step-skills-plan.result == 'success' || contains(needs.check.outputs.reused, '|step-skills-plan|')) && (needs.step-skills-prepare.result == 'success' || contains(needs.check.outputs.reused, '|step-skills-prepare|')) && (needs.step-skills-release.result == 'success' || contains(needs.check.outputs.reused, '|step-skills-release|')) && (needs.step-skills-test-package.result == 'success' || contains(needs.check.outputs.reused, '|step-skills-test-package|')) && (needs.step-skills-tests.result == 'success' || contains(needs.check.outputs.reused, '|step-skills-tests|')) && (needs.step-skills-validate.result == 'success' || contains(needs.check.outputs.reused, '|step-skills-validate|')) && (needs.step-workflow-assemble-pantavisor.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-assemble-pantavisor|')) && (needs.step-workflow-build-atomic-image.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-build-atomic-image|')) && (needs.step-workflow-build-atomic-iso.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-build-atomic-iso|')) && (needs.step-workflow-build-pantavisor.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-build-pantavisor|')) && (needs.step-workflow-build-rust-gtk.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-build-rust-gtk|')) && (needs.step-workflow-complete-pantavisor-release.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-complete-pantavisor-release|')) && (needs.step-workflow-complete-release.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-complete-release|')) && (needs.step-workflow-get-atomic-artifact.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-get-atomic-artifact|')) && (needs.step-workflow-get-changed-files.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-get-changed-files|')) && (needs.step-workflow-get-image-matrix.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-get-image-matrix|')) && (needs.step-workflow-get-pantavisor-qualification.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-get-pantavisor-qualification|')) && (needs.step-workflow-get-pantavisor-targets.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-get-pantavisor-targets|')) && (needs.step-workflow-import-candidate-image.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-import-candidate-image|')) && (needs.step-workflow-import-pantavisor-candidate.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-import-pantavisor-candidate|')) && (needs.step-workflow-merge-pantavisor-qualification.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-merge-pantavisor-qualification|')) && (needs.step-workflow-new-binary-archive.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-new-binary-archive|')) && (needs.step-workflow-new-build-receipt.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-new-build-receipt|')) && (needs.step-workflow-new-candidate-action.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-new-candidate-action|')) && (needs.step-workflow-new-catalog-signatures.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-new-catalog-signatures|')) && (needs.step-workflow-new-github-release.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-new-github-release|')) && (needs.step-workflow-new-image-metadata.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-new-image-metadata|')) && (needs.step-workflow-new-pantavisor-candidate.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-new-pantavisor-candidate|')) && (needs.step-workflow-new-pantavisor-github-release.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-new-pantavisor-github-release|')) && (needs.step-workflow-new-pantavisor-qualification.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-new-pantavisor-qualification|')) && (needs.step-workflow-new-pantavisor-receipt.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-new-pantavisor-receipt|')) && (needs.step-workflow-new-publication-plan.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-new-publication-plan|')) && (needs.step-workflow-new-registry-fixtures.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-new-registry-fixtures|')) && (needs.step-workflow-new-release-plan.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-new-release-plan|')) && (needs.step-workflow-new-rust-binary.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-new-rust-binary|')) && (needs.step-workflow-new-test-fixtures.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-new-test-fixtures|')) && (needs.step-workflow-new-vulnerability-review.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-new-vulnerability-review|')) && (needs.step-workflow-package-pantavisor-bsp.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-package-pantavisor-bsp|')) && (needs.step-workflow-package-pantavisor-component.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-package-pantavisor-component|')) && (needs.step-git-prepare-atomic.result == 'success' || contains(needs.check.outputs.reused, '|step-git-prepare-atomic|')) && (needs.step-workflow-plan-atomic-delivery.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-plan-atomic-delivery|')) && (needs.step-oci-promote-atomic.result == 'success' || contains(needs.check.outputs.reused, '|step-oci-promote-atomic|')) && (needs.step-release-atomic.result == 'success' || contains(needs.check.outputs.reused, '|step-release-atomic|')) && (needs.step-oci-sign-rpm-ostree.result == 'success' || contains(needs.check.outputs.reused, '|step-oci-sign-rpm-ostree|')) && (needs.step-workflow-plan-atomic-release.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-plan-atomic-release|')) && (needs.step-workflow-plan-chezmoi.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-plan-chezmoi|')) && (needs.step-workflow-plan-rust-gtk-release.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-plan-rust-gtk-release|')) && (needs.step-workflow-plan-rust-release.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-plan-rust-release|')) && (needs.step-workflow-prepare-atomic-release.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-prepare-atomic-release|')) && (needs.step-workflow-prepare-binary-release.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-prepare-binary-release|')) && (needs.step-workflow-prepare-chezmoi-release.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-prepare-chezmoi-release|')) && (needs.step-workflow-publish-atomic-release.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-publish-atomic-release|')) && (needs.step-workflow-publish-binary-release.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-publish-binary-release|')) && (needs.step-workflow-publish-catalog-images.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-publish-catalog-images|')) && (needs.step-workflow-publish-chezmoi-release.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-publish-chezmoi-release|')) && (needs.step-workflow-read-binary-release.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-read-binary-release|')) && (needs.step-workflow-read-pantavisor-components.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-read-pantavisor-components|')) && (needs.step-workflow-read-pantavisor-published.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-read-pantavisor-published|')) && (needs.step-workflow-read-pantavisor-release.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-read-pantavisor-release|')) && (needs.step-workflow-read-published-binary-release.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-read-published-binary-release|')) && (needs.step-workflow-render-bluebuild.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-render-bluebuild|')) && (needs.step-workflow-start-test-registry.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-start-test-registry|')) && (needs.step-workflow-summarize-security.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-summarize-security|')) && (needs.step-workflow-summarize-signatures.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-summarize-signatures|')) && (needs.step-workflow-test-artifact-source.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-test-artifact-source|')) && (needs.step-workflow-test-build-artifact.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-test-build-artifact|')) && (needs.step-workflow-test-candidate-runtime.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-test-candidate-runtime|')) && (needs.step-workflow-test-catalog-publication.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-test-catalog-publication|')) && (needs.step-workflow-test-catalog-signatures.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-test-catalog-signatures|')) && (needs.step-workflow-test-index-result.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-test-index-result|')) && (needs.step-workflow-test-pantavisor-artifact.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-test-pantavisor-artifact|')) && (needs.step-workflow-test-pantavisor-platform.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-test-pantavisor-platform|')) && (needs.step-workflow-test-pantavisor-rootfs.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-test-pantavisor-rootfs|')) && (needs.step-workflow-test-reviewed-vulnerabilities.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-test-reviewed-vulnerabilities|')) && (needs.step-workflow-test-rust.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-test-rust|')) && (needs.step-workflow-test-rust-gtk.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-test-rust-gtk|')) && (needs.step-workflow-test-step-outcomes.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-test-step-outcomes|')) && needs.composite-atomic-os.result == 'success' && needs.composite-atomic-iso.result == 'success' && needs.composite-atomic-maintenance.result == 'success' && needs.composite-catalog-artifact.result == 'success' && needs.composite-catalog-check.result == 'success' && needs.composite-catalog-lint.result == 'success' && needs.composite-catalog-maintenance.result == 'success' && needs.composite-catalog-oci.result == 'success' && needs.composite-catalog-promote.result == 'success' && needs.composite-catalog-publish.result == 'success' && needs.composite-catalog-release.result == 'success' && needs.composite-catalog-release-prepare.result == 'success' && needs.composite-agentic-build.result == 'success' && needs.composite-agentic-check.result == 'success' && needs.composite-agentic-lint.result == 'success' && needs.composite-agentic-release-prepare.result == 'success' && needs.composite-agentic-publish.result == 'success' && needs.composite-agentic-release.result == 'success' && needs.composite-lint.result == 'success' && needs.composite-maintenance.result == 'success' && needs.composite-skills-check.result == 'success' && needs.composite-skills-publish.result == 'success' && needs.composite-skills-qualify.result == 'success' && needs.composite-skills-release.result == 'success' && needs.composite-skills-release-prepare.result == 'success' && !contains(needs.*.result, 'cancelled') }}
     strategy:
       matrix: ${{ fromJSON(needs.check.outputs.publication) }}
       fail-fast: false
@@ -4131,7 +4137,9 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: release
-      uses: tdesaules/github-actions/composites/catalog/release@979245c309c41c8f36514b0ed9fc682e84c7abdc
+      uses: tdesaules/github-actions/composites/catalog/release@44723529099d8e0dd6c6d063a2edeab14d7b01d7
+      with:
+        reused: ${{ needs.check.outputs.reused }}
     needs:
     - check
     - lint
@@ -4296,7 +4304,7 @@ jobs:
     - composite-skills-release
     - composite-skills-release-prepare
     - publish
-    if: ${{ !cancelled() && github.ref_type == 'tag' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'skipped') && !contains(needs.*.result, 'cancelled') }}
+    if: ${{ !cancelled() && github.ref_type == 'tag' && !contains(needs.*.result, 'failure') && needs.check.result == 'success' && needs.lint.result == 'success' && (needs.step-check-commit-messages.result == 'success' || contains(needs.check.outputs.reused, '|step-check-commit-messages|')) && (needs.step-check-source.result == 'success' || contains(needs.check.outputs.reused, '|step-check-source|')) && (needs.step-check-test-action-metadata.result == 'success' || contains(needs.check.outputs.reused, '|step-check-test-action-metadata|')) && (needs.step-check-test-atomic-image.result == 'success' || contains(needs.check.outputs.reused, '|step-check-test-atomic-image|')) && (needs.step-check-test-atomic-iso.result == 'success' || contains(needs.check.outputs.reused, '|step-check-test-atomic-iso|')) && (needs.step-check-test-atomic-release.result == 'success' || contains(needs.check.outputs.reused, '|step-check-test-atomic-release|')) && (needs.step-check-test-catalog.result == 'success' || contains(needs.check.outputs.reused, '|step-check-test-catalog|')) && (needs.step-check-test-chezmoi.result == 'success' || contains(needs.check.outputs.reused, '|step-check-test-chezmoi|')) && (needs.step-check-test-chezmoi-assets.result == 'success' || contains(needs.check.outputs.reused, '|step-check-test-chezmoi-assets|')) && (needs.step-lint-hadolint.result == 'success' || contains(needs.check.outputs.reused, '|step-lint-hadolint|')) && (needs.step-lint-actionlint.result == 'success' || contains(needs.check.outputs.reused, '|step-lint-actionlint|')) && (needs.step-check-test-go.result == 'success' || contains(needs.check.outputs.reused, '|step-check-test-go|')) && (needs.step-check-test-helmfile.result == 'success' || contains(needs.check.outputs.reused, '|step-check-test-helmfile|')) && (needs.step-lint-lychee.result == 'success' || contains(needs.check.outputs.reused, '|step-lint-lychee|')) && (needs.step-check-test-maintenance-event.result == 'success' || contains(needs.check.outputs.reused, '|step-check-test-maintenance-event|')) && (needs.step-lint-markdownlint.result == 'success' || contains(needs.check.outputs.reused, '|step-lint-markdownlint|')) && (needs.step-check-test-pantavisor-system.result == 'success' || contains(needs.check.outputs.reused, '|step-check-test-pantavisor-system|')) && (needs.step-check-test-python.result == 'success' || contains(needs.check.outputs.reused, '|step-check-test-python|')) && (needs.step-lint-shellcheck.result == 'success' || contains(needs.check.outputs.reused, '|step-lint-shellcheck|')) && (needs.step-lint-toml.result == 'success' || contains(needs.check.outputs.reused, '|step-lint-toml|')) && (needs.step-lint-yaml.result == 'success' || contains(needs.check.outputs.reused, '|step-lint-yaml|')) && (needs.step-check-workflow-components.result == 'success' || contains(needs.check.outputs.reused, '|step-check-workflow-components|')) && (needs.step-git-prepare-agentic.result == 'success' || contains(needs.check.outputs.reused, '|step-git-prepare-agentic|')) && (needs.step-git-push-release.result == 'success' || contains(needs.check.outputs.reused, '|step-git-push-release|')) && (needs.step-lint-chezmoi.result == 'success' || contains(needs.check.outputs.reused, '|step-lint-chezmoi|')) && (needs.step-lint-go.result == 'success' || contains(needs.check.outputs.reused, '|step-lint-go|')) && (needs.step-lint-json.result == 'success' || contains(needs.check.outputs.reused, '|step-lint-json|')) && (needs.step-lint-python.result == 'success' || contains(needs.check.outputs.reused, '|step-lint-python|')) && (needs.step-lint-renovate.result == 'success' || contains(needs.check.outputs.reused, '|step-lint-renovate|')) && (needs.step-lint-rust.result == 'success' || contains(needs.check.outputs.reused, '|step-lint-rust|')) && (needs.step-lint-rust-gtk.result == 'success' || contains(needs.check.outputs.reused, '|step-lint-rust-gtk|')) && (needs.step-maintenance-check-links.result == 'success' || contains(needs.check.outputs.reused, '|step-maintenance-check-links|')) && (needs.step-maintenance-new-catalog-sboms.result == 'success' || contains(needs.check.outputs.reused, '|step-maintenance-new-catalog-sboms|')) && (needs.step-maintenance-test-catalog-vulnerabilities.result == 'success' || contains(needs.check.outputs.reused, '|step-maintenance-test-catalog-vulnerabilities|')) && (needs.step-maintenance-update-dependencies.result == 'success' || contains(needs.check.outputs.reused, '|step-maintenance-update-dependencies|')) && (needs.step-oci-build-image.result == 'success' || contains(needs.check.outputs.reused, '|step-oci-build-image|')) && (needs.step-oci-export-image.result == 'success' || contains(needs.check.outputs.reused, '|step-oci-export-image|')) && (needs.step-oci-get-artifact.result == 'success' || contains(needs.check.outputs.reused, '|step-oci-get-artifact|')) && (needs.step-oci-get-component.result == 'success' || contains(needs.check.outputs.reused, '|step-oci-get-component|')) && (needs.step-oci-get-image-digest.result == 'success' || contains(needs.check.outputs.reused, '|step-oci-get-image-digest|')) && (needs.step-oci-get-image-platforms.result == 'success' || contains(needs.check.outputs.reused, '|step-oci-get-image-platforms|')) && (needs.step-oci-import-image.result == 'success' || contains(needs.check.outputs.reused, '|step-oci-import-image|')) && (needs.step-oci-inspect-artifact.result == 'success' || contains(needs.check.outputs.reused, '|step-oci-inspect-artifact|')) && (needs.step-oci-merge-image-index.result == 'success' || contains(needs.check.outputs.reused, '|step-oci-merge-image-index|')) && (needs.step-oci-new-atomic-sbom.result == 'success' || contains(needs.check.outputs.reused, '|step-oci-new-atomic-sbom|')) && (needs.step-oci-new-image-signature.result == 'success' || contains(needs.check.outputs.reused, '|step-oci-new-image-signature|')) && (needs.step-oci-new-rootfs-image.result == 'success' || contains(needs.check.outputs.reused, '|step-oci-new-rootfs-image|')) && (needs.step-security-new-sbom.result == 'success' || contains(needs.check.outputs.reused, '|step-security-new-sbom|')) && (needs.step-oci-publish-artifact.result == 'success' || contains(needs.check.outputs.reused, '|step-oci-publish-artifact|')) && (needs.step-oci-publish-component.result == 'success' || contains(needs.check.outputs.reused, '|step-oci-publish-component|')) && (needs.step-oci-publish-image.result == 'success' || contains(needs.check.outputs.reused, '|step-oci-publish-image|')) && (needs.step-oci-test-component.result == 'success' || contains(needs.check.outputs.reused, '|step-oci-test-component|')) && (needs.step-oci-test-image-signature.result == 'success' || contains(needs.check.outputs.reused, '|step-oci-test-image-signature|')) && (needs.step-security-test-vulnerabilities.result == 'success' || contains(needs.check.outputs.reused, '|step-security-test-vulnerabilities|')) && (needs.step-release-evidence.result == 'success' || contains(needs.check.outputs.reused, '|step-release-evidence|')) && (needs.step-release-sign-checksums.result == 'success' || contains(needs.check.outputs.reused, '|step-release-sign-checksums|')) && (needs.step-skills-inventory.result == 'success' || contains(needs.check.outputs.reused, '|step-skills-inventory|')) && (needs.step-skills-package.result == 'success' || contains(needs.check.outputs.reused, '|step-skills-package|')) && (needs.step-skills-plan.result == 'success' || contains(needs.check.outputs.reused, '|step-skills-plan|')) && (needs.step-skills-prepare.result == 'success' || contains(needs.check.outputs.reused, '|step-skills-prepare|')) && (needs.step-skills-release.result == 'success' || contains(needs.check.outputs.reused, '|step-skills-release|')) && (needs.step-skills-test-package.result == 'success' || contains(needs.check.outputs.reused, '|step-skills-test-package|')) && (needs.step-skills-tests.result == 'success' || contains(needs.check.outputs.reused, '|step-skills-tests|')) && (needs.step-skills-validate.result == 'success' || contains(needs.check.outputs.reused, '|step-skills-validate|')) && (needs.step-workflow-assemble-pantavisor.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-assemble-pantavisor|')) && (needs.step-workflow-build-atomic-image.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-build-atomic-image|')) && (needs.step-workflow-build-atomic-iso.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-build-atomic-iso|')) && (needs.step-workflow-build-pantavisor.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-build-pantavisor|')) && (needs.step-workflow-build-rust-gtk.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-build-rust-gtk|')) && (needs.step-workflow-complete-pantavisor-release.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-complete-pantavisor-release|')) && (needs.step-workflow-complete-release.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-complete-release|')) && (needs.step-workflow-get-atomic-artifact.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-get-atomic-artifact|')) && (needs.step-workflow-get-changed-files.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-get-changed-files|')) && (needs.step-workflow-get-image-matrix.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-get-image-matrix|')) && (needs.step-workflow-get-pantavisor-qualification.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-get-pantavisor-qualification|')) && (needs.step-workflow-get-pantavisor-targets.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-get-pantavisor-targets|')) && (needs.step-workflow-import-candidate-image.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-import-candidate-image|')) && (needs.step-workflow-import-pantavisor-candidate.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-import-pantavisor-candidate|')) && (needs.step-workflow-merge-pantavisor-qualification.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-merge-pantavisor-qualification|')) && (needs.step-workflow-new-binary-archive.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-new-binary-archive|')) && (needs.step-workflow-new-build-receipt.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-new-build-receipt|')) && (needs.step-workflow-new-candidate-action.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-new-candidate-action|')) && (needs.step-workflow-new-catalog-signatures.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-new-catalog-signatures|')) && (needs.step-workflow-new-github-release.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-new-github-release|')) && (needs.step-workflow-new-image-metadata.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-new-image-metadata|')) && (needs.step-workflow-new-pantavisor-candidate.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-new-pantavisor-candidate|')) && (needs.step-workflow-new-pantavisor-github-release.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-new-pantavisor-github-release|')) && (needs.step-workflow-new-pantavisor-qualification.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-new-pantavisor-qualification|')) && (needs.step-workflow-new-pantavisor-receipt.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-new-pantavisor-receipt|')) && (needs.step-workflow-new-publication-plan.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-new-publication-plan|')) && (needs.step-workflow-new-registry-fixtures.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-new-registry-fixtures|')) && (needs.step-workflow-new-release-plan.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-new-release-plan|')) && (needs.step-workflow-new-rust-binary.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-new-rust-binary|')) && (needs.step-workflow-new-test-fixtures.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-new-test-fixtures|')) && (needs.step-workflow-new-vulnerability-review.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-new-vulnerability-review|')) && (needs.step-workflow-package-pantavisor-bsp.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-package-pantavisor-bsp|')) && (needs.step-workflow-package-pantavisor-component.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-package-pantavisor-component|')) && (needs.step-git-prepare-atomic.result == 'success' || contains(needs.check.outputs.reused, '|step-git-prepare-atomic|')) && (needs.step-workflow-plan-atomic-delivery.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-plan-atomic-delivery|')) && (needs.step-oci-promote-atomic.result == 'success' || contains(needs.check.outputs.reused, '|step-oci-promote-atomic|')) && (needs.step-release-atomic.result == 'success' || contains(needs.check.outputs.reused, '|step-release-atomic|')) && (needs.step-oci-sign-rpm-ostree.result == 'success' || contains(needs.check.outputs.reused, '|step-oci-sign-rpm-ostree|')) && (needs.step-workflow-plan-atomic-release.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-plan-atomic-release|')) && (needs.step-workflow-plan-chezmoi.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-plan-chezmoi|')) && (needs.step-workflow-plan-rust-gtk-release.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-plan-rust-gtk-release|')) && (needs.step-workflow-plan-rust-release.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-plan-rust-release|')) && (needs.step-workflow-prepare-atomic-release.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-prepare-atomic-release|')) && (needs.step-workflow-prepare-binary-release.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-prepare-binary-release|')) && (needs.step-workflow-prepare-chezmoi-release.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-prepare-chezmoi-release|')) && (needs.step-workflow-publish-atomic-release.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-publish-atomic-release|')) && (needs.step-workflow-publish-binary-release.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-publish-binary-release|')) && (needs.step-workflow-publish-catalog-images.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-publish-catalog-images|')) && (needs.step-workflow-publish-chezmoi-release.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-publish-chezmoi-release|')) && (needs.step-workflow-read-binary-release.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-read-binary-release|')) && (needs.step-workflow-read-pantavisor-components.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-read-pantavisor-components|')) && (needs.step-workflow-read-pantavisor-published.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-read-pantavisor-published|')) && (needs.step-workflow-read-pantavisor-release.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-read-pantavisor-release|')) && (needs.step-workflow-read-published-binary-release.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-read-published-binary-release|')) && (needs.step-workflow-render-bluebuild.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-render-bluebuild|')) && (needs.step-workflow-start-test-registry.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-start-test-registry|')) && (needs.step-workflow-summarize-security.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-summarize-security|')) && (needs.step-workflow-summarize-signatures.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-summarize-signatures|')) && (needs.step-workflow-test-artifact-source.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-test-artifact-source|')) && (needs.step-workflow-test-build-artifact.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-test-build-artifact|')) && (needs.step-workflow-test-candidate-runtime.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-test-candidate-runtime|')) && (needs.step-workflow-test-catalog-publication.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-test-catalog-publication|')) && (needs.step-workflow-test-catalog-signatures.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-test-catalog-signatures|')) && (needs.step-workflow-test-index-result.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-test-index-result|')) && (needs.step-workflow-test-pantavisor-artifact.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-test-pantavisor-artifact|')) && (needs.step-workflow-test-pantavisor-platform.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-test-pantavisor-platform|')) && (needs.step-workflow-test-pantavisor-rootfs.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-test-pantavisor-rootfs|')) && (needs.step-workflow-test-reviewed-vulnerabilities.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-test-reviewed-vulnerabilities|')) && (needs.step-workflow-test-rust.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-test-rust|')) && (needs.step-workflow-test-rust-gtk.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-test-rust-gtk|')) && (needs.step-workflow-test-step-outcomes.result == 'success' || contains(needs.check.outputs.reused, '|step-workflow-test-step-outcomes|')) && needs.composite-atomic-os.result == 'success' && needs.composite-atomic-iso.result == 'success' && needs.composite-atomic-maintenance.result == 'success' && needs.composite-catalog-artifact.result == 'success' && needs.composite-catalog-check.result == 'success' && needs.composite-catalog-lint.result == 'success' && needs.composite-catalog-maintenance.result == 'success' && needs.composite-catalog-oci.result == 'success' && needs.composite-catalog-promote.result == 'success' && needs.composite-catalog-publish.result == 'success' && needs.composite-catalog-release.result == 'success' && needs.composite-catalog-release-prepare.result == 'success' && needs.composite-agentic-build.result == 'success' && needs.composite-agentic-check.result == 'success' && needs.composite-agentic-lint.result == 'success' && needs.composite-agentic-release-prepare.result == 'success' && needs.composite-agentic-publish.result == 'success' && needs.composite-agentic-release.result == 'success' && needs.composite-lint.result == 'success' && needs.composite-maintenance.result == 'success' && needs.composite-skills-check.result == 'success' && needs.composite-skills-publish.result == 'success' && needs.composite-skills-qualify.result == 'success' && needs.composite-skills-release.result == 'success' && needs.composite-skills-release-prepare.result == 'success' && needs.publish.result == 'success' && !contains(needs.*.result, 'cancelled') }}
     permissions:
       contents: write
       packages: read
