@@ -2,7 +2,6 @@ package main
 
 import (
 	"encoding/json"
-	"fmt"
 	"log"
 	"os"
 	"os/exec"
@@ -11,7 +10,11 @@ import (
 
 func main() {
 	if len(os.Args) > 1 && os.Args[1] == "--tool-version" {
-		fmt.Println("ruff 0.14.6")
+		cmd := exec.Command("ruff", "--version")
+		cmd.Stdout = os.Stdout
+		if err := cmd.Run(); err != nil {
+			log.Fatal(err)
+		}
 		return
 	}
 	var paths []string
