@@ -34,7 +34,7 @@ outputs:
     description: Source plan artifact name
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-plan-chezmoi@sha256:6959c3560ca6b58e5302eea97b6753f7af8aa9bcc840b91f2c0cae21a378fc90
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-plan-chezmoi@sha256:23fd641644b03c107c416fb16d7c6cec0cf03716c057291492a7e3ca751badaa
   env:
     INPUT_MODE: ${{ inputs.mode }}
     INPUT_DIRECTORY: ${{ inputs.directory }}

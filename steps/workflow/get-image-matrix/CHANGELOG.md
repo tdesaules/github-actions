@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.2.1 - 2026-12-25
+
+- retry Fedora metadata refresh
+
 ## 1.2.0 - 2026-12-23
 
 - validate the dedicated KVM exception

@@ -9,7 +9,7 @@ inputs:
     default: grype-review.json
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/maintenance-test-catalog-vulnerabilities@sha256:db39edac45c84a2bedbbfeff2bbb292afe0bc8dbff67f9cebe283ac4e06a4173
+  image: docker://ghcr.io/tdesaules/github-actions/maintenance-test-catalog-vulnerabilities@sha256:17fb319211a13f52d210bab0b810a30967e4bb2960ecb5d599f1fe89533b5b15
   args:
     - --directory=${{ inputs.directory }}
     - --policy=${{ inputs.policy }}

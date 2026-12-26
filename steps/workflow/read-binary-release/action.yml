@@ -30,7 +30,7 @@ outputs:
     description: ARM64 artifact directory
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-read-binary-release@sha256:07a36dffe74c04f6f8e45f43fadf3fb9ba3003626287c3fa34680d3a901b40ee
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-read-binary-release@sha256:745a8da3c96aedba66072a04bf1437b43ec2e4c3406cbf1b8562b7bcbd9f1abf
   env:
     INPUT_TAG: ${{ inputs.tag }}
     INPUT_REPOSITORY: ${{ inputs.repository }}

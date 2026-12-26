@@ -14,7 +14,7 @@ outputs:
     description: Root image manifest digest
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/oci-new-rootfs-image@sha256:0eaafecabf2f1e8210b206f66b025723583b6a973297663b670ffb5a8fa50772
+  image: docker://ghcr.io/tdesaules/github-actions/oci-new-rootfs-image@sha256:f50416e1e8d1496906b3e72a9c20b13161cc807b6166d9a8be5801f4c49fcfae
   args:
     - --directory=${{ inputs.directory }}
     - --output=${{ inputs.output }}

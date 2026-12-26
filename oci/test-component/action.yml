@@ -15,6 +15,6 @@ outputs:
     description: Verified rootfs or bsp kind
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/oci-test-component@sha256:f94bb5d79155a60fd1d1b2ac60280c7436b7064671ae6244633b2fe59b2f7f2e
+  image: docker://ghcr.io/tdesaules/github-actions/oci-test-component@sha256:b2d5e037200ace6d8375f117c42bbb633b8192ab03907ea75284529b3f6c19ce
   args:
     - --directory=${{ inputs.directory }}

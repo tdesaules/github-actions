@@ -7,7 +7,7 @@ inputs:
   output: {description: Combined qualification receipt, default: artifacts/qualified-receipt.json}
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-merge-pantavisor-qualification@sha256:5c1de6c25da9bbec0d36d0dd3374ec35efba1571df52b62aced32bd7a13efd42
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-merge-pantavisor-qualification@sha256:1bbd330b010a0f2e2d7eb7be5511f8767538e8e87fec6c90d42b843f7c1d5920
   args:
     - --base=${{ inputs.base }}
     - --k0s=${{ inputs.k0s }}

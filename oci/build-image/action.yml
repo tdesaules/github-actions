@@ -43,7 +43,7 @@ runs:
     - id: builder
       shell: bash
       env:
-        BUILDER_IMAGE: docker://ghcr.io/tdesaules/github-actions/oci-build-image@sha256:a10c18170540963f0363502088a9b32a3b7d551b06752da3141ed1575bd41826
+        BUILDER_IMAGE: docker://ghcr.io/tdesaules/github-actions/oci-build-image@sha256:52956e9466f4d8240e9e30bb0f46a77d46e6b6e1acdd4c14df1f1f1bfc6320d1
         INPUT_CONTEXT: ${{ inputs.context }}
         INPUT_CONTAINERFILE: ${{ inputs.containerfile }}
         INPUT_IMAGE: ${{ inputs.image }}

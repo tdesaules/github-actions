@@ -20,7 +20,7 @@ outputs:
     description: Digest of component.json
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/oci-publish-component@sha256:33ea88cbb09375f0036dd2754333cf19efc9deefb703d1f4a56af2817951e4d8
+  image: docker://ghcr.io/tdesaules/github-actions/oci-publish-component@sha256:1532a4bbe0a25ed124b6e7134964f4b3b4be67ae26c36029171f3bbe772f001d
   env:
     INPUT_REGISTRY-PASSWORD: ${{ inputs.registry-password }}
   args:

@@ -53,7 +53,7 @@ outputs:
     description: Unique plan artifact name
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-plan-rust-gtk-release@sha256:92fa5f7a3ce2a297b2881e984ec047f8142a7ee5764d646d5240c1982d334b54
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-plan-rust-gtk-release@sha256:f27a2c33f5bb0ce4c367ebe773d21114bcf4c403062c8f23db0142dcc5b105d2
   env:
     INPUT_DIRECTORY: ${{ inputs.directory }}
     INPUT_EVENT: ${{ inputs.event }}

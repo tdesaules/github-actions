@@ -19,7 +19,7 @@ outputs:
     description: Verified component ARM64 manifest reference
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-publish-catalog-images@sha256:931fda31a6a992563d10fdffbb9a035c047444562a0ac54ac72a21ed03c7450a
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-publish-catalog-images@sha256:fbdf1430d1596c1f8ad3cd5b95efd5d314ec21183f5f3800e5ab2c0cf13231a7
   env:
     INPUT_REGISTRY-USERNAME: ${{ inputs.registry-username }}
     INPUT_REGISTRY-PASSWORD: ${{ inputs.registry-password }}

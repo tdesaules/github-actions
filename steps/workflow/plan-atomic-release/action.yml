@@ -48,7 +48,7 @@ outputs:
     description: Execution-plan artifact name
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-plan-atomic-release@sha256:f8759d68c54fa3d8223010882e7497e6031796c140c23bb2faae3a2b6c24a937
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-plan-atomic-release@sha256:9c278964af45e58956c7d1ca98275567eae62975a6cfb994ef35b150877a126a
   args:
     - --event=${{ inputs.event }}
     - --ref=${{ inputs.ref }}

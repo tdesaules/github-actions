@@ -6,6 +6,6 @@ inputs:
     default: .
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/check-test-pantavisor-system@sha256:c3f6b6d1280c7dea47cc8afedc29c6370999b10dc2f557dcaaf57c279e40b2a2
+  image: docker://ghcr.io/tdesaules/github-actions/check-test-pantavisor-system@sha256:51048210f68b49f67f9bde89eb1cefc71e8c56909646f50ef247bb70007fbac0
   args:
     - --directory=${{ inputs.directory }}
