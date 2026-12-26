@@ -111,7 +111,8 @@ def exercise():
                 if path.startswith("actions/"):
                     continue
                 assert path.startswith("tdesaules/github-actions/steps/")
-                meta = yaml.safe_load(run("git", "show", pin + ":" + path.removeprefix("tdesaules/github-actions/")))
+                directory = path.removeprefix("tdesaules/github-actions/")
+                meta = yaml.safe_load(run("git", "show", f"{pin}:{directory}/action.yml"))
                 assert meta["runs"]["using"] == "docker" and "@sha256:" in meta["runs"]["image"]
                 inputs = meta.get("inputs", {})
                 supplied = set(step.get("with", {}))
