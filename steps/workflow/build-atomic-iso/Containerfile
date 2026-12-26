@@ -13,7 +13,7 @@ RUN curl --fail --location https://raw.githubusercontent.com/docker/cli/5457199a
     && curl --fail --location https://raw.githubusercontent.com/docker/cli/5457199aa57c45e990c59c89cab5f02b817238d7/NOTICE -o /docker-NOTICE \
     && echo 'a8c869fbda819afb8d80e0ac19bac52e766bc6c19cb38cf94f52d64c4be2aab6  /docker-NOTICE' | sha256sum -c
 
-FROM docker.io/library/docker:29.9.3-cli@sha256:5a7af0dcb0e46c803efe9b45371dd21cb500e5b4453250394ac6f06d49b6e6f1 AS docker
+FROM docker.io/library/docker:29.10.2-cli@sha256:cc8dfc3346c62e18fef4a763004e6a4a09edbe23c2796b5a531bc416fea27439 AS docker
 
 FROM quay.io/fedora/fedora:45 AS sources
 # hadolint ignore=DL3041
