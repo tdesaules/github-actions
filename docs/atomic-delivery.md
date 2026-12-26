@@ -6,21 +6,16 @@ tag. Do not mix protocols in one workflow.
 
 ## Catalog activation
 
-1. Qualify the five new source owners and the updated release evidence image
-   on both native architectures. Check the literal candidate routes in the
-   hosted logs. The OS, ISO and maintenance composites use published step pins.
-2. Use the normal artifact-first catalog release to publish the tested pairs.
-   Verify the tag run and release, then start a clean activation branch at
-   that release commit. Keep the referenced commits reachable.
-3. Run `uv run scripts/catalog_topology.py atomic` locally. This checks the
-   registry indexes before materializing the four pending bundles from
-   `templates/atomic/` and adding their portable jobs and delivery dependencies.
-   Review the diff, validate metadata, run Actionlint and `task test-repository`.
-   After committing, run `uv run scripts/test-catalog-topology.py`.
-4. Publish and verify the composite archives in a subsequent catalog release.
-   Only then pin the consumer to that commit. The input templates are offline
-   activation material, never callable actions. Retire them and the activation
-   command once the four public composites are live.
+Catalog [1.20.0](https://github.com/tdesaules/github-actions/releases/tag/1.20.0)
+published the native step pairs. The four dependent composites now use that
+commit after verifying their registry digests on AMD64 and ARM64. Maintain
+the seven [public composites](../composites/atomic/) directly. Each has a
+portable qualification job required by both publication and release.
+
+Run `uv run scripts/test-catalog-topology.py` from a committed checkout to
+verify the nested pins, inputs and gates. Publish the composite archives
+through the next catalog release and verify the tag run before pinning the
+consumer to the new release commit.
 
 ## Consumer contract
 
