@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.2.1 - 2026-12-26
+
+- align package pins with Alpine 3.25 on both architectures
+
 ## 1.2.0 - 2026-12-26
 
 - inventory Atomic tag qualifications

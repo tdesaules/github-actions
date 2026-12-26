@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.1.2 - 2026-12-26
+
+- align package pins with Alpine 3.25 on both architectures
+
 ## 1.1.1 - 2026-12-25
 
 - use the verified module graph for YAML-based checks

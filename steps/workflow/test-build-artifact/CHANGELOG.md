@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.1.2 - 2026-12-26
+
+- keep KVM accessible across guest boots
+
 ## 1.1.1 - 2026-12-25
 
 - Updated shared build inputs

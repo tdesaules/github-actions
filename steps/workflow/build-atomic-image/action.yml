@@ -38,7 +38,7 @@ outputs:
     description: Archive size in bytes
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/workflow-build-atomic-image@sha256:5c61b4f8befd61d158677dc35633153eb9fe8912d522829010172f543a6c4a62
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-build-atomic-image@sha256:7d656580257a6e122c74718e1c886cfb9990a800c8edfda195a25ddbf28b774a
   args:
     - --context=${{ inputs.context }}
     - --containerfile=${{ inputs.containerfile }}

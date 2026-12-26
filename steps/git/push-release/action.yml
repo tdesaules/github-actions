@@ -7,7 +7,7 @@ inputs:
     description: Repository installation token
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/git-push-release@sha256:b2c84a0fa55bfbfe8b9dfb21b57085f7c107323d91d308fbb8a9c1b4ea4c091a
+  image: docker://ghcr.io/tdesaules/github-actions/git-push-release@sha256:e16468a19c6a911f94a06383158ff1791b96675ea28bdee53d498ec045e0746b
   env:
     TAG: ${{ inputs.tag }}
     APP_TOKEN: ${{ inputs.app-token }}

@@ -26,7 +26,7 @@ outputs:
     description: Skill name to version JSON map
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/skills-plan@sha256:ce35245fb488bd402983baa936903df1ce7f92cb802cac5bf4ff9def176b9812
+  image: docker://ghcr.io/tdesaules/github-actions/skills-plan@sha256:fa6dde4c28d7169802653b6544ce7a6319d696dfcec04907402433d00d2aedf3
   env:
     BEFORE: ${{ inputs.before }}
     RECOVERY_TAG: ${{ inputs.recovery-tag }}

@@ -1,28 +1,74 @@
 # Changelog
 
-## 1.20.0
+## 1.21.0
 
 ### Components
 
-- **composites/atomic/iso** new → 1.0.0
-- **composites/atomic/maintenance** new → 1.0.0
-- **composites/atomic/os** new → 1.0.0
-- **steps/check/test-atomic-release** 1.0.3 → 1.0.4
-- **steps/git/prepare-atomic** new → 1.0.0
-- **steps/oci/promote-atomic** new → 1.0.0
-- **steps/oci/sign-rpm-ostree** new → 1.0.0
-- **steps/release/atomic** new → 1.0.0
-- **steps/release/evidence** 1.1.1 → 1.2.0
-- **steps/release/sign-checksums** 1.0.2 → 1.0.3
-- **steps/workflow/get-image-matrix** 1.2.1 → 1.2.2
-- **steps/workflow/new-publication-plan** 1.0.3 → 1.0.4
-- **steps/workflow/plan-atomic-delivery** new → 1.0.0
-- **steps/workflow/plan-atomic-release** 1.0.3 → 1.0.4
-- **steps/workflow/prepare-atomic-release** 1.0.3 → 1.0.4
-- **steps/workflow/publish-atomic-release** 1.0.3 → 1.0.4
-- **steps/workflow/test-artifact-source** 1.0.3 → 1.0.4
+- **composites/agentic/build** 1.2.0 → 1.2.1
+- **composites/atomic/check** new → 1.0.0
+- **composites/atomic/publish** new → 1.0.0
+- **composites/atomic/release** new → 1.0.0
+- **composites/atomic/release-prepare** new → 1.0.0
+- **composites/catalog/check** 1.0.3 → 1.1.0
+- **composites/catalog/oci** 1.1.0 → 1.2.0
+- **composites/catalog/release** 1.0.0 → 1.1.0
+- **composites/catalog/release-prepare** 1.0.0 → 1.1.0
+- **steps/check/commit-messages** 1.1.0 → 1.1.1
+- **steps/check/source** 1.0.1 → 1.0.2
+- **steps/check/workflow-components** 1.1.1 → 1.1.2
+- **steps/git/prepare-agentic** 1.0.1 → 1.0.2
+- **steps/git/push-release** 1.0.1 → 1.0.2
+- **steps/lint/json** 1.0.1 → 1.0.2
+- **steps/lint/python** 1.0.1 → 1.0.2
+- **steps/maintenance/check-links** 1.0.1 → 1.0.2
+- **steps/release/evidence** 1.2.0 → 1.2.1
+- **steps/skills/inventory** 1.0.2 → 1.0.3
+- **steps/skills/package** 1.0.1 → 1.0.2
+- **steps/skills/plan** 1.0.1 → 1.0.2
+- **steps/skills/prepare** 1.0.1 → 1.0.2
+- **steps/skills/release** 1.0.2 → 1.0.3
+- **steps/skills/test-package** 1.0.1 → 1.0.2
+- **steps/skills/validate** 1.0.1 → 1.0.2
+- **steps/workflow/build-atomic-image** 1.0.2 → 1.0.3
+- **steps/workflow/build-atomic-iso** 1.0.3 → 1.0.4
+- **steps/workflow/new-release-plan** 1.0.3 → 1.0.4
+- **steps/workflow/test-build-artifact** 1.1.1 → 1.1.2
 
 ### Changes
+
+- expose both qualification activation phases (87543e8)
+
+- connect signed qualification reports to published controllers (4472352)
+
+- activate qualification-aware workflows and explicit reuse gates (ae3bf4d)
+
+- accept ARM64 policy through an input (7993130)
+
+- resolve the ARM64 setting in the development workflow (ef64bd4)
+
+- update docker.io/library/alpine docker tag to v3.25 (a08251a)
+
+- align package pins with Alpine 3.25 on both architectures (beea7c6)
+
+- update docker.io/library/docker docker tag to v29.10.2 (7b5e08e)
+
+- validate Atomic delivery pushes (aeb1a3b)
+
+- promote the qualified OS and installer (0535856)
+
+- prepare Atomic release refs (95cccb6)
+
+- attach verified Atomic release evidence (4f00cfb)
+
+- replace Atomic bootstrap with live contract checks (9ad2c83)
+
+- read pinned action metadata rather than directory trees (52e105f)
+
+- keep KVM accessible across guest boots (9d287ba)
+
+- pin the hosted KVM ownership fix (5bf23cc)
+
+## 1.20.0
 
 - qualify native Atomic archives (945d999)
 

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.1.0 - 2026-12-26
+
+- connect signed qualification reports to published controllers
+- accept ARM64 policy through an input
+
 ## 1.0.3 - 2026-12-23
 
 - recognize the dedicated Agentic KVM launcher
