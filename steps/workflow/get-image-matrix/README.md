@@ -5,7 +5,7 @@ parent and `matrix` / `build-matrix` (native architectures) inside each child.
 `image` restricts selection to one discovered owner. `runtime-test` distinguishes
 functional qualification from scan-only work, and `output` retains the exact
 source-bound plan and selection reasons. Development uses the push diff; release
-preparation uses the release baseline, and tags test all pinned images without
+preparation uses the release baseline, and tags verify all pinned images without
 building. See [image pipelines](../../../docs/image-pipelines.md) for activation.
 
 Discovers independent image owners from action metadata and Containerfiles.
@@ -82,3 +82,9 @@ After publication, remove the three selector bootstrap steps, restore the direct
 `uses: ./workflow/get-image-matrix` call, and remove the temporary tag fallback.
 
 Application mode discovers oci/*/Containerfile, accepts the shared changed-file list and a public environment definition, and distinguishes build, requalification and advisory work.
+
+In the explicit catalog only, `ENABLE_ARM64=false` narrows topic jobs unless
+ARM64 paths changed. `REUSE_QUALIFICATION=true` enables signed preparation
+report recovery with a read-only Actions token. `reused-products` lists only
+complete verified pairs omitted from `products`, never from `publication`.
+See the [activation sequence](../../../docs/component-topology.md#incremental-qualification-rollout).

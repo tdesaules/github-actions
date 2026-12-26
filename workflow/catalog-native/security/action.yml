@@ -23,7 +23,7 @@ runs:
       output: .build/${{ fromJSON(inputs.row).image }}/${{ fromJSON(inputs.row).arch }}/sbom.spdx.json
   - name: Generate CycloneDX from the exact candidate archive
     id: security-cdx
-    if: fromJSON(inputs.row).rebuild || (inputs.mode == 'release' && fromJSON(inputs.row).scan)
+    if: fromJSON(inputs.row).rebuild || (inputs.mode != 'development' && fromJSON(inputs.row).scan)
     continue-on-error: true
     uses: ./security/new-sbom
     with:

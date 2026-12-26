@@ -23,7 +23,15 @@ func run() error {
 		if *image != "" {
 			return fmt.Errorf("cannot aggregate a scoped publication")
 		}
-		return publication.Aggregate(*directory, *receipts, *plan)
+		if err := publication.Aggregate(*directory, *receipts, *plan); err != nil {
+			return err
+		}
+		if os.Getenv("QUALIFICATION_MANIFEST") == "true" {
+			if err := qualificationManifest(*directory, *plan, ".build/qualification"); err != nil {
+				fmt.Fprintln(os.Stderr, "::warning::Qualification reuse unavailable:", err)
+			}
+		}
+		return nil
 	}
 	return publication.Prepare(*directory, strings.ToLower(*owner), *plan, *image)
 }

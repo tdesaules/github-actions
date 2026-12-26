@@ -59,3 +59,35 @@ release evidence; keep scans and signing advisory.
 No branch publication occurs. The next manual release increments the step
 patch and composite minor independently. A pinned downstream action does
 not acquire a different executable just because a new version exists.
+
+## Incremental qualification rollout
+
+Both publication matrices cap concurrency at 20. The workflow runner pool and
+registry may reduce effective throughput. No release may ship AMD64 alone.
+
+The planner and proof issuer are Docker actions. A branch run qualifies the
+new binaries but still uses the previous pinned controllers. After the first
+release containing these changes, start from that clean tag and run
+`uv run scripts/catalog_topology.py qualification-controls`. Verify the
+published native pairs and commit the four resulting composites together.
+Then run `uv run scripts/catalog_topology.py qualification-callers`, review
+both workflow diffs, lint and commit. Keep both revisions reachable. Do not
+activate a planner on its own: both report consumers and the skip guards must
+move with it. When registering another job, include its result in both guards.
+
+After activation, unset `ENABLE_ARM64` means both architectures. Set the
+repository variable to `false` to restrict topic pushes to AMD64, except
+when an ARM64/AArch64 path changes. Main, preparation and tag runs ignore
+this opt-out. Re-enable the pair for cross-platform changes in generic files.
+
+Preparation signs a manifest of the verified publication state, component
+versions and actual native test and diagnostic checksums before creating the
+tag. The tag accepts only its direct parent's successful manual `release.yaml`
+run on main. The next preparation can use the previous annotated tag's proof
+for unaffected pairs. Both check the exact issuer, workflow, source, attempt,
+version and index. Build inputs, tests, fixtures, policy and shared dependencies
+invalidate reuse. Tag-specific scenarios always run. Missing or invalid proofs
+fall back to testing; signing remains advisory. Retain the original qualification
+identity alongside restored reports. Promotion still verifies registry identities
+for the entire catalog. The first preparation without a proof qualifies all
+pairs. No branch token can issue a trusted preparation manifest.

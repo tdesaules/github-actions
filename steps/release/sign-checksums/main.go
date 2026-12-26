@@ -9,10 +9,12 @@ import (
 )
 
 func sign() error {
-	if os.Getenv("GITHUB_EVENT_NAME") != "push" || !strings.HasPrefix(os.Getenv("GITHUB_REF"), "refs/tags/") {
+	file := "release-assets/SHA256SUMS"
+	if os.Getenv("GITHUB_EVENT_NAME") == "workflow_dispatch" && os.Getenv("GITHUB_WORKFLOW_REF") == "tdesaules/github-actions/.github/workflows/release.yaml@refs/heads/main" && os.Getenv("GITHUB_REF") == "refs/heads/main" {
+		file = ".build/qualification/manifest.json"
+	} else if os.Getenv("GITHUB_EVENT_NAME") != "push" || !strings.HasPrefix(os.Getenv("GITHUB_REF"), "refs/tags/") {
 		return fmt.Errorf("expected tag push")
 	}
-	const file = "release-assets/SHA256SUMS"
 	token, err := runtime.OIDCToken()
 	if err != nil {
 		return err
@@ -22,8 +24,8 @@ func sign() error {
 		return err
 	}
 	defer cleanup()
-	const bundle = file + ".sigstore.json"
-	tmp := "release-assets/.bundle"
+	bundle := file + ".sigstore.json"
+	tmp := file + ".tmp"
 	defer os.Remove(tmp)
 	cmd := exec.Command("/cosign", "sign-blob", "--yes", "--identity-token", path, "--bundle", tmp, file)
 	cmd.Stderr = os.Stderr

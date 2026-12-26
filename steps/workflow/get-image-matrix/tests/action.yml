@@ -9,3 +9,28 @@ runs:
       event: push
       ref: refs/heads/main
       files: '[]'
+  - name: Plan a topic change without ARM64
+    id: topic
+    uses: ./.candidate-actions/workflow/get-image-matrix
+    env:
+      EXPLICIT_COMPONENTS: 'true'
+      ENABLE_ARM64: 'false'
+    with:
+      event: push
+      ref: refs/heads/qualification-fixture
+      files: '["steps/lint/lychee/main.go"]'
+  - name: Plan the same change on main with the opt-out set
+    id: main-pair
+    uses: ./.candidate-actions/workflow/get-image-matrix
+    env:
+      EXPLICIT_COMPONENTS: 'true'
+      ENABLE_ARM64: 'false'
+    with:
+      event: push
+      ref: refs/heads/main
+      files: '["steps/lint/lychee/main.go"]'
+  - name: Require AMD64 alone on topics and both architectures on main
+    uses: ./workflow/test-step-outcomes
+    with:
+      outcomes: ${{ toJSON(steps) }}
+      expected-failures: ${{ fromJSON(steps.topic.outputs.products).step-lint-lychee.include[0].arch == 'amd64' && fromJSON(steps.topic.outputs.products).step-lint-lychee.include[1] == null && fromJSON(steps.main-pair.outputs.products).step-lint-lychee.include[1].arch == 'arm64' && '[]' || '["unexpected-architecture-plan"]' }}

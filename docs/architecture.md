@@ -52,8 +52,8 @@ ancienne sélection ne constitue pas le contrat du sélecteur Go actif.
 Avant la première publication, un changement d'action seul ne peut pas tirer une
 image épinglée inexistante : effectuer une qualification bootstrap complète.
 
-La matrice couvre composant × architecture, avec `fail-fast: false` et
-`max-parallel: 4`. GitHub limite une matrice à 256 jobs ; le parallélisme effectif
+Chaque composant a sa matrice native avec `fail-fast: false`. Seule la publication
+utilise `max-parallel: 20`. GitHub limite une matrice à 256 jobs ; le parallélisme effectif
 dépend des runners disponibles. Les résultats sont des fichiers par composant
 et architecture, jamais un output matriciel partagé.
 

@@ -84,7 +84,7 @@ produit pour ces variantes.
 
 Une modification de métadonnées seule teste le digest déjà publié, sans build.
 Les matrices vides ignorent les deux phases. Chaque matrice reste native
-AMD64/ARM64, avec `fail-fast: false` et `max-parallel: 4`. La release exige le
+AMD64/ARM64, avec `fail-fast: false`. La publication limite les jobs simultanés à 20. La release exige le
 succès de `test`, sauf pour une sélection vide ou une réutilisation d'artefacts
 préalablement validée. Le chemin de validation des tags ne reconstruit rien.
 

@@ -9,3 +9,14 @@ func TestNoSigningOutsideTag(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestPreparationSigningRequiresExactWorkflow(t *testing.T) {
+	t.Setenv("GITHUB_EVENT_NAME", "workflow_dispatch")
+	t.Setenv("GITHUB_REF", "refs/heads/main")
+	for _, workflow := range []string{"tdesaules/github-actions/.github/workflows/development.yaml@refs/heads/main", "fork/github-actions/.github/workflows/release.yaml@refs/heads/main"} {
+		t.Setenv("GITHUB_WORKFLOW_REF", workflow)
+		if err := sign(); err == nil || err.Error() != "expected tag push" {
+			t.Fatal(err)
+		}
+	}
+}

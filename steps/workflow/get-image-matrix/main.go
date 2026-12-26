@@ -492,6 +492,31 @@ func run() error {
 			fmt.Fprintf(os.Stderr, "build cache unavailable; rebuilding candidates: %v\n", err)
 		}
 	}
+	var verified map[string]bool
+	branchOnly := false
+	if os.Getenv("EXPLICIT_COMPONENTS") == "true" && *image == "" {
+		if mode == "development" {
+			filtered := branchMatrix(m, mode, *ref, os.Getenv("ENABLE_ARM64"), paths)
+			branchOnly = len(filtered.Include) < len(m.Include)
+			m = filtered
+		} else if len(m.Include) > 0 && os.Getenv("REUSE_QUALIFICATION") == "true" && (mode == "prepare" || mode == "release") {
+			verified, err = reuseProof(m, mode, head, *plan, version, components)
+			if err != nil {
+				fmt.Fprintln(os.Stderr, "Qualification proof unavailable; running native tests:", err)
+				verified = nil
+			}
+		}
+	}
+	allRows := m
+	if len(verified) > 0 {
+		m = matrix{Include: []job{}}
+		for _, j := range allRows.Include {
+			if !verified[j.Image] {
+				m.Include = append(m.Include, j)
+			}
+		}
+		fmt.Fprintf(os.Stderr, "Restored %d signed native pairs\n", len(verified))
+	}
 	registry := ""
 	allComponents, err := discover()
 	if err != nil {
@@ -541,13 +566,13 @@ func run() error {
 		if err := catalog.Write(*output, map[string]any{
 			"schema_version": 1, "source_sha": head, "mode": mode,
 			"before": *before, "version": version, "images": imageMatrix,
-			"build_matrix": builds, "test_matrix": m, "release_metadata_only": releaseMetadata,
+			"build_matrix": builds, "test_matrix": m, "verified_pairs": verified, "release_metadata_only": releaseMetadata,
 		}); err != nil {
 			return err
 		}
 	}
 	if os.Getenv("EXPLICIT_COMPONENTS") == "true" {
-		if err := productOutputs(m, mode, head, paths, *full, releaseMetadata); err != nil {
+		if err := productOutputs(allRows, mode, head, paths, *full, releaseMetadata, branchOnly, verified); err != nil {
 			return err
 		}
 	}
@@ -559,7 +584,8 @@ func run() error {
 	return nil
 }
 
-func productOutputs(m matrix, mode, head string, paths []string, full, generated bool) error {
+func productOutputs(m matrix, mode, head string, paths []string, full, generated, branchOnly bool, verified map[string]bool) error {
+	var reused []string
 	products := map[string]any{}
 	publication := []map[string]any{}
 	components, err := catalog.Components()
@@ -584,10 +610,17 @@ func productOutputs(m matrix, mode, head string, paths []string, full, generated
 			if len(rows) == 0 {
 				continue
 			}
-			if len(rows) != 2 || rows[0].Arch == rows[1].Arch {
+			if !(branchOnly && mode == "development" && len(rows) == 1 && rows[0].Arch == "amd64") && (len(rows) != 2 || rows[0].Arch == rows[1].Arch) {
 				return fmt.Errorf("incomplete native plan: %s", c.Image)
 			}
-			products[c.Scope()] = matrix{Include: rows}
+			if verified[c.Image] {
+				if mode == "development" || rows[0].Rebuild || rows[1].Rebuild {
+					return fmt.Errorf("invalid reuse for %s", c.Image)
+				}
+				reused = append(reused, c.Scope())
+			} else {
+				products[c.Scope()] = matrix{Include: rows}
+			}
 			if mode != "development" {
 				publication = append(publication, map[string]any{"name": c.Name, "image": c.Image, "kind": "step", "rebuild": rows[0].Rebuild})
 			}

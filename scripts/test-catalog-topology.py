@@ -67,6 +67,21 @@ def exercise():
         # Render the pending control changes in memory, never execute a source
         # action through a public composite or commit the rehearsal pins.
         revision = run("git", "rev-parse", "HEAD")
+        # Exercise pending pins and all dependency gates without activating them.
+        pending_controls = topology.qualification_controls(revision)
+        for path, text in pending_controls.items():
+            action = yaml.safe_load(text)
+            assert all("uses" in step and "run" not in step for step in action["runs"]["steps"])
+        for path, text in topology.qualification_callers(revision).items():
+            jobs = yaml.safe_load(text)["jobs"]
+            assert jobs["publish"]["strategy"]["max-parallel"] == 20
+            final = "release" if path.stem == "development" else "release-prepare"
+            for gate in ["publish", final]:
+                guard = jobs[gate]["if"]
+                for key in jobs[gate]["needs"]:
+                    assert f"needs.{key}.result == 'success'" in guard
+                    assert (f"'|{key}|'" in guard) == key.startswith("step-")
+            assert jobs[final]["permissions"]["id-token"] == "write"
         # Rehearse the Atomic rollout in memory. Never bypass the publication
         # check to write source-only dependencies into public composites.
         if not Path("composites/atomic/check").exists():
