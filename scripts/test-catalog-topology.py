@@ -78,11 +78,17 @@ def exercise():
                             if active else topology.qualification_controls(revision))
         for path, text in pending_controls.items():
             action = yaml.safe_load(text)
+            if path.parent.name == "check":
+                assert "vars.ENABLE_ARM64" not in text
+                assert action["inputs"]["enable-arm64"]["default"] == "true"
+                assert "${{ inputs.enable-arm64 }}" in text
             assert all("uses" in step and "run" not in step for step in action["runs"]["steps"])
         callers = ({workflows / f"{name}.yaml": (workflows / f"{name}.yaml").read_text()
                     for name in ("development", "release")} if active else topology.qualification_callers(revision))
         for path, text in callers.items():
             jobs = yaml.safe_load(text)["jobs"]
+            if path.stem == "development":
+                assert jobs["check"]["steps"][0]["with"]["enable-arm64"] == "${{ vars.ENABLE_ARM64 || 'true' }}"
             assert jobs["publish"]["strategy"]["max-parallel"] == 20
             final = "release" if path.stem == "development" else "release-prepare"
             for gate in ["publish", final]:

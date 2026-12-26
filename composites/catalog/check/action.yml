@@ -1,6 +1,9 @@
 name: check
 description: Catalog check job
 inputs:
+  enable-arm64:
+    description: Include ARM64 on topic branches unless explicitly disabled
+    default: 'true'
   mode:
     description: mode
     required: true
@@ -77,7 +80,7 @@ runs:
       token: ${{ inputs.mode != 'development' && github.token || '' }}
     env:
       EXPLICIT_COMPONENTS: 'true'
-      ENABLE_ARM64: ${{ vars.ENABLE_ARM64 }}
+      ENABLE_ARM64: ${{ inputs.enable-arm64 }}
       REUSE_QUALIFICATION: 'true'
   - name: Transfer verified native reports
     if: steps.images.outputs.reused-products != ''

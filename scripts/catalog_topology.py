@@ -217,7 +217,8 @@ def qualification_controls(revision):
     rows = check["runs"]["steps"]
     selector = next(s for s in rows if s.get("id") == "images")
     selector["uses"] = f"{REPO}/steps/workflow/get-image-matrix@{revision}"
-    selector["env"].update(ENABLE_ARM64="${{ vars.ENABLE_ARM64 }}", REUSE_QUALIFICATION="true")
+    check["inputs"]["enable-arm64"] = {"description": "Include ARM64 on topic branches unless explicitly disabled", "default": "true"}
+    selector["env"].update(ENABLE_ARM64="${{ inputs.enable-arm64 }}", REUSE_QUALIFICATION="true")
     selector["with"]["token"] = "${{ inputs.mode != 'development' && github.token || '' }}"
     check["outputs"]["reused"] = {"description": "Verified native pairs", "value": "${{ steps.images.outputs.reused-products }}"}
     rows.insert(rows.index(selector) + 1, {
@@ -261,6 +262,8 @@ def qualification_callers(revision):
             text = repin(text, "composites/catalog/" + job, revision)
         text = text.replace("  check:\n", "  check:\n    permissions:\n      contents: read\n      packages: read\n      actions: read\n", 1)
         text = text.replace("    outputs:\n", "    outputs:\n      reused: ${{ steps.plan.outputs.reused }}\n", 1)
+        if name == "development":
+            text = text.replace("        mode: ", "        enable-arm64: ${{ vars.ENABLE_ARM64 || 'true' }}\n        mode: ", 1)
         final_pin = f"{REPO}/composites/catalog/{final}@{revision}\n"
         if final == "release-prepare":
             text = text.replace(final_pin + "      with:\n", final_pin + "      with:\n        reused: ${{ needs.check.outputs.reused }}\n")
