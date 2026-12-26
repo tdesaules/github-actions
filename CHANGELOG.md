@@ -1,127 +1,64 @@
 # Changelog
 
-## 1.19.1
+## 1.20.0
 
 ### Components
 
-- **composites/catalog/maintenance** 1.0.1 → 1.0.2
-- **steps/check/test-action-metadata** 1.0.2 → 1.0.3
-- **steps/check/test-atomic-image** 1.0.2 → 1.0.3
-- **steps/check/test-atomic-iso** 1.0.2 → 1.0.3
-- **steps/check/test-atomic-release** 1.0.2 → 1.0.3
-- **steps/check/test-catalog** 1.0.2 → 1.0.3
-- **steps/check/test-chezmoi** 1.0.1 → 1.0.2
-- **steps/check/test-chezmoi-assets** 1.0.1 → 1.0.2
-- **steps/check/test-go** 1.0.1 → 1.0.2
-- **steps/check/test-maintenance-event** 1.0.1 → 1.0.2
-- **steps/check/test-pantavisor-system** 1.0.1 → 1.0.2
-- **steps/check/test-python** 1.0.1 → 1.0.2
-- **steps/check/workflow-components** 1.1.0 → 1.1.1
-- **steps/lint/actionlint** 1.0.1 → 1.0.2
-- **steps/lint/chezmoi** 1.0.1 → 1.0.2
-- **steps/lint/hadolint** 1.0.1 → 1.0.2
-- **steps/lint/lychee** 1.0.0 → 1.0.1
-- **steps/lint/markdownlint** 1.0.0 → 1.0.1
-- **steps/lint/renovate** 1.0.1 → 1.0.2
-- **steps/lint/rust** 1.0.1 → 1.0.2
-- **steps/lint/rust-gtk** 1.0.1 → 1.0.2
-- **steps/lint/shellcheck** 1.0.1 → 1.0.2
-- **steps/lint/toml** 1.0.0 → 1.0.1
-- **steps/lint/yaml** 1.0.0 → 1.0.1
-- **steps/maintenance/new-catalog-sboms** 1.0.2 → 1.0.3
-- **steps/maintenance/test-catalog-vulnerabilities** 1.0.2 → 1.0.3
-- **steps/maintenance/update-dependencies** 1.0.1 → 1.0.2
-- **steps/oci/build-image** 1.0.1 → 1.0.2
-- **steps/oci/export-image** 1.0.1 → 1.0.2
-- **steps/oci/get-artifact** 1.0.2 → 1.0.3
-- **steps/oci/get-component** 1.0.1 → 1.0.2
-- **steps/oci/get-image-digest** 1.0.1 → 1.0.2
-- **steps/oci/get-image-platforms** 1.0.2 → 1.0.3
-- **steps/oci/import-image** 1.0.1 → 1.0.2
-- **steps/oci/inspect-artifact** 1.1.0 → 1.1.1
-- **steps/oci/merge-image-index** 1.0.1 → 1.0.2
-- **steps/oci/new-atomic-sbom** 1.0.2 → 1.0.3
-- **steps/oci/new-image-signature** 1.0.1 → 1.0.2
-- **steps/oci/new-rootfs-image** 1.0.1 → 1.0.2
-- **steps/oci/publish-artifact** 1.0.2 → 1.0.3
-- **steps/oci/publish-component** 1.0.1 → 1.0.2
-- **steps/oci/publish-image** 1.0.1 → 1.0.2
-- **steps/oci/test-component** 1.0.1 → 1.0.2
-- **steps/oci/test-image-signature** 1.0.1 → 1.0.2
-- **steps/release/evidence** 1.1.0 → 1.1.1
-- **steps/release/sign-checksums** 1.0.1 → 1.0.2
-- **steps/security/new-sbom** 1.0.1 → 1.0.2
-- **steps/security/test-vulnerabilities** 1.0.1 → 1.0.2
-- **steps/skills/inventory** 1.0.1 → 1.0.2
-- **steps/skills/release** 1.0.1 → 1.0.2
-- **steps/workflow/assemble-pantavisor** 1.0.1 → 1.0.2
-- **steps/workflow/build-atomic-image** 1.0.1 → 1.0.2
-- **steps/workflow/build-atomic-iso** 1.0.2 → 1.0.3
-- **steps/workflow/build-pantavisor** 1.0.1 → 1.0.2
-- **steps/workflow/build-rust-gtk** 1.0.1 → 1.0.2
-- **steps/workflow/complete-pantavisor-release** 1.0.1 → 1.0.2
-- **steps/workflow/complete-release** 1.0.2 → 1.0.3
-- **steps/workflow/get-atomic-artifact** 1.0.2 → 1.0.3
-- **steps/workflow/get-changed-files** 1.1.0 → 1.1.1
-- **steps/workflow/get-image-matrix** 1.2.0 → 1.2.1
-- **steps/workflow/get-pantavisor-qualification** 1.0.1 → 1.0.2
-- **steps/workflow/get-pantavisor-targets** 1.0.1 → 1.0.2
-- **steps/workflow/import-candidate-image** 1.0.1 → 1.0.2
-- **steps/workflow/import-pantavisor-candidate** 1.0.1 → 1.0.2
-- **steps/workflow/merge-pantavisor-qualification** 1.0.1 → 1.0.2
-- **steps/workflow/new-binary-archive** 1.0.1 → 1.0.2
-- **steps/workflow/new-build-receipt** 1.0.2 → 1.0.3
-- **steps/workflow/new-candidate-action** 1.0.1 → 1.0.2
-- **steps/workflow/new-catalog-signatures** 1.0.2 → 1.0.3
-- **steps/workflow/new-github-release** 1.0.2 → 1.0.3
-- **steps/workflow/new-image-metadata** 1.0.1 → 1.0.2
-- **steps/workflow/new-pantavisor-candidate** 1.0.1 → 1.0.2
-- **steps/workflow/new-pantavisor-github-release** 1.0.1 → 1.0.2
-- **steps/workflow/new-pantavisor-qualification** 1.0.1 → 1.0.2
-- **steps/workflow/new-pantavisor-receipt** 1.0.1 → 1.0.2
-- **steps/workflow/new-publication-plan** 1.0.2 → 1.0.3
-- **steps/workflow/new-registry-fixtures** 1.0.2 → 1.0.3
-- **steps/workflow/new-release-plan** 1.0.2 → 1.0.3
-- **steps/workflow/new-rust-binary** 1.0.1 → 1.0.2
-- **steps/workflow/new-test-fixtures** 1.0.0 → 1.0.1
-- **steps/workflow/new-vulnerability-review** 1.0.2 → 1.0.3
-- **steps/workflow/package-pantavisor-bsp** 1.0.1 → 1.0.2
-- **steps/workflow/package-pantavisor-component** 1.0.1 → 1.0.2
-- **steps/workflow/plan-atomic-release** 1.0.2 → 1.0.3
-- **steps/workflow/plan-chezmoi** 1.0.1 → 1.0.2
-- **steps/workflow/plan-rust-gtk-release** 1.0.0 → 1.0.1
-- **steps/workflow/plan-rust-release** 1.0.0 → 1.0.1
-- **steps/workflow/prepare-atomic-release** 1.0.2 → 1.0.3
-- **steps/workflow/prepare-binary-release** 1.0.0 → 1.0.1
-- **steps/workflow/prepare-chezmoi-release** 1.0.1 → 1.0.2
-- **steps/workflow/publish-atomic-release** 1.0.2 → 1.0.3
-- **steps/workflow/publish-binary-release** 1.0.0 → 1.0.1
-- **steps/workflow/publish-catalog-images** 1.0.2 → 1.0.3
-- **steps/workflow/publish-chezmoi-release** 1.0.1 → 1.0.2
-- **steps/workflow/read-binary-release** 1.0.0 → 1.0.1
-- **steps/workflow/read-pantavisor-components** 1.0.1 → 1.0.2
-- **steps/workflow/read-pantavisor-published** 1.0.1 → 1.0.2
-- **steps/workflow/read-pantavisor-release** 1.0.1 → 1.0.2
-- **steps/workflow/read-published-binary-release** 1.0.1 → 1.0.2
-- **steps/workflow/render-bluebuild** 1.0.2 → 1.0.3
-- **steps/workflow/start-test-registry** 1.0.1 → 1.0.2
-- **steps/workflow/summarize-security** 1.0.1 → 1.0.2
-- **steps/workflow/summarize-signatures** 1.0.2 → 1.0.3
-- **steps/workflow/test-artifact-source** 1.0.2 → 1.0.3
-- **steps/workflow/test-build-artifact** 1.1.0 → 1.1.1
-- **steps/workflow/test-candidate-runtime** 1.0.2 → 1.0.3
-- **steps/workflow/test-catalog-publication** 1.0.2 → 1.0.3
-- **steps/workflow/test-catalog-signatures** 1.0.2 → 1.0.3
-- **steps/workflow/test-index-result** 1.0.2 → 1.0.3
-- **steps/workflow/test-pantavisor-artifact** 1.0.1 → 1.0.2
-- **steps/workflow/test-pantavisor-platform** 1.0.1 → 1.0.2
-- **steps/workflow/test-pantavisor-rootfs** 1.0.1 → 1.0.2
-- **steps/workflow/test-reviewed-vulnerabilities** 1.0.2 → 1.0.3
-- **steps/workflow/test-rust** 1.0.1 → 1.0.2
-- **steps/workflow/test-rust-gtk** 1.0.1 → 1.0.2
-- **steps/workflow/test-step-outcomes** 1.0.2 → 1.0.3
+- **composites/atomic/iso** new → 1.0.0
+- **composites/atomic/maintenance** new → 1.0.0
+- **composites/atomic/os** new → 1.0.0
+- **steps/check/test-atomic-release** 1.0.3 → 1.0.4
+- **steps/git/prepare-atomic** new → 1.0.0
+- **steps/oci/promote-atomic** new → 1.0.0
+- **steps/oci/sign-rpm-ostree** new → 1.0.0
+- **steps/release/atomic** new → 1.0.0
+- **steps/release/evidence** 1.1.1 → 1.2.0
+- **steps/release/sign-checksums** 1.0.2 → 1.0.3
+- **steps/workflow/get-image-matrix** 1.2.1 → 1.2.2
+- **steps/workflow/new-publication-plan** 1.0.3 → 1.0.4
+- **steps/workflow/plan-atomic-delivery** new → 1.0.0
+- **steps/workflow/plan-atomic-release** 1.0.3 → 1.0.4
+- **steps/workflow/prepare-atomic-release** 1.0.3 → 1.0.4
+- **steps/workflow/publish-atomic-release** 1.0.3 → 1.0.4
+- **steps/workflow/test-artifact-source** 1.0.3 → 1.0.4
 
 ### Changes
+
+- qualify native Atomic archives (945d999)
+
+- bind installer media to the tested OS (57aa031)
+
+- verify changelog-only Atomic release identities (9a0abe3)
+
+- prepare Atomic refs on main (aac1f7e)
+
+- plan Atomic push work (1727840)
+
+- verify Atomic channel promotion (4a85549)
+
+- reconcile Atomic GitHub Releases (d041ae4)
+
+- sign legacy Atomic manifests (67aa729)
+
+- inventory Atomic tag qualifications (a9f512c)
+
+- attach verified evidence to Atomic releases (9b025cf)
+
+- stage Atomic delivery bundles behind publication checks (3c9a35a)
+
+- rescan both published platforms (2fea06f)
+
+- retain CycloneDX for tagged archives (0780893)
+
+- sync Atomic delivery with 1.19.1 (7200679)
+
+- add Atomic OS delivery and native qualification (#33) (3cf7767)
+
+- allow twenty concurrent publication jobs (f784e83)
+
+- reuse signed native pairs across preparation and tag runs (c2e4153)
+
+## 1.19.1
 
 - retire Agentic bootstrap templates (20976ce)
 

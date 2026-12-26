@@ -24,7 +24,7 @@ outputs:
     description: Whether to qualify the installer
 runs:
   using: docker
-  image: Containerfile
+  image: docker://ghcr.io/tdesaules/github-actions/workflow-plan-atomic-delivery@sha256:338eedadeea719ddcedef7269e4922c476a3923ad6065927fef6b9a82f9340c1
   env:
     BEFORE: ${{ inputs.before }}
     FORCED: ${{ inputs.forced }}

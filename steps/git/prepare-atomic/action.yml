@@ -11,6 +11,6 @@ outputs:
     description: Whether a version was prepared
 runs:
   using: docker
-  image: Containerfile
+  image: docker://ghcr.io/tdesaules/github-actions/git-prepare-atomic@sha256:046cb572a648f7ecea871213dafa44700f20331acf436ce117b7e2c65d679618
   env:
     APP_TOKEN: ${{ inputs.app-token }}

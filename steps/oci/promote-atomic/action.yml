@@ -12,7 +12,7 @@ inputs:
     required: true
 runs:
   using: docker
-  image: Containerfile
+  image: docker://ghcr.io/tdesaules/github-actions/oci-promote-atomic@sha256:0e40d3b726c7977cfd5743efce811d923d06bd5f2858dfbc2577855a1da52c75
   env:
     OS_INDEX: ${{ inputs.image }}
     INSTALLER: ${{ inputs.iso }}

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.0.4 - 2026-12-26
+
+- Updated shared build inputs
+
 ## 1.0.3 - 2026-12-25
 
 - Updated shared build inputs

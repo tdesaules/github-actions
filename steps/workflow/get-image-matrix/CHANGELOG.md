@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.2.2 - 2026-12-26
+
+- reuse signed native pairs across preparation and tag runs
+
 ## 1.2.1 - 2026-12-25
 
 - retry Fedora metadata refresh

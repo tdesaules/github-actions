@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.0.4 - 2026-12-26
+
+- reuse signed native pairs across preparation and tag runs
+
 ## 1.0.3 - 2026-12-25
 
 - Updated shared build inputs

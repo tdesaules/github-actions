@@ -12,7 +12,7 @@ inputs:
     required: true
 runs:
   using: docker
-  image: Containerfile
+  image: docker://ghcr.io/tdesaules/github-actions/oci-sign-rpm-ostree@sha256:a61277b74a165280b2a6dbde0f7f01f32938263359ed15a75cc8c11601ff9f6d
   env:
     OS_INDEX: ${{ inputs.image }}
     COSIGN_PRIVATE_KEY: ${{ inputs.key }}

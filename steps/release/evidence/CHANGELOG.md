@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.2.0 - 2026-12-26
+
+- inventory Atomic tag qualifications
+- reuse signed native pairs across preparation and tag runs
+
 ## 1.1.1 - 2026-12-25
 
 - Updated shared build inputs
