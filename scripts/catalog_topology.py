@@ -286,7 +286,8 @@ def qualification_callers(revision):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("phase", choices=["native", "controls", "callers", "atomic"])
+    parser.add_argument("phase", choices=["native", "controls", "callers", "atomic",
+                                          "qualification-controls", "qualification-callers"])
     phase = parser.parse_args().phase
     if phase == "native":
         for path, data in native_routes():
@@ -295,7 +296,11 @@ def main():
     if git("status", "--porcelain"):
         parser.error("start each activation phase at a clean committed revision")
     if phase == "qualification-controls":
-        revision = git("rev-parse", "HEAD")
+        # Permit a renderer-only repair after publication, never a different tool tree.
+        revision = git("rev-parse", "origin/main")
+        git("merge-base", "--is-ancestor", revision, "HEAD")
+        git("diff", "--exit-code", "--quiet", revision, "HEAD", "--", ".",
+            ":!scripts/catalog_topology.py", ":!scripts/test-catalog-topology.py")
         verify_controls(revision, QUALIFICATION)
         if "reused-products:" not in git("show", revision + ":steps/workflow/get-image-matrix/action.yml"):
             parser.error("publish qualification-aware controls first")
