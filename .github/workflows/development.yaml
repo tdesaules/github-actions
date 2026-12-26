@@ -22,8 +22,9 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: check
-      uses: tdesaules/github-actions/composites/catalog/check@44723529099d8e0dd6c6d063a2edeab14d7b01d7
+      uses: tdesaules/github-actions/composites/catalog/check@7993130bd72e9c957ad5557859534f52e920815a
       with:
+        enable-arm64: ${{ vars.ENABLE_ARM64 || 'true' }}
         mode: ${{ github.ref_type == 'tag' && 'release' || 'development' }}
       id: plan
     outputs:
