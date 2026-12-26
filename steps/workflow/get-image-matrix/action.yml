@@ -43,6 +43,8 @@ inputs:
 outputs:
   maintenance-tag:
     description: Reachable stable catalog tag for read-only maintenance verification
+  reused-products:
+    description: Delimited step IDs with restored signed native reports
   products:
     description: Job-scoped architecture matrices and portable composite sources
   publication:

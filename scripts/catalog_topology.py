@@ -201,6 +201,89 @@ def callers(revision):
     return changes
 
 
+QUALIFICATION = {"workflow/get-image-matrix", "workflow/new-publication-plan", "release/sign-checksums"}
+
+
+def qualification_controls(revision):
+    """Publish the tools first. The check and the two evidence consumers move together."""
+    root = ROOT / "composites/catalog"
+    changes = {}
+    check = read(root / "check/action.yml")
+    prepare = read(root / "release-prepare/action.yml")
+    release = read(root / "release/action.yml")
+    oci = read(root / "oci/action.yml")
+    upload = next(s["uses"] for s in check["runs"]["steps"] if s["uses"].startswith("actions/upload-artifact@"))
+    download = next(s["uses"] for s in prepare["runs"]["steps"] if s["uses"].startswith("actions/download-artifact@"))
+    rows = check["runs"]["steps"]
+    selector = next(s for s in rows if s.get("id") == "images")
+    selector["uses"] = f"{REPO}/steps/workflow/get-image-matrix@{revision}"
+    selector["env"].update(ENABLE_ARM64="${{ vars.ENABLE_ARM64 }}", REUSE_QUALIFICATION="true")
+    selector["with"]["token"] = "${{ inputs.mode != 'development' && github.token || '' }}"
+    check["outputs"]["reused"] = {"description": "Verified native pairs", "value": "${{ steps.images.outputs.reused-products }}"}
+    rows.insert(rows.index(selector) + 1, {
+        "name": "Transfer verified native reports", "if": "steps.images.outputs.reused-products != ''",
+        "uses": upload, "with": {"name": "restored-native", "path": ".build/reused", "overwrite": True,
+                               "include-hidden-files": True, "if-no-files-found": "error"}})
+    for bundle, dest in [(release, "reports"), (prepare, ".build/qualification")]:
+        bundle["inputs"]["reused"] = {"description": "Verified native pairs", "default": ""}
+        rows = bundle["runs"]["steps"]
+        rows.insert(1, {"name": "Recover verified pairs", "if": "inputs.reused != ''", "uses": download,
+                        "with": {"name": "restored-native", "path": dest}})
+    rows = prepare["runs"]["steps"]
+    aggregate = next(s for s in rows if "/new-publication-plan@" in s["uses"])
+    aggregate["uses"] = f"{REPO}/steps/workflow/new-publication-plan@{revision}"
+    aggregate["env"] = {"QUALIFICATION_MANIFEST": "true"}
+    rows.insert(rows.index(aggregate), {"name": "Collect new native reports", "uses": download,
+                                        "with": {"pattern": "evidence-*", "path": ".build/qualification"}})
+    offset = rows.index(aggregate) + 1
+    rows[offset:offset] = [
+        {"name": "Sign preparation manifest", "id": "proof", "continue-on-error": True,
+         "if": "hashFiles('.build/qualification/manifest.json') != ''",
+         "uses": f"{REPO}/steps/release/sign-checksums@{revision}"},
+        {"name": "Retain signed qualification", "if": "steps.proof.outcome == 'success'", "uses": upload,
+         "continue-on-error": True, "with": {"name": "qualification-${{ github.run_id }}-${{ github.run_attempt }}",
+                                             "path": ".build/qualification", "include-hidden-files": True,
+                                             "if-no-files-found": "error"}}]
+    native = next(s for s in oci["runs"]["steps"] if "/catalog-native@" in s["uses"])
+    native["uses"] = f"{REPO}/workflow/catalog-native@{revision}"
+    for name, bundle in [("check", check), ("oci", oci), ("release", release), ("release-prepare", prepare)]:
+        changes[root / name / "action.yml"] = yaml.safe_dump(bundle, sort_keys=False, width=10000)
+    return changes
+
+
+def qualification_callers(revision):
+    changes = {}
+    for name, final in [("development", "release"), ("release", "release-prepare")]:
+        path = WF / (name + ".yaml")
+        jobs = read(path)["jobs"]
+        text = path.read_text()
+        for job in ["check", "oci", final]:
+            text = repin(text, "composites/catalog/" + job, revision)
+        text = text.replace("  check:\n", "  check:\n    permissions:\n      contents: read\n      packages: read\n      actions: read\n", 1)
+        text = text.replace("    outputs:\n", "    outputs:\n      reused: ${{ steps.plan.outputs.reused }}\n", 1)
+        final_pin = f"{REPO}/composites/catalog/{final}@{revision}\n"
+        if final == "release-prepare":
+            text = text.replace(final_pin + "      with:\n", final_pin + "      with:\n        reused: ${{ needs.check.outputs.reused }}\n")
+            text = text.rstrip() + "\n      id-token: write\n"
+        else:
+            text = text.replace(final_pin, final_pin + "      with:\n        reused: ${{ needs.check.outputs.reused }}\n")
+        # A skipped job is acceptable only for its own exact, verified pair.
+        for gate in ["publish", final]:
+            old = jobs[gate]["if"]
+            checks = []
+            for key in jobs[gate]["needs"]:
+                passed = f"needs.{key}.result == 'success'"
+                if key.startswith("step-"):
+                    passed = f"({passed} || contains(needs.check.outputs.reused, '|{key}|'))"
+                checks.append(passed)
+            guard = old.replace("!contains(needs.*.result, 'skipped')", " && ".join(checks))
+            if guard == old or len(guard) > 21000:
+                raise ValueError(f"review {gate} dependency guard")
+            text = text.replace("    if: " + old + "\n", "    if: " + guard + "\n", 1)
+        changes[path] = text
+    return changes
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("phase", choices=["native", "controls", "callers", "atomic"])
@@ -211,7 +294,17 @@ def main():
         return
     if git("status", "--porcelain"):
         parser.error("start each activation phase at a clean committed revision")
-    if phase == "atomic":
+    if phase == "qualification-controls":
+        revision = git("rev-parse", "HEAD")
+        verify_controls(revision, QUALIFICATION)
+        if "reused-products:" not in git("show", revision + ":steps/workflow/get-image-matrix/action.yml"):
+            parser.error("publish qualification-aware controls first")
+        changes = qualification_controls(revision)
+    elif phase == "qualification-callers":
+        if "reused" not in read(ROOT / "composites/catalog/check/action.yml")["outputs"]:
+            parser.error("commit qualification controls first")
+        changes = qualification_callers(git("rev-parse", "HEAD"))
+    elif phase == "atomic":
         revision = git("rev-parse", "HEAD")
         changes, required = atomic_bundles(revision)
         verify_controls(revision, required)

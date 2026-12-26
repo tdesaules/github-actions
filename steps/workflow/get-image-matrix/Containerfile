@@ -9,6 +9,7 @@ WORKDIR /src
 COPY go.mod go.sum ./
 COPY shared/workflow/ ./shared/workflow/
 COPY shared/catalog/ ./shared/catalog/
+COPY steps/workflow/get-image-matrix/proof.go ./workflow/get-image-matrix/proof.go
 COPY steps/workflow/get-image-matrix/main.go ./workflow/get-image-matrix/main.go
 COPY steps/workflow/get-image-matrix/dependencies.go ./workflow/get-image-matrix/dependencies.go
 COPY steps/workflow/get-image-matrix/ignore.go ./workflow/get-image-matrix/ignore.go
@@ -19,7 +20,14 @@ RUN CGO_ENABLED=0 go build -mod=readonly -trimpath -ldflags='-s -w' -o /entrypoi
 COPY shared/collect-binaries.sh /collect-binaries.sh
 RUN sh /collect-binaries.sh /usr/bin/git
 
+FROM build AS verifier
+COPY shared/runtime/compile-tool.sh shared/runtime/compile-cosign.sh shared/runtime/
+RUN sh shared/runtime/compile-cosign.sh
+
 FROM scratch AS final
+COPY --from=verifier /tool /cosign
+COPY --from=verifier /tool-source/LICENSE /usr/share/licenses/cosign/LICENSE
+COPY --from=build /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem /etc/ssl/certs/ca-certificates.crt
 COPY LICENSE /usr/share/licenses/github-actions/LICENSE
 COPY --from=build /runtime/ /
 COPY --from=build /entrypoint /entrypoint
@@ -29,4 +37,4 @@ ENV PATH=/usr/bin HOME=/tmp
 USER 0:0
 WORKDIR /github/workspace
 ENTRYPOINT ["/entrypoint"]
-LABEL org.opencontainers.image.title="workflow-get-image-matrix" org.opencontainers.image.source="https://github.com/tdesaules/github-actions" org.opencontainers.image.licenses="GPL-3.0-only"
+LABEL org.opencontainers.image.title="workflow-get-image-matrix" org.opencontainers.image.source="https://github.com/tdesaules/github-actions" org.opencontainers.image.licenses="GPL-3.0-only AND Apache-2.0"

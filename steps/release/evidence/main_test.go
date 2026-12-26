@@ -108,3 +108,22 @@ func TestSingleReceiptAndReuse(t *testing.T) {
 		t.Fatal("accepted changed archive")
 	}
 }
+
+func TestRestoredNativeIdentity(t *testing.T) {
+	s := subject{Name: "check-a", Platform: "linux/amd64", Distribution: "distribution", Reference: "index", Digest: "child", Version: "1.2.3", dir: t.TempDir()}
+	if err := os.WriteFile(s.dir+"/runtime-tests.json", []byte(`[{"name":"native","passed":true}]`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	data, _ := json.Marshal(map[string]string{"source": strings.Repeat("a", 40), "run": "42", "attempt": "1", "index": "index", "digest": "child", "version": "1.2.3"})
+	if err := os.WriteFile(s.dir+"/qualification.json", data, 0600); err != nil {
+		t.Fatal(err)
+	}
+	raw := files{}
+	if err := s.tests(&suite{}, raw); err != nil || raw["check-a/amd64/qualification.json"] == "" {
+		t.Fatal(err, raw)
+	}
+	s.Digest = "different"
+	if err := s.tests(&suite{}, files{}); err == nil {
+		t.Fatal("wrong native digest accepted")
+	}
+}

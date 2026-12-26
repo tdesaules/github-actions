@@ -12,3 +12,7 @@ This fixed Go action publishes nothing. Its scratch image contains Git and
 Skopeo and reuses the published matrix executable for source selection.
 
 Published in `1.1.0`, the action is called directly by the release job.
+
+When `QUALIFICATION_MANIFEST=true`, a successful aggregate also records the
+verified native identities and report checksums in `.build/qualification/manifest.json`.
+Missing evidence disables later reuse; it cannot bypass publication checks.

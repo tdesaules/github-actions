@@ -129,7 +129,7 @@ runs:
       if-no-files-found: error
       include-hidden-files: true
   - name: Transfer native results for release evidence
-    if: inputs.mode == 'release'
+    if: inputs.mode == 'release' || inputs.mode == 'prepare'
     uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
     with:
       name: evidence-${{ fromJSON(inputs.row).image }}-${{ fromJSON(inputs.row).arch }}

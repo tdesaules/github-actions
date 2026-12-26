@@ -245,6 +245,16 @@ func (s subject) tests(t *suite, raw files) error {
 		}
 		t.Cases = append(t.Cases, testCase{Class: s.key(), Name: c.Name})
 	}
+	if s.Platform != "" && s.Distribution != "" {
+		origin := s.dir + "/qualification.json"
+		var q struct{ Source, Run, Attempt, Index, Digest, Version string }
+		if err := read(origin, &q); !os.IsNotExist(err) {
+			if err != nil || !shaRE.MatchString(q.Source) || q.Run == "" || q.Attempt == "" || q.Index != s.Reference || q.Digest != s.Digest || q.Version != s.Version {
+				return fmt.Errorf("mismatched restored native qualification: %s", s.key())
+			}
+			raw[s.key()+"/qualification.json"] = origin
+		}
+	}
 	raw[s.key()+"/runtime-tests.json"] = path
 	return nil
 }
