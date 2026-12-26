@@ -23,6 +23,9 @@ outputs:
   changed:
     description: changed
     value: ${{ steps.plan.outputs.release-changed }}
+  reused:
+    description: Verified native pairs
+    value: ${{ steps.images.outputs.reused-products }}
 runs:
   using: composite
   steps:
@@ -62,7 +65,7 @@ runs:
       if-no-files-found: error
   - name: Select independent image chains
     id: images
-    uses: tdesaules/github-actions/steps/workflow/get-image-matrix@824eca5c5fca1c5d43d8d74d59d42fbcdb19cdef
+    uses: tdesaules/github-actions/steps/workflow/get-image-matrix@821d7c2a627eb84259fff38121bdbd3daaa040fc
     with:
       files: ${{ steps.sources.outputs.files }}
       full: ${{ steps.sources.outputs.full }}
@@ -71,8 +74,20 @@ runs:
       ref: ${{ github.ref }}
       release-plan: ${{ inputs.mode == 'prepare' && '.build/publication/release-plan.json' || '' }}
       output: .build/ci/plan.json
+      token: ${{ inputs.mode != 'development' && github.token || '' }}
     env:
       EXPLICIT_COMPONENTS: 'true'
+      ENABLE_ARM64: ${{ vars.ENABLE_ARM64 }}
+      REUSE_QUALIFICATION: 'true'
+  - name: Transfer verified native reports
+    if: steps.images.outputs.reused-products != ''
+    uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+    with:
+      name: restored-native
+      path: .build/reused
+      overwrite: true
+      include-hidden-files: true
+      if-no-files-found: error
   - name: Retain execution plan and selection reasons
     uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
     with:
