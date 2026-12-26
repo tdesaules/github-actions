@@ -11,7 +11,7 @@ runs:
   using: composite
   steps:
   - name: Require main before creating credentials
-    uses: tdesaules/github-actions/steps/check/test-maintenance-event@CATALOG
+    uses: tdesaules/github-actions/steps/check/test-maintenance-event@821d7c2a627eb84259fff38121bdbd3daaa040fc
   - name: Fetch dispatch history and tags
     uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
     with:
@@ -29,6 +29,6 @@ runs:
       repositories: ${{ github.event.repository.name }}
       permission-contents: write
   - name: Prepare refs only for a version change
-    uses: tdesaules/github-actions/steps/git/prepare-atomic@CATALOG
+    uses: tdesaules/github-actions/steps/git/prepare-atomic@821d7c2a627eb84259fff38121bdbd3daaa040fc
     with:
       app-token: ${{ steps.bot.outputs.token }}

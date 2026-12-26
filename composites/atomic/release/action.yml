@@ -35,14 +35,14 @@ runs:
       name: security-os-arm64-${{ github.run_id }}-${{ github.run_attempt }}
       path: security/arm64
   - name: Assemble release evidence from the qualified subjects
-    uses: tdesaules/github-actions/steps/release/evidence@CATALOG
+    uses: tdesaules/github-actions/steps/release/evidence@821d7c2a627eb84259fff38121bdbd3daaa040fc
     env:
       ATOMIC_PUBLICATION: 'true'
   - name: Sign release checksums
     continue-on-error: true
-    uses: tdesaules/github-actions/steps/release/sign-checksums@CATALOG
+    uses: tdesaules/github-actions/steps/release/sign-checksums@821d7c2a627eb84259fff38121bdbd3daaa040fc
   - name: Recheck the published index and installer before writing release notes
     id: release
-    uses: tdesaules/github-actions/steps/release/atomic@CATALOG
+    uses: tdesaules/github-actions/steps/release/atomic@821d7c2a627eb84259fff38121bdbd3daaa040fc
     with:
       token: ${{ github.token }}

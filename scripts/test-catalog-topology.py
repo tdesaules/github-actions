@@ -97,21 +97,27 @@ def exercise():
                     assert f"needs.{key}.result == 'success'" in guard
                     assert (f"'|{key}|'" in guard) == key.startswith("step-")
             assert jobs[final]["permissions"]["id-token"] == "write"
-        # Rehearse the Atomic rollout in memory. Never bypass the publication
-        # check to write source-only dependencies into public composites.
-        if not Path("composites/atomic/check").exists():
-            pending, required = topology.atomic_bundles(revision)
-            assert {"git/prepare-atomic", "workflow/plan-atomic-delivery", "oci/promote-atomic",
-                    "oci/sign-rpm-ostree", "release/atomic", "release/evidence"} <= required
-            proposed = yaml.safe_load(pending[root / ".github/workflows/development.yaml"])["jobs"]
-            for name in ("check", "release-prepare", "publish", "release"):
-                key = "composite-atomic-" + name
-                assert key in proposed["publish"]["needs"] and key in proposed["release"]["needs"]
-                action = yaml.safe_load(pending[root / "composites/atomic" / name / "action.yml"])
-                for step in action["runs"]["steps"]:
-                    assert "run" not in step and step["name"]
-                    assert step["uses"].startswith("actions/") or step["uses"].endswith("@" + revision)
-            assert "composite-atomic-check" not in graph
+        # Every Atomic product must be qualified before either delivery job.
+        for name in ("check", "os", "iso", "maintenance", "release-prepare", "publish", "release"):
+            key = "composite-atomic-" + name
+            assert graph[key]["steps"][0]["with"]["directory"] == "composites/atomic/" + name
+            for gate in ("publish", "release"):
+                assert key in graph[gate]["needs"] and f"needs.{key}.result == 'success'" in graph[gate]["if"]
+            action = yaml.safe_load(Path(f"composites/atomic/{name}/action.yml").read_text())
+            for step in action["runs"]["steps"]:
+                assert "run" not in step and step["name"]
+                path, pin = step["uses"].split("@")
+                assert len(pin) == 40 and all(c in "0123456789abcdef" for c in pin)
+                if path.startswith("actions/"):
+                    continue
+                assert path.startswith("tdesaules/github-actions/steps/")
+                directory = path.removeprefix("tdesaules/github-actions/")
+                meta = yaml.safe_load(run("git", "show", f"{pin}:{directory}/action.yml"))
+                assert meta["runs"]["using"] == "docker" and "@sha256:" in meta["runs"]["image"]
+                inputs = meta.get("inputs", {})
+                supplied = set(step.get("with", {}))
+                required = {k for k, v in inputs.items() if v.get("required") and "default" not in v}
+                assert required <= supplied <= inputs.keys()
         rendered = topology.controls(revision)
         lint = yaml.safe_load(rendered[root / "composites/catalog/lint/action.yml"])
         for key, step in topology.LINTERS.items():
