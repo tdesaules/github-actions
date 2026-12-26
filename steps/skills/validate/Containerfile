@@ -1,11 +1,11 @@
 FROM docker.io/library/alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS build
-RUN apk add --no-cache go=1.26.12-r0
+RUN apk add --no-cache go=1.27.5-r0
 WORKDIR /src
 COPY steps/skills/validate/main.go ./
 RUN CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o /entrypoint main.go
 
 FROM docker.io/library/alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS python-deps
-RUN apk add --no-cache python3=3.12.16-r0 py3-pip=25.1.1-r2 py3-yaml=6.0.3-r0
+RUN apk add --no-cache python3=3.14.11-r0 py3-pip=26.2.1-r1 py3-yaml=6.0.4-r0
 USER 65532:65532
 RUN python3 -m pip install --no-cache-dir --no-deps --target /tmp/deps markdown-it-py==4.0.0 mdurl==0.1.2
 COPY steps/skills/validate/validate.py /tmp/check/
@@ -13,7 +13,7 @@ COPY steps/skills/validate/test_validate.py /tmp/check/
 RUN PYTHONPATH=/tmp/deps python3 -B -m unittest discover -s /tmp/check
 
 FROM docker.io/library/alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS final
-RUN apk add --no-cache busybox=1.37.0-r34 busybox-binsh=1.37.0-r34 ssl_client=1.37.0-r34 zlib=1.4-r0 libcrypto3=3.5.10-r0 libssl3=3.5.10-r0 python3=3.12.16-r0 py3-yaml=6.0.3-r0
+RUN apk add --no-cache busybox=1.38.0-r13 busybox-binsh=1.38.0-r13 ssl_client=1.38.0-r13 zlib=1.4-r0 libcrypto3=3.5.10-r0 libssl3=3.5.10-r0 python3=3.14.11-r0 py3-yaml=6.0.4-r0
 COPY --from=python-deps /tmp/deps/ /opt/
 ENV PYTHONPATH=/opt PYTHONDONTWRITEBYTECODE=1
 COPY steps/skills/validate/validate.py /opt/validate.py
