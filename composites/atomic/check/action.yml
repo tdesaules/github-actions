@@ -33,15 +33,15 @@ runs:
       persist-credentials: false
   - name: Validate the graph and plan the push
     id: plan
-    uses: tdesaules/github-actions/steps/workflow/plan-atomic-delivery@CATALOG
+    uses: tdesaules/github-actions/steps/workflow/plan-atomic-delivery@821d7c2a627eb84259fff38121bdbd3daaa040fc
     with:
       before: ${{ github.event.before }}
       forced: ${{ github.event.forced }}
   - name: Check text and symlink integrity
-    uses: tdesaules/github-actions/steps/check/source@CATALOG
+    uses: tdesaules/github-actions/steps/check/source@821d7c2a627eb84259fff38121bdbd3daaa040fc
   - name: Check local documentation links offline
     if: ${{ fromJSON(steps.plan.outputs.lint).markdownlint != null }}
-    uses: tdesaules/github-actions/steps/lint/lychee@CATALOG
+    uses: tdesaules/github-actions/steps/lint/lychee@821d7c2a627eb84259fff38121bdbd3daaa040fc
     with:
       files: ${{ toJSON(fromJSON(steps.plan.outputs.lint).markdownlint) }}
       config: lychee-offline.toml
