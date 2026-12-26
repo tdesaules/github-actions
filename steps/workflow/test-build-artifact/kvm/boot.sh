@@ -2,11 +2,6 @@
 set -euo pipefail
 
 [[ $(uname -m) == x86_64 && -c /dev/kvm && $EUID != 0 ]]
-if [[ ! -r /dev/kvm || ! -w /dev/kvm ]]; then
-    [[ ${RUNNER_ENVIRONMENT:-} == github-hosted ]]
-    sudo -n setfacl -m "u:$UID:rw" /dev/kvm
-fi
-[[ -r /dev/kvm && -w /dev/kvm ]]
 [[ $(podman info --format '{{.Host.Security.Rootless}}') == true ]]
 [[ $CANDIDATE_SUM =~ ^[0-9a-f]{64}$ && $FIXTURE_SUM =~ ^[0-9a-f]{64}$ ]]
 candidate=.build/candidate/image.oci.tar
@@ -22,7 +17,19 @@ case "$GITHUB_REPOSITORY" in
 esac
 mkdir qualified
 tmp=$(mktemp -d)
-trap 'if [[ -n ${cid:-} ]]; then podman rm -f "$cid" >/dev/null; fi; rm -rf "$tmp"' EXIT
+original_owner=
+restore_kvm() {
+    if [[ -n $original_owner ]]; then
+        sudo -n chown --from="$UID" "$original_owner" /dev/kvm
+        original_owner=
+    fi
+}
+cleanup() {
+    restore_kvm
+    if [[ -n ${cid:-} ]]; then podman rm -f "$cid" >/dev/null; fi
+    rm -rf "$tmp"
+}
+trap cleanup EXIT
 
 # Address loaded images by the config digest from the single native manifest.
 # A stale tag in the runner store must never select the test subject.
@@ -63,11 +70,23 @@ mkdir "$GUEST_DIR"
 tar --zstd -xf "$tmp/$file" --no-same-owner -C "$GUEST_DIR" \
     manifest.json initramfs.cpio.lz4 krun-empty-initrd krun-kernel rootfs.ext4 vmlinuz-virt
 for member in "$GUEST_DIR"/*; do [[ -f $member && ! -L $member ]]; done
+
+# Like Gondolin's upstream hosted tests, use device ownership: a named
+# user ACL can disappear between VM starts. Never modify a local device.
+if [[ ${GITHUB_ACTIONS:-} == true && ${RUNNER_ENVIRONMENT:-} == github-hosted ]]; then
+    original_owner=$(stat -c %u /dev/kvm)
+    sudo -n chown "$UID" /dev/kvm
+fi
+# Pi runs as 1000 even when the runner account uses a different UID.
+export PODMAN_USERNS=keep-id:uid=1000,gid=1000
+podman run --rm --pull=never --network=none --device=/dev/kvm --cap-drop=ALL \
+    --security-opt=no-new-privileges "$PI_IMAGE" sh -ec 'test "$(id -u)" = 1000; : <>/dev/kvm'
 timeout 3m bash "$runtime/test.sh"
 if [[ $guest == . ]]; then
     timeout 6m bash test.sh
 fi
 timeout 6m bash "$runtime/tests/mission.sh"
+restore_kvm
 check_archives
 subject=$CANDIDATE_SUM
 source=oci-archive:.build/candidate/image.oci.tar
