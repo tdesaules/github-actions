@@ -32,8 +32,17 @@ func sign() error {
 	if err = cmd.Run(); err != nil {
 		return err
 	}
+	return publishBundle(tmp, bundle)
+}
+
+func publishBundle(tmp, bundle string) error {
+	// Cosign writes as the container user; the runner uploads the public bundle.
+	if err := os.Chmod(tmp, 0644); err != nil {
+		return err
+	}
 	return os.Rename(tmp, bundle)
 }
+
 func main() {
 	if len(os.Args) == 2 && os.Args[1] == "--tool-version" {
 		cmd := exec.Command("/cosign", "version")

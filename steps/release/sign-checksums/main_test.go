@@ -1,6 +1,30 @@
 package main
 
-import "testing"
+import (
+	"os"
+	"testing"
+)
+
+func TestBundleReadableByArtifactUploader(t *testing.T) {
+	dir := t.TempDir()
+	tmp, bundle := dir+"/manifest.json.tmp", dir+"/manifest.json.sigstore.json"
+	if err := os.WriteFile(tmp, []byte("signed bundle"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := publishBundle(tmp, bundle); err != nil {
+		t.Fatal(err)
+	}
+	info, err := os.Stat(bundle)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if info.Mode().Perm() != 0644 {
+		t.Fatalf("public bundle mode: %v", info.Mode())
+	}
+	if data, err := os.ReadFile(bundle); err != nil || string(data) != "signed bundle" {
+		t.Fatalf("bundle content changed: %v", err)
+	}
+}
 
 func TestNoSigningOutsideTag(t *testing.T) {
 	t.Setenv("GITHUB_EVENT_NAME", "push")
