@@ -219,6 +219,11 @@ func (p proofManifest) restore(files map[string]*zip.File, root string, c catalo
 					}
 				}
 			}
+			// Only verified reports cross from the Docker action to the runner.
+			// Keep the downloaded archive and verification inputs private.
+			if err := os.Chmod(path, 0644); err != nil {
+				return err
+			}
 		}
 		if _, ok := p.SHA256[sub+"/qualification.json"]; !ok {
 			if err := catalog.Write(dir+"/qualification.json", map[string]string{"source": p.Publication.Revision, "run": p.Publication.RunID, "attempt": p.Attempt, "digest": im.Platforms[arch], "index": im.Reference, "version": c.Version}); err != nil {

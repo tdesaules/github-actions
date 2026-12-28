@@ -80,6 +80,11 @@ func TestQualificationPair(t *testing.T) {
 					data += " "
 				}
 				put(key, data)
+				if arch == "arm64" {
+					key = "evidence-check-a-arm64/qualification.json"
+					p.SHA256[key] = fmt.Sprintf("%x", sha256.Sum256([]byte("{}")))
+					put(key, "{}")
+				}
 			}
 			b, err := json.Marshal(p)
 			if err != nil {
@@ -130,8 +135,15 @@ func TestQualificationPair(t *testing.T) {
 			}
 			if err == nil {
 				for _, arch := range []string{"amd64", "arm64"} {
-					if _, err = os.Stat(root + "/evidence-check-a-" + arch + "/qualification.json"); err != nil {
-						t.Fatal(err)
+					for _, name := range []string{"runtime-tests.json", "qualification.json"} {
+						path := root + "/evidence-check-a-" + arch + "/" + name
+						info, err := os.Stat(path)
+						if err != nil {
+							t.Fatal(err)
+						}
+						if info.Mode().Perm() != 0644 {
+							t.Fatalf("%s: wrong upload permissions %v", path, info.Mode())
+						}
 					}
 				}
 			}
