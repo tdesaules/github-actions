@@ -1,40 +1,21 @@
 # Changelog
 
-## 1.21.0
+## 1.21.1
 
 ### Components
 
-- **composites/agentic/build** 1.2.0 → 1.2.1
-- **composites/atomic/check** new → 1.0.0
-- **composites/atomic/publish** new → 1.0.0
-- **composites/atomic/release** new → 1.0.0
-- **composites/atomic/release-prepare** new → 1.0.0
-- **composites/catalog/check** 1.0.3 → 1.1.0
-- **composites/catalog/oci** 1.1.0 → 1.2.0
-- **composites/catalog/release** 1.0.0 → 1.1.0
-- **composites/catalog/release-prepare** 1.0.0 → 1.1.0
-- **steps/check/commit-messages** 1.1.0 → 1.1.1
-- **steps/check/source** 1.0.1 → 1.0.2
-- **steps/check/workflow-components** 1.1.1 → 1.1.2
-- **steps/git/prepare-agentic** 1.0.1 → 1.0.2
-- **steps/git/push-release** 1.0.1 → 1.0.2
-- **steps/lint/json** 1.0.1 → 1.0.2
-- **steps/lint/python** 1.0.1 → 1.0.2
-- **steps/maintenance/check-links** 1.0.1 → 1.0.2
-- **steps/release/evidence** 1.2.0 → 1.2.1
-- **steps/skills/inventory** 1.0.2 → 1.0.3
-- **steps/skills/package** 1.0.1 → 1.0.2
-- **steps/skills/plan** 1.0.1 → 1.0.2
-- **steps/skills/prepare** 1.0.1 → 1.0.2
-- **steps/skills/release** 1.0.2 → 1.0.3
-- **steps/skills/test-package** 1.0.1 → 1.0.2
-- **steps/skills/validate** 1.0.1 → 1.0.2
-- **steps/workflow/build-atomic-image** 1.0.2 → 1.0.3
-- **steps/workflow/build-atomic-iso** 1.0.3 → 1.0.4
-- **steps/workflow/new-release-plan** 1.0.3 → 1.0.4
-- **steps/workflow/test-build-artifact** 1.1.1 → 1.1.2
+- **steps/release/sign-checksums** 1.0.3 → 1.0.4
+- **steps/workflow/get-image-matrix** 1.2.2 → 1.2.3
+- **steps/workflow/new-publication-plan** 1.0.4 → 1.0.5
+- **steps/workflow/test-artifact-source** 1.0.4 → 1.0.5
 
 ### Changes
+
+- make completed Cosign bundles readable by the runner (18d1337)
+
+- allow the runner to upload restored reports (1d687ee)
+
+## 1.21.0
 
 - expose both qualification activation phases (87543e8)
 

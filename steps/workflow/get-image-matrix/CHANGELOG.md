@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.2.3 - 2026-12-28
+
+- allow the runner to upload restored reports
+
 ## 1.2.2 - 2026-12-26
 
 - reuse signed native pairs across preparation and tag runs

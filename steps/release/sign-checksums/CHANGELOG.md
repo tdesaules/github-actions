@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.0.4 - 2026-12-28
+
+- make completed Cosign bundles readable by the runner
+
 ## 1.0.3 - 2026-12-26
 
 - reuse signed native pairs across preparation and tag runs
