@@ -18,7 +18,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: check
-      uses: tdesaules/github-actions/composites/catalog/check@7993130bd72e9c957ad5557859534f52e920815a
+      uses: tdesaules/github-actions/composites/catalog/check@b1fe00aff97b085e9fe23c9eb3a4425a31db127b
       with:
         mode: prepare
       id: plan
@@ -3733,7 +3733,7 @@ jobs:
     timeout-minutes: 90
     steps:
     - name: release-prepare
-      uses: tdesaules/github-actions/composites/catalog/release-prepare@44723529099d8e0dd6c6d063a2edeab14d7b01d7
+      uses: tdesaules/github-actions/composites/catalog/release-prepare@b1fe00aff97b085e9fe23c9eb3a4425a31db127b
       with:
         reused: ${{ needs.check.outputs.reused }}
         app-id: ${{ vars.BOT_APP_ID }}
