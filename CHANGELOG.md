@@ -1,15 +1,29 @@
 # Changelog
 
-## 1.21.1
+## 1.21.2
 
 ### Components
 
-- **steps/release/sign-checksums** 1.0.3 → 1.0.4
-- **steps/workflow/get-image-matrix** 1.2.2 → 1.2.3
-- **steps/workflow/new-publication-plan** 1.0.4 → 1.0.5
-- **steps/workflow/test-artifact-source** 1.0.4 → 1.0.5
+- **composites/catalog/check** 1.1.0 → 1.1.1
+- **composites/catalog/release-prepare** 1.1.0 → 1.1.1
+- **steps/lint/hadolint** 1.0.2 → 1.0.3
+- **steps/lint/shellcheck** 1.0.2 → 1.0.3
 
 ### Changes
+
+- pin the 1.21.1 qualification planner (077c2ed)
+
+- pin the 1.21.1 bundle signer (b1fe00a)
+
+- activate runner-readable qualification evidence (5c1e930)
+
+- scope Renovate linter updates to their image owners (1abd84c)
+
+- update Hadolint to 2.18.0 (c510eda)
+
+- update ShellCheck to 0.12.0 (b0f342c)
+
+## 1.21.1
 
 - make completed Cosign bundles readable by the runner (18d1337)
 

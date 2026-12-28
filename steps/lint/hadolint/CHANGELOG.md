@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.0.3 - 2026-12-28
+
+- update Hadolint to 2.18.0
+
 ## 1.0.2 - 2026-12-25
 
 - Updated shared build inputs
