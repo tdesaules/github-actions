@@ -24,6 +24,18 @@
       "postUpdateOptions": ["gomodTidy"]
     },
     {
+      "description": "Hadolint is imported only by its linter",
+      "matchPackageNames": ["docker.io/hadolint/hadolint", "hadolint/hadolint"],
+      "matchFileNames": ["steps/lint/hadolint/Containerfile"],
+      "semanticCommitScope": "step-lint-hadolint"
+    },
+    {
+      "description": "ShellCheck is imported only by its linter",
+      "matchPackageNames": ["docker.io/koalaman/shellcheck", "koalaman/shellcheck"],
+      "matchFileNames": ["steps/lint/shellcheck/Containerfile"],
+      "semanticCommitScope": "step-lint-shellcheck"
+    },
+    {
       "description": "BlueBuild is imported only by the renderer",
       "matchPackageNames": ["ghcr.io/blue-build/cli"],
       "matchFileNames": ["steps/workflow/render-bluebuild/Containerfile"],
