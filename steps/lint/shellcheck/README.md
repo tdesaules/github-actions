@@ -1,6 +1,6 @@
 # Test shell
 
-Action Docker native avec son exécutable Go et ShellCheck 0.11.0 dans une image
+Action Docker native avec son exécutable Go et ShellCheck 0.12.0 dans une image
 `scratch` spécialisée. [Interface](action.yml).
 
 ```yaml
