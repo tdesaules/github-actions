@@ -6,7 +6,7 @@ COPY steps/lint/hadolint/main.go ./lint/hadolint/main.go
 RUN CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o /entrypoint ./lint/hadolint
 RUN mkdir -p /runtime/tmp && chmod 1777 /runtime/tmp
 
-FROM docker.io/hadolint/hadolint:v2.14.0@sha256:27086352fd5e1907ea2b934eb1023f217c5ae087992eb59fde121dce9c9ff21e AS tool
+FROM docker.io/hadolint/hadolint:v2.18.0@sha256:e4093683fae651e75680fc691340cc9c1b800f207c9f7a87e60d25658bd8ae57 AS tool
 FROM scratch AS final
 COPY LICENSE /usr/share/licenses/github-actions/LICENSE
 COPY --from=build /entrypoint /entrypoint

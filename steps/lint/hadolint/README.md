@@ -1,6 +1,6 @@
 # Test Containerfile
 
-Action Docker native avec son exécutable Go et Hadolint 2.14.0 dans une image
+Action Docker native avec son exécutable Go et Hadolint 2.18.0 dans une image
 `scratch` spécialisée. [Interface](action.yml).
 
 ```yaml
