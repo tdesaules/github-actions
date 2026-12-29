@@ -16,6 +16,40 @@ func TestAtomicMediaUsesInstallerSubject(t *testing.T) {
 	}
 }
 
+func TestTeamSuiteBinding(t *testing.T) {
+	t.Chdir(t.TempDir())
+	s := subject{Name: "pi-team", Source: strings.Repeat("a", 40), dir: "team-qualification"}
+	if err := os.Mkdir(s.dir, 0755); err != nil {
+		t.Fatal(err)
+	}
+	rows := []object{
+		{"name": "python3 -B tests/run.py", "passed": true, "source": s.Source},
+		{"name": "python3 -B -m unittest discover -s tests/integration -v", "passed": true, "source": s.Source},
+	}
+	check := func(want bool) {
+		t.Helper()
+		body, err := json.Marshal(rows)
+		if err != nil || os.WriteFile(s.dir+"/repository-tests.json", body, 0644) != nil {
+			t.Fatal("cannot create fixture")
+		}
+		var report suite
+		raw := files{}
+		err = s.tests(&report, raw)
+		if (err == nil) != want || (want && (len(report.Cases) != 2 || len(raw) != 1)) {
+			t.Fatal(err, report, raw)
+		}
+	}
+	check(true)
+	rows[1]["source"] = strings.Repeat("b", 40)
+	check(false)
+	rows[1]["source"], rows[0]["passed"] = s.Source, false
+	check(false)
+	rows[0]["passed"], rows[1]["name"] = true, rows[0]["name"]
+	check(false)
+	rows = rows[:1]
+	check(false)
+}
+
 func TestCatalogEvidence(t *testing.T) {
 	t.Chdir(t.TempDir())
 	for _, arch := range []string{"amd64", "arm64"} {
