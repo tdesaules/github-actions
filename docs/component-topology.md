@@ -1,5 +1,26 @@
 # Catalog activation
 
+## Portable source repositories
+
+After publishing the four source-aware step images, run
+`uv run scripts/catalog_topology.py source-controls` once at the clean
+catalog tag. It verifies the native index digests before materializing
+`composites/check`, `composites/release-prepare` and `composites/release`
+with literal pins. Commit the three products separately, then the explicit
+component jobs and both publication guards in `development.yaml`. Qualify
+these changes before activating a consumer. Keep the existing Agentic
+image, atomic, skills and catalog publication paths intact.
+
+The source consumer passes a `component` job ID and a `scope` to `check`.
+Use `lint` with the selected lists, `qualify-source` with the portable
+repository and integration suites, and `release` with the same component
+and exact test artifact ID. Only a verified annotated tag can publish
+source evidence. `release-prepare` uses the caller's repository installation
+for an atomic main changelog commit and tag. There is no OCI publish job
+for source repositories. Use `maintenance` on its own schedule.
+
+## Existing catalog controls
+
 The three entry workflows are maintained directly. `templates/catalog/` keeps
 only the catalog, image and maintenance graphs still consumed by compatibility
 checks and the qualification baseline. The former branch and release wrappers

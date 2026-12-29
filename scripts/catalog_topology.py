@@ -241,9 +241,95 @@ def qualification_callers(revision):
     return changes
 
 
+SOURCE_STEPS = {
+    "check/commit-messages", "check/workflow-components", "check/source",
+    "check/test-maintenance-event", "workflow/get-changed-files", "lint/lychee",
+    "workflow/new-release-plan", "git/prepare-agentic", "release/evidence",
+    "release/sign-checksums", "workflow/new-github-release",
+}
+
+
+def source_controls(revision):
+    """Materialize literal, source-only interfaces after publishing the Docker steps."""
+    root = ROOT / "composites"
+    component = "${{ inputs.component }}"
+    component_input = {"description": "Portable component job ID", "required": True}
+    changes = {}
+    dependencies = set()
+    for job in ("check", "release-prepare", "release"):
+        # Reuse the reviewed infrastructure pins, never the agentic image graph.
+        data = read(root / "agentic" / job / "action.yml")
+        steps = data["runs"]["steps"]
+        if job == "check":
+            data["name"] = "Check portable source"
+            data["description"] = "Validate source identity and plan qualification"
+            data["inputs"] = {"component": component_input,
+                              "scope": {"description": "Product commit scope", "required": True}}
+            data["outputs"]["build"]["description"] = "Whether to qualify the source"
+            data["outputs"]["lint"] = {"description": "Selected nonempty lint lists",
+                                       "value": "${{ steps.graph.outputs.lint }}"}
+            by_id = {s["id"]: s for s in steps if "id" in s}
+            by_id["commits"]["env"] = {"SOURCE_COMPONENT": component, "SOURCE_SCOPE": "${{ inputs.scope }}"}
+            graph = by_id["graph"]
+            del graph["env"]["AGENTIC_PRODUCT"]
+            graph["env"].update(SOURCE_COMPONENT=component, PUSH_CHECKS="${{ steps.lint.outputs.checks }}")
+            steps.remove(graph)
+            steps.append(graph)
+            steps.append(call("Check documentation links offline", f"{REPO}/steps/lint/lychee@{revision}",
+                              {"files": "${{ steps.lint.outputs.lychee-files }}", "config": "lychee.toml"},
+                              **{"if": "${{ steps.lint.outputs.lychee-changed == 'true' }}"}))
+        elif job == "release-prepare":
+            data["name"] = "Prepare a source release"
+            data["inputs"]["app-id"]["description"] = "Repository release App ID"
+            writer = next(s for s in steps if "/steps/git/prepare-agentic@" in s["uses"])
+            writer["env"] = {"SOURCE_REPOSITORY": "${{ github.repository }}"}
+        else:
+            data["name"] = "Reconcile a source release"
+            data["description"] = "Validate the annotated tag and publish qualified source evidence"
+            data["inputs"] = {"component": component_input, "artifact-id": data["inputs"]["artifact-id"],
+                              "token": {"description": "Repository contents writer", "required": True}}
+            steps[:] = [s for s in steps if s.get("id") != "registry"]
+            for step in steps:
+                if "/steps/check/commit-messages@" in step["uses"] or "/steps/release/evidence@" in step["uses"]:
+                    step["env"] = {"SOURCE_COMPONENT": component}
+                if "artifact-ids" in step.get("with", {}):
+                    step["with"]["path"] = "source-qualification"
+        for step in steps:
+            if step["uses"].startswith(REPO + "/steps/"):
+                name = step["uses"].split("/steps/")[1].split("@")[0]
+                dependencies.add(name)
+                step["uses"] = f"{REPO}/steps/{name}@{revision}"
+        dest = root / job
+        if dest.exists():
+            raise ValueError(f"{dest} already exists; update its pins directly")
+        changes[dest / "action.yml"] = yaml.safe_dump(data, sort_keys=False, width=10000)
+        changes[dest / "CHANGELOG.md"] = "# Changelog\n\n## Unreleased\n"
+        changes[dest / "cliff.toml"] = (root / "qualify-source/cliff.toml").read_text()
+        changes[dest / "README.md"] = f"# {data['name']}\n\n{data['description']}. See [contract](action.yml).\n"
+    if dependencies != SOURCE_STEPS:
+        raise ValueError("unexpected source action dependencies")
+    # Register three real products, including both publication result guards.
+    path = WF / "development.yaml"
+    text = path.read_text()
+    start = text.index("  composite-qualify-source:\n")
+    match = re.search(r"^  [a-z][\w-]*:\n", text[start + 3:], re.M)
+    if not match:
+        raise ValueError("missing following job")
+    job = text[start:start + 3 + match.start()]
+    need = "    - composite-qualify-source\n"
+    gate = "needs.composite-qualify-source.result == 'success'"
+    for name in ("check", "release-prepare", "release"):
+        for part in (job, need, gate):
+            if text.count(part) != (1 if part == job else 2):
+                raise ValueError("unexpected composite inventory or tag gate")
+            text = text.replace(part, part + (" && " if part == gate else "") + part.replace("qualify-source", name))
+    changes[path] = text
+    return changes
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("phase", choices=["native", "controls", "callers",
+    parser.add_argument("phase", choices=["native", "controls", "callers", "source-controls",
                                           "qualification-controls", "qualification-callers"])
     phase = parser.parse_args().phase
     if phase == "native":
@@ -252,7 +338,13 @@ def main():
         return
     if git("status", "--porcelain"):
         parser.error("start each activation phase at a clean committed revision")
-    if phase == "qualification-controls":
+    if phase == "source-controls":
+        revision = git("rev-parse", "HEAD")
+        if "SOURCE_COMPONENT" not in git("show", revision + ":steps/release/evidence/main.go"):
+            parser.error("publish portable source support first")
+        verify_controls(revision, SOURCE_STEPS)
+        changes = source_controls(revision)
+    elif phase == "qualification-controls":
         # Permit a renderer-only repair after publication, never a different tool tree.
         revision = git("rev-parse", "origin/main")
         git("merge-base", "--is-ancestor", revision, "HEAD")

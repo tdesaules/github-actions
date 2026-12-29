@@ -5,6 +5,21 @@ import (
 	"testing"
 )
 
+func TestAllowedProjects(t *testing.T) {
+	for _, repo := range []string{"agentic-runtime", "gondolin-image"} {
+		if !supported("tdesaules-agentic/"+repo) || supported("another/"+repo) {
+			t.Fatal(repo)
+		}
+	}
+	if supported("example/project") {
+		t.Fatal("unexpected project")
+	}
+	t.Setenv("SOURCE_REPOSITORY", "example/project")
+	if !supported("example/project") || supported("example/other") || supported("tdesaules-agentic/agentic-runtime") {
+		t.Fatal("source preparation escaped its caller")
+	}
+}
+
 func TestAtomicPreparation(t *testing.T) {
 	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)
 	dir, remote := t.TempDir(), t.TempDir()

@@ -7,6 +7,8 @@ Fetch full history and tags before running the action.
 
 Set `AGENTIC_PRODUCT` to `agentic-runtime` or `gondolin-image` for the
 corresponding repository. Product changes use `runtime` or `guest`.
+For portable sources use `SOURCE_COMPONENT` and `SOURCE_SCOPE` instead.
+Markdown outside the documentation set is shipped product content.
 For tag pushes the target must be an annotated changelog-only commit on
 main with the preparation parent recorded in the annotation.
 

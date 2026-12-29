@@ -13,6 +13,12 @@ For a single agentic product, provide `AGENTIC_REFERENCE` from the last
 authenticated registry verification and `QUALIFIED_DIGEST` from the KVM
 job. Download its payload and reports under `delivery/` and `security/`.
 
+For `SOURCE_COMPONENT`, download the tag job's exact artifact ID
+under `source-qualification/`. Both portable test suites must match the tagged
+source in `repository-tests.json`. The portable subject digest identifies
+the NUL-delimited `git ls-tree -rz --full-tree` manifest. The source archive
+is GitHub's automatic tag download; its compressed checksum is separate.
+
 For Atomic delivery, set `ATOMIC_PUBLICATION=true` and download the promotion
 receipt as `.build/atomic-publication.json`. The index, native manifest digests,
 installer digest and qualification receipts must match the current tag run.

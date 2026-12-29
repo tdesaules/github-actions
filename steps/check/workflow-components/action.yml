@@ -1,6 +1,8 @@
 name: check-workflow-components
 description: Match explicit jobs to the checkout inventory
 outputs:
+  lint:
+    description: Nonempty linter inputs for a source-only component
   build:
     description: Whether the agentic product needs native qualification
 runs:

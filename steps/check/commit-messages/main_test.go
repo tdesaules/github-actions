@@ -58,6 +58,17 @@ func TestAgenticOwnership(t *testing.T) {
 	}
 }
 
+func TestSourceOwnership(t *testing.T) {
+	for _, owner := range []string{"team", "templates"} {
+		if productScope(owner, owner, []string{"definitions/one.md", "install.sh"}, true) != nil ||
+			productScope(owner, "docs", []string{"definitions/one.md"}, true) == nil ||
+			productScope(owner, "tests", []string{"tests/unit.py", "ACCEPTANCE.md"}, true) != nil ||
+			productScope(owner, "docs", []string{"README.md", "docs/guide.md"}, true) != nil {
+			t.Fatal("wrong source scope", owner)
+		}
+	}
+}
+
 func TestRewrittenBranchRange(t *testing.T) {
 	t.Chdir(t.TempDir())
 	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)

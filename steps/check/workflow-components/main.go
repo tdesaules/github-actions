@@ -27,6 +27,14 @@ func validate(data []byte, names []string) error {
 		return e
 	}
 	expected := map[string]bool{"check": true, "lint": true, "release": true, "publish": true}
+	product := os.Getenv("AGENTIC_PRODUCT")
+	source := os.Getenv("SOURCE_COMPONENT")
+	if source != "" {
+		if product != "" || !slices.Equal(names, []string{source}) {
+			return fmt.Errorf("expected a single source component")
+		}
+		delete(expected, "publish") // GitHub provides source archives for the verified tag.
+	}
 	for _, n := range names {
 		if expected[n] || !regexp.MustCompile(`^[a-z][a-z0-9-]*$`).MatchString(n) {
 			return fmt.Errorf("reserved job %s", n)
@@ -43,11 +51,35 @@ func validate(data []byte, names []string) error {
 			return fmt.Errorf("missing job: %s", n)
 		}
 	}
-	if product := os.Getenv("AGENTIC_PRODUCT"); product != "" {
+	if source != "" {
+		for id, deps := range map[string][]string{
+			"check": {}, "lint": {"check"}, source: {"check", "lint"}, "release": {"check", "lint", source},
+		} {
+			j := w.Jobs[id]
+			bundle := id
+			if id == source {
+				bundle = "qualify-source"
+			}
+			if !strings.HasPrefix(j.Steps[0].Uses, "tdesaules/github-actions/composites/"+bundle+"@") ||
+				!slices.Equal(j.Needs, deps) {
+				return fmt.Errorf("incorrect source job %s", id)
+			}
+		}
+		call := w.Jobs["release"].Steps[0].With
+		if w.Jobs["check"].Steps[0].With["component"] != source ||
+			w.Jobs[source].If != "${{ needs.check.outputs.build == 'true' }}" ||
+			call["artifact-id"] != "${{ needs['"+source+"'].outputs.artifact-id }}" ||
+			call["component"] != source {
+			return fmt.Errorf("incorrect source selection or receipt binding")
+		}
+		return deliveryGate("release", source, w.Jobs["release"].If)
+	}
+	if product != "" {
 		if len(names) != 1 || names[0] != product {
 			return fmt.Errorf("expected a single agentic component")
 		}
-		for id, bundle := range map[string]string{"check": "check", "lint": "lint", product: "build", "publish": "publish", "release": "release"} {
+		bundles := map[string]string{"check": "check", "lint": "lint", product: "build", "publish": "publish", "release": "release"}
+		for id, bundle := range bundles {
 			j := w.Jobs[id]
 			if !strings.Contains(j.Steps[0].Uses, "/composites/agentic/"+bundle+"@") {
 				return fmt.Errorf("incorrect %s bundle", id)
@@ -97,7 +129,7 @@ func deliveryGate(id, product, condition string) error {
 		"needs.lint.result == 'success'", "needs.check.outputs.build == 'true'",
 		"needs['" + product + "'].result == 'success'",
 	}
-	if id == "release" {
+	if id == "release" && os.Getenv("SOURCE_COMPONENT") == "" {
 		required = append(required, "needs.publish.result == 'success'")
 	}
 	expr := strings.TrimSpace(condition)
@@ -120,6 +152,11 @@ func deliveryGate(id, product, condition string) error {
 }
 func selectsBuild(paths []string) bool {
 	for _, p := range paths {
+		if os.Getenv("SOURCE_COMPONENT") != "" && strings.HasSuffix(p, ".md") &&
+			p != "README.md" && p != "CHANGELOG.md" && p != "ACCEPTANCE.md" && p != "AGENTS.md" &&
+			!strings.HasPrefix(p, "docs/") {
+			return true
+		}
 		if strings.HasSuffix(p, ".md") || p == "lychee.toml" || p == "cliff.toml" || p == "renovate.json" || p == ".gitignore" ||
 			p == ".github/workflows/maintenance.yaml" || p == ".github/workflows/release.yaml" {
 			continue
@@ -127,6 +164,23 @@ func selectsBuild(paths []string) bool {
 		return true
 	}
 	return false
+}
+
+func sourceLint(raw string) ([]byte, error) {
+	var checks map[string][]string
+	if err := json.Unmarshal([]byte(raw), &checks); err != nil || checks == nil {
+		return nil, fmt.Errorf("invalid source lint lists")
+	}
+	for key, paths := range checks {
+		if len(paths) == 0 {
+			delete(checks, key)
+		}
+	}
+	if paths := checks["ruff"]; len(paths) > 0 {
+		checks["python"] = paths
+		delete(checks, "ruff")
+	}
+	return json.Marshal(checks)
 }
 
 func main() {
@@ -138,8 +192,11 @@ func main() {
 	if e != nil {
 		log.Fatal(e)
 	}
-	if product := os.Getenv("AGENTIC_PRODUCT"); product != "" {
-		if (product != "agentic-runtime" && product != "gondolin-image") || os.Getenv("GITHUB_REPOSITORY") != "tdesaules-agentic/"+product {
+	product, source := os.Getenv("AGENTIC_PRODUCT"), os.Getenv("SOURCE_COMPONENT")
+	if product != "" || source != "" {
+		if source != "" {
+			product = source
+		} else if (product != "agentic-runtime" && product != "gondolin-image") || os.Getenv("GITHUB_REPOSITORY") != "tdesaules-agentic/"+product {
 			log.Fatal("unknown product")
 		}
 		if err := validate(data, []string{product}); err != nil {
@@ -154,7 +211,17 @@ func main() {
 		if err != nil {
 			log.Fatal(err)
 		}
-		if _, err = fmt.Fprintf(f, "build=%t\n", full == "true" || selectsBuild(paths)); err != nil {
+		sourceFull := source != "" && (os.Getenv("GITHUB_REF") == "refs/heads/main" || os.Getenv("GITHUB_REF_TYPE") == "tag")
+		if source != "" {
+			lint, err := sourceLint(os.Getenv("PUSH_CHECKS"))
+			if err != nil {
+				log.Fatal(err)
+			}
+			if _, err := fmt.Fprintf(f, "lint=%s\n", lint); err != nil {
+				log.Fatal(err)
+			}
+		}
+		if _, err = fmt.Fprintf(f, "build=%t\n", full == "true" || sourceFull || selectsBuild(paths)); err != nil {
 			log.Fatal(err)
 		}
 		if err = f.Close(); err != nil {
