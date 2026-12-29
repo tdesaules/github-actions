@@ -7,4 +7,4 @@ outputs:
     description: Whether the agentic product needs native qualification
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/check-workflow-components@sha256:68e060285c6f555be4cb95f59b389d5d480ba3c4fe0153c60cda604d697a7b72
+  image: docker://ghcr.io/tdesaules/github-actions/check-workflow-components@sha256:0fbd8241308e864e9565ac5c473c17acf4746b61b90acd051646d60afaacd6d7

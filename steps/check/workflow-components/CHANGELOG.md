@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.2.0 - 2026-12-29
+
+- gate the portable team job
+- validate source jobs
+
 ## 1.1.2 - 2026-12-26
 
 - align package pins with Alpine 3.25 on both architectures

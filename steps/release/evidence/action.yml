@@ -11,7 +11,7 @@ inputs:
     description: Map of packages qualified by this run
 runs:
   using: docker
-  image: docker://ghcr.io/tdesaules/github-actions/release-evidence@sha256:eaa73dbc5816940f6f9bb116983c86ebe15ab852d44d787bcee69a5db26ca1fb
+  image: docker://ghcr.io/tdesaules/github-actions/release-evidence@sha256:7d6d7bc0c47e3974fe8d1566cd7168bb9ab9e5cc00f4bf69841f801bb4bbf6ee
   env:
     REFERENCES: ${{ inputs.references }}
     VERSIONS: ${{ inputs.versions }}

@@ -1,15 +1,51 @@
 # Changelog
 
-## 1.21.2
+## 1.22.0
 
 ### Components
 
-- **composites/catalog/check** 1.1.0 → 1.1.1
-- **composites/catalog/release-prepare** 1.1.0 → 1.1.1
-- **steps/lint/hadolint** 1.0.2 → 1.0.3
-- **steps/lint/shellcheck** 1.0.2 → 1.0.3
+- **composites/agentic/release** 1.0.0 → 1.1.0
+- **composites/qualify-source** new → 1.0.0
+- **steps/check/commit-messages** 1.1.1 → 1.2.0
+- **steps/check/workflow-components** 1.1.2 → 1.2.0
+- **steps/git/prepare-agentic** 1.0.2 → 1.1.0
+- **steps/release/evidence** 1.2.1 → 1.3.0
 
 ### Changes
+
+- validate pi-team profile ownership (02dbb12)
+
+- gate the portable team job (2a35d00)
+
+- admit the pi-team source repository (0c29270)
+
+- verify pi-team source qualification (9ca6777)
+
+- bind team security reports to Git (e24678e)
+
+- qualify portable profiles (07f4c74)
+
+- register the portable team composite (cf44ff6)
+
+- reuse the release job (e4ad3ae)
+
+- accept source-only evidence (4b08a42)
+
+- move portable tests to qualify-source (f186ea9)
+
+- validate source scopes (d8b52f8)
+
+- validate source jobs (c54eaab)
+
+- bind source releases to the caller (4c2749f)
+
+- accept portable source subjects (6918e39)
+
+- retain the image-only contract (e5e6e2e)
+
+- stage generic source controls after native publication (180e3fa)
+
+## 1.21.2
 
 - pin the 1.21.1 qualification planner (077c2ed)
 

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.3.0 - 2026-12-29
+
+- verify pi-team source qualification
+- bind team security reports to Git
+- accept portable source subjects
+
 ## 1.2.1 - 2026-12-26
 
 - align package pins with Alpine 3.25 on both architectures
