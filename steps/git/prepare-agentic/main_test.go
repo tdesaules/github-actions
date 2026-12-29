@@ -6,13 +6,17 @@ import (
 )
 
 func TestAllowedProjects(t *testing.T) {
-	for _, repo := range []string{"agentic-runtime", "gondolin-image", "pi-team"} {
+	for _, repo := range []string{"agentic-runtime", "gondolin-image"} {
 		if !supported("tdesaules-agentic/"+repo) || supported("another/"+repo) {
 			t.Fatal(repo)
 		}
 	}
-	if supported("tdesaules-agentic/pi-team-fork") {
+	if supported("example/project") {
 		t.Fatal("unexpected project")
+	}
+	t.Setenv("SOURCE_REPOSITORY", "example/project")
+	if !supported("example/project") || supported("example/other") || supported("tdesaules-agentic/agentic-runtime") {
+		t.Fatal("source preparation escaped its caller")
 	}
 }
 

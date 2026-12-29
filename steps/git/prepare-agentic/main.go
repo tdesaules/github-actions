@@ -20,7 +20,11 @@ type plan struct {
 var stable = regexp.MustCompile(`^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$`)
 
 func git(auth, dir string, args ...string) (string, error) {
-	cmd := exec.Command("git", append([]string{"-c", "user.name=agentic-release[bot]", "-c", "user.email=agentic-release[bot]@users.noreply.github.com"}, args...)...)
+	bot := "agentic-release[bot]"
+	if os.Getenv("SOURCE_REPOSITORY") != "" {
+		bot = "source-release[bot]"
+	}
+	cmd := exec.Command("git", append([]string{"-c", "user.name=" + bot, "-c", "user.email=" + bot + "@users.noreply.github.com"}, args...)...)
 	cmd.Dir = dir
 	if auth != "" {
 		cmd.Env = append(os.Environ(), "GIT_CONFIG_COUNT=1",
@@ -89,8 +93,11 @@ func prepare(dir, remote, token, sha string, p plan) error {
 }
 
 func supported(repo string) bool {
+	if source := os.Getenv("SOURCE_REPOSITORY"); source != "" {
+		return source == repo && regexp.MustCompile(`^[A-Za-z0-9-]+/[A-Za-z0-9_][A-Za-z0-9_.-]*$`).MatchString(repo)
+	}
 	switch repo {
-	case "tdesaules-agentic/agentic-runtime", "tdesaules-agentic/gondolin-image", "tdesaules-agentic/pi-team":
+	case "tdesaules-agentic/agentic-runtime", "tdesaules-agentic/gondolin-image":
 		return true
 	}
 	return false
@@ -106,7 +113,7 @@ func main() {
 	if len(os.Args) != 1 || token == "" || os.Getenv("GITHUB_EVENT_NAME") != "workflow_dispatch" ||
 		os.Getenv("GITHUB_REF") != "refs/heads/main" ||
 		!supported(repo) {
-		log.Fatal("requires an agentic main dispatch with an installation token")
+		log.Fatal("requires an authorized main dispatch with an installation token")
 	}
 	var p plan
 	data, err := os.ReadFile(".build/publication/release-plan.json")
