@@ -329,7 +329,11 @@ func (s subject) diagnostics(sboms, security files) object {
 				Subject string
 				Scan    object
 			}
-			if json.Unmarshal(b, &summary) != nil || summary.Subject != s.Archive {
+			expected := s.Archive
+			if s.dir == "team-qualification" {
+				expected = "git:" + s.Source
+			}
+			if json.Unmarshal(b, &summary) != nil || summary.Subject != expected {
 				continue
 			}
 			if status, ok := summary.Scan["status"].(string); ok {
