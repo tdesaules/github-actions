@@ -147,7 +147,7 @@ func check(sha, tag string) error {
 }
 
 func agenticScope(product, scope string, paths []string) error {
-	owner := map[string]string{"agentic-runtime": "runtime", "gondolin-image": "guest"}[product]
+	owner := map[string]string{"agentic-runtime": "runtime", "gondolin-image": "guest", "pi-team": "team"}[product]
 	if owner == "" {
 		return fmt.Errorf("unknown product %s", product)
 	}
@@ -159,6 +159,10 @@ func agenticScope(product, scope string, paths []string) error {
 			continue
 		case strings.HasPrefix(path, ".github/workflows/"), path == "cliff.toml", path == "lychee.toml":
 			scopes = "ci actions"
+		case product == "pi-team" && (strings.HasPrefix(path, "agents/") ||
+			strings.HasPrefix(path, "coordinators/") || path == "ISSUE.md"):
+			// These Markdown files are installed profiles and workflow inputs.
+			scopes = owner
 		case path == "README.md" || strings.HasSuffix(path, ".md"):
 			docs = true
 			continue

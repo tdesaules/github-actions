@@ -48,6 +48,10 @@ func TestAgenticOwnership(t *testing.T) {
 	}{
 		{"agentic-runtime", "runtime", []string{"README.md", "runtime/pi"}, true},
 		{"agentic-runtime", "docs", []string{"README.md", "runtime/pi"}, false},
+		{"pi-team", "team", []string{"coordinators/_shared.md", "agents/developer.md", "install.sh"}, true},
+		{"pi-team", "docs", []string{"agents/developer.md"}, false},
+		{"pi-team", "tests", []string{"tests/delivery.mjs", "ACCEPTANCE.md"}, true},
+		{"pi-team", "runtime", []string{"open-chief.mjs"}, false},
 		{"gondolin-image", "actions", []string{".github/workflows/development.yaml", "cliff.toml"}, true},
 		{"gondolin-image", "runtime", []string{"build.sh"}, false},
 		{"gondolin-image", "deps", []string{"development.json", "build.sh"}, false},
