@@ -16,9 +16,9 @@ func TestAtomicMediaUsesInstallerSubject(t *testing.T) {
 	}
 }
 
-func TestTeamSuiteBinding(t *testing.T) {
+func TestSourceSuiteBinding(t *testing.T) {
 	t.Chdir(t.TempDir())
-	s := subject{Name: "pi-team", Source: strings.Repeat("a", 40), dir: "team-qualification"}
+	s := subject{Name: "pi-team", Source: strings.Repeat("a", 40), dir: "source-qualification"}
 	if err := os.Mkdir(s.dir, 0755); err != nil {
 		t.Fatal(err)
 	}
