@@ -5,6 +5,17 @@ import (
 	"testing"
 )
 
+func TestAllowedProjects(t *testing.T) {
+	for _, repo := range []string{"agentic-runtime", "gondolin-image", "pi-team"} {
+		if !supported("tdesaules-agentic/"+repo) || supported("another/"+repo) {
+			t.Fatal(repo)
+		}
+	}
+	if supported("tdesaules-agentic/pi-team-fork") {
+		t.Fatal("unexpected project")
+	}
+}
+
 func TestAtomicPreparation(t *testing.T) {
 	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)
 	dir, remote := t.TempDir(), t.TempDir()

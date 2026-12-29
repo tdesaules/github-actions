@@ -88,6 +88,14 @@ func prepare(dir, remote, token, sha string, p plan) error {
 	return err
 }
 
+func supported(repo string) bool {
+	switch repo {
+	case "tdesaules-agentic/agentic-runtime", "tdesaules-agentic/gondolin-image", "tdesaules-agentic/pi-team":
+		return true
+	}
+	return false
+}
+
 func main() {
 	if len(os.Args) == 2 && os.Args[1] == "--tool-version" {
 		fmt.Println("git-prepare-agentic 1")
@@ -97,7 +105,7 @@ func main() {
 	os.Unsetenv("APP_TOKEN")
 	if len(os.Args) != 1 || token == "" || os.Getenv("GITHUB_EVENT_NAME") != "workflow_dispatch" ||
 		os.Getenv("GITHUB_REF") != "refs/heads/main" ||
-		(repo != "tdesaules-agentic/agentic-runtime" && repo != "tdesaules-agentic/gondolin-image") {
+		!supported(repo) {
 		log.Fatal("requires an agentic main dispatch with an installation token")
 	}
 	var p plan
