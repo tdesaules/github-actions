@@ -27,6 +27,10 @@ func validate(data []byte, names []string) error {
 		return e
 	}
 	expected := map[string]bool{"check": true, "lint": true, "release": true, "publish": true}
+	product := os.Getenv("AGENTIC_PRODUCT")
+	if product == "pi-team" {
+		delete(expected, "publish") // GitHub provides source archives for the verified tag.
+	}
 	for _, n := range names {
 		if expected[n] || !regexp.MustCompile(`^[a-z][a-z0-9-]*$`).MatchString(n) {
 			return fmt.Errorf("reserved job %s", n)
@@ -43,16 +47,28 @@ func validate(data []byte, names []string) error {
 			return fmt.Errorf("missing job: %s", n)
 		}
 	}
-	if product := os.Getenv("AGENTIC_PRODUCT"); product != "" {
+	if product != "" {
 		if len(names) != 1 || names[0] != product {
 			return fmt.Errorf("expected a single agentic component")
 		}
-		for id, bundle := range map[string]string{"check": "check", "lint": "lint", product: "build", "publish": "publish", "release": "release"} {
+		bundles := map[string]string{"check": "check", "lint": "lint", product: "build", "publish": "publish", "release": "release"}
+		if product == "pi-team" {
+			delete(bundles, "publish")
+			bundles[product], bundles["release"] = "team", "team-release"
+			if w.Jobs[product].If != "${{ needs.check.outputs.build == 'true' }}" ||
+				w.Jobs["release"].Steps[0].With["artifact-id"] != "${{ needs['pi-team'].outputs.artifact-id }}" {
+				return fmt.Errorf("incorrect pi-team selection or receipt binding")
+			}
+		}
+		for id, bundle := range bundles {
 			j := w.Jobs[id]
 			if !strings.Contains(j.Steps[0].Uses, "/composites/agentic/"+bundle+"@") {
 				return fmt.Errorf("incorrect %s bundle", id)
 			}
 			required := map[string][]string{"lint": {"check"}, product: {"check", "lint"}, "publish": {"check", "lint", product}, "release": {"check", "lint", product, "publish"}}[id]
+			if product == "pi-team" && id == "release" {
+				required = []string{"check", "lint", product}
+			}
 			if !slices.Equal(j.Needs, required) {
 				return fmt.Errorf("incorrect dependencies for %s", id)
 			}
@@ -97,7 +113,7 @@ func deliveryGate(id, product, condition string) error {
 		"needs.lint.result == 'success'", "needs.check.outputs.build == 'true'",
 		"needs['" + product + "'].result == 'success'",
 	}
-	if id == "release" {
+	if id == "release" && product != "pi-team" {
 		required = append(required, "needs.publish.result == 'success'")
 	}
 	expr := strings.TrimSpace(condition)
@@ -120,6 +136,10 @@ func deliveryGate(id, product, condition string) error {
 }
 func selectsBuild(paths []string) bool {
 	for _, p := range paths {
+		if os.Getenv("AGENTIC_PRODUCT") == "pi-team" &&
+			(strings.HasPrefix(p, "agents/") || strings.HasPrefix(p, "coordinators/") || p == "ISSUE.md") {
+			return true
+		}
 		if strings.HasSuffix(p, ".md") || p == "lychee.toml" || p == "cliff.toml" || p == "renovate.json" || p == ".gitignore" ||
 			p == ".github/workflows/maintenance.yaml" || p == ".github/workflows/release.yaml" {
 			continue
@@ -139,7 +159,7 @@ func main() {
 		log.Fatal(e)
 	}
 	if product := os.Getenv("AGENTIC_PRODUCT"); product != "" {
-		if (product != "agentic-runtime" && product != "gondolin-image") || os.Getenv("GITHUB_REPOSITORY") != "tdesaules-agentic/"+product {
+		if (product != "agentic-runtime" && product != "gondolin-image" && product != "pi-team") || os.Getenv("GITHUB_REPOSITORY") != "tdesaules-agentic/"+product {
 			log.Fatal("unknown product")
 		}
 		if err := validate(data, []string{product}); err != nil {
@@ -154,7 +174,8 @@ func main() {
 		if err != nil {
 			log.Fatal(err)
 		}
-		if _, err = fmt.Fprintf(f, "build=%t\n", full == "true" || selectsBuild(paths)); err != nil {
+		teamFull := product == "pi-team" && (os.Getenv("GITHUB_REF") == "refs/heads/main" || os.Getenv("GITHUB_REF_TYPE") == "tag")
+		if _, err = fmt.Fprintf(f, "build=%t\n", full == "true" || teamFull || selectsBuild(paths)); err != nil {
 			log.Fatal(err)
 		}
 		if err = f.Close(); err != nil {

@@ -44,3 +44,34 @@ func TestAgenticSelection(t *testing.T) {
 		t.Fatal("incorrect agentic selection")
 	}
 }
+
+func TestTeamSourceSelectionAndRelease(t *testing.T) {
+	t.Setenv("AGENTIC_PRODUCT", "pi-team")
+	if selectsBuild([]string{"README.md"}) || !selectsBuild([]string{"agents/removed.md"}) ||
+		!selectsBuild([]string{"coordinators/_shared.md"}) || !selectsBuild([]string{"tests/run.py"}) {
+		t.Fatal("wrong team qualification selection")
+	}
+	fixture, err := os.ReadFile("testdata/agentic-runtime.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := strings.ReplaceAll(string(fixture), "agentic-runtime", "pi-team")
+	front, rest, ok := strings.Cut(text, "\n  publish:")
+	_, tail, found := strings.Cut(rest, "\n  release:")
+	if !ok || !found {
+		t.Fatal("missing image delivery jobs")
+	}
+	graph := strings.NewReplacer("/agentic/build@", "/agentic/team@", "/agentic/release@", "/agentic/team-release@",
+		", publish]", "]", " && needs.publish.result == 'success'", "", "          reference: ${{ needs.publish.outputs.reference }}\n", "").
+		Replace(front + "\n  release:" + tail)
+	check := func(body string) error { return validate([]byte(body), []string{"pi-team"}) }
+	if err := check(graph); err != nil {
+		t.Fatal(err)
+	}
+	for _, needle := range []string{"needs['pi-team'].result", "needs['pi-team'].outputs.artifact-id",
+		"needs.check.outputs.tag", "/agentic/team@", "/agentic/team-release@"} {
+		if check(strings.ReplaceAll(graph, needle, "wrong")) == nil {
+			t.Fatal("accepted incorrect", needle)
+		}
+	}
+}

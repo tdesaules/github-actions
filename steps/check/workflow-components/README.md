@@ -6,3 +6,7 @@ Run `go test ./steps/check/workflow-components` at the catalog root.
 For `AGENTIC_PRODUCT` validate the five explicit jobs, pins and delivery
 gates. `PUSH_FILES` and `PUSH_FULL` come from the net diff action, including
 deletions. Unknown product paths require a build.
+
+`pi-team` is source-only: `check`, `lint`, `pi-team` and `release`. Its
+Markdown profiles select qualification, as do main and tags. The release
+must depend on the exact team job and take its artifact ID.
