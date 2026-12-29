@@ -61,7 +61,7 @@ func TestTeamSourceSelectionAndRelease(t *testing.T) {
 	if !ok || !found {
 		t.Fatal("missing image delivery jobs")
 	}
-	graph := strings.NewReplacer("/agentic/build@", "/agentic/team@", "/agentic/release@", "/agentic/team-release@",
+	graph := strings.NewReplacer("/agentic/build@", "/agentic/team@",
 		", publish]", "]", " && needs.publish.result == 'success'", "", "          reference: ${{ needs.publish.outputs.reference }}\n", "").
 		Replace(front + "\n  release:" + tail)
 	check := func(body string) error { return validate([]byte(body), []string{"pi-team"}) }
@@ -69,7 +69,7 @@ func TestTeamSourceSelectionAndRelease(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, needle := range []string{"needs['pi-team'].result", "needs['pi-team'].outputs.artifact-id",
-		"needs.check.outputs.tag", "/agentic/team@", "/agentic/team-release@"} {
+		"needs.check.outputs.tag", "/agentic/team@", "/agentic/release@"} {
 		if check(strings.ReplaceAll(graph, needle, "wrong")) == nil {
 			t.Fatal("accepted incorrect", needle)
 		}

@@ -54,7 +54,7 @@ func validate(data []byte, names []string) error {
 		bundles := map[string]string{"check": "check", "lint": "lint", product: "build", "publish": "publish", "release": "release"}
 		if product == "pi-team" {
 			delete(bundles, "publish")
-			bundles[product], bundles["release"] = "team", "team-release"
+			bundles[product] = "team"
 			if w.Jobs[product].If != "${{ needs.check.outputs.build == 'true' }}" ||
 				w.Jobs["release"].Steps[0].With["artifact-id"] != "${{ needs['pi-team'].outputs.artifact-id }}" {
 				return fmt.Errorf("incorrect pi-team selection or receipt binding")
