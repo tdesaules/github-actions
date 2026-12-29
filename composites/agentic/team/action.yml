@@ -1,0 +1,70 @@
+name: Qualify the portable Pi team
+description: Run the repository and integration suites on the pushed source revision
+outputs:
+  artifact-id:
+    description: Immutable ID of the portable qualification report
+    value: ${{ steps.upload.outputs.artifact-id }}
+runs:
+  using: composite
+  steps:
+  - name: Checkout the exact source
+    uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+    with:
+      ref: ${{ github.sha }}
+      fetch-depth: 0
+      persist-credentials: false
+  - name: Exercise profile contracts and release integration
+    id: qualified
+    uses: tdesaules/github-actions/steps/skills/tests@67aa63cd9c5096b6c7c3cec230d1d1f3b6883460
+    env:
+      RECORD_RELEASE_TESTS: 'true'
+  - name: Transfer the source-bound qualification
+    id: upload
+    uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+    with:
+      name: qualified-pi-team-${{ github.run_id }}-${{ github.run_attempt }}
+      path: repository-tests.json
+      retention-days: 7
+      if-no-files-found: error
+  - name: Generate the SPDX inventory
+    id: spdx
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/security/new-sbom@67aa63cd9c5096b6c7c3cec230d1d1f3b6883460
+    with:
+      source: dir:.
+      output: security/sbom.spdx.json
+  - name: Generate the CycloneDX inventory
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/security/new-sbom@67aa63cd9c5096b6c7c3cec230d1d1f3b6883460
+    with:
+      source: dir:.
+      format: cyclonedx-json
+      output: security/sbom.cdx.json
+  - name: Scan the qualified product with Grype
+    id: scan
+    if: ${{ !cancelled() && steps.spdx.outcome == 'success' }}
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/security/test-vulnerabilities@67aa63cd9c5096b6c7c3cec230d1d1f3b6883460
+    with:
+      sbom: security/sbom.spdx.json
+      output: security/grype.json
+      fail-on: none
+  - name: Report critical findings and tool failures
+    if: ${{ !cancelled() && steps.qualified.outcome == 'success' }}
+    continue-on-error: true
+    uses: tdesaules/github-actions/steps/workflow/summarize-security@67aa63cd9c5096b6c7c3cec230d1d1f3b6883460
+    with:
+      subject: git:${{ github.sha }}
+      sbom-outcome: ${{ steps.spdx.outcome }}
+      scan-outcome: ${{ steps.scan.outcome }}
+      sbom: security/sbom.spdx.json
+      report: security/grype.json
+      output: security/summary.json
+  - name: Retain advisory reports
+    if: ${{ !cancelled() && steps.qualified.outcome == 'success' }}
+    continue-on-error: true
+    uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+    with:
+      name: security-${{ github.run_id }}-${{ github.run_attempt }}
+      path: security
+      if-no-files-found: warn
