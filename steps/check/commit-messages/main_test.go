@@ -48,16 +48,23 @@ func TestAgenticOwnership(t *testing.T) {
 	}{
 		{"agentic-runtime", "runtime", []string{"README.md", "runtime/pi"}, true},
 		{"agentic-runtime", "docs", []string{"README.md", "runtime/pi"}, false},
-		{"pi-team", "team", []string{"coordinators/_shared.md", "agents/developer.md", "install.sh"}, true},
-		{"pi-team", "docs", []string{"agents/developer.md"}, false},
-		{"pi-team", "tests", []string{"tests/delivery.mjs", "ACCEPTANCE.md"}, true},
-		{"pi-team", "runtime", []string{"open-chief.mjs"}, false},
 		{"gondolin-image", "actions", []string{".github/workflows/development.yaml", "cliff.toml"}, true},
 		{"gondolin-image", "runtime", []string{"build.sh"}, false},
 		{"gondolin-image", "deps", []string{"development.json", "build.sh"}, false},
 	} {
 		if (agenticScope(tt.product, tt.scope, tt.files) == nil) != tt.ok {
 			t.Errorf("unexpected scope result: %+v", tt)
+		}
+	}
+}
+
+func TestSourceOwnership(t *testing.T) {
+	for _, owner := range []string{"team", "templates"} {
+		if productScope(owner, owner, []string{"definitions/one.md", "install.sh"}, true) != nil ||
+			productScope(owner, "docs", []string{"definitions/one.md"}, true) == nil ||
+			productScope(owner, "tests", []string{"tests/unit.py", "ACCEPTANCE.md"}, true) != nil ||
+			productScope(owner, "docs", []string{"README.md", "docs/guide.md"}, true) != nil {
+			t.Fatal("wrong source scope", owner)
 		}
 	}
 }

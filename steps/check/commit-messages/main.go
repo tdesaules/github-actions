@@ -123,7 +123,7 @@ func check(sha, tag string) error {
 		if git("cat-file", "-t", ref) != "tag" || git("rev-parse", ref+"^{commit}") != sha {
 			return fmt.Errorf("release tag does not identify this commit")
 		}
-		if os.Getenv("AGENTIC_PRODUCT") != "" {
+		if os.Getenv("AGENTIC_PRODUCT") != "" || os.Getenv("SOURCE_COMPONENT") != "" {
 			parent := git("rev-parse", sha+"^")
 			if git("rev-list", "--parents", "-1", sha) != sha+" "+parent ||
 				git("diff", "--name-only", parent, sha) != "CHANGELOG.md" ||
@@ -136,6 +136,10 @@ func check(sha, tag string) error {
 		}
 		return nil
 	}
+	if os.Getenv("SOURCE_COMPONENT") != "" {
+		paths := strings.Split(git("diff-tree", "--root", "--no-commit-id", "--no-renames", "-r", "-z", "--name-only", sha), "\x00")
+		return productScope(os.Getenv("SOURCE_SCOPE"), scope, paths, true)
+	}
 	if product := os.Getenv("AGENTIC_PRODUCT"); product != "" {
 		paths := strings.Split(git("diff-tree", "--root", "--no-commit-id", "--no-renames", "-r", "-z", "--name-only", sha), "\x00")
 		return agenticScope(product, scope, paths)
@@ -147,9 +151,18 @@ func check(sha, tag string) error {
 }
 
 func agenticScope(product, scope string, paths []string) error {
-	owner := map[string]string{"agentic-runtime": "runtime", "gondolin-image": "guest", "pi-team": "team"}[product]
-	if owner == "" {
-		return fmt.Errorf("unknown product %s", product)
+	owner := map[string]string{"agentic-runtime": "runtime", "gondolin-image": "guest"}[product]
+	return productScope(owner, scope, paths, false)
+}
+
+func sourceDoc(path string) bool {
+	return path == "README.md" || path == "CHANGELOG.md" || path == "ACCEPTANCE.md" ||
+		path == "AGENTS.md" || strings.HasPrefix(path, "docs/")
+}
+
+func productScope(owner, scope string, paths []string, source bool) error {
+	if !regexp.MustCompile(`^[a-z][a-z0-9-]*$`).MatchString(owner) {
+		return fmt.Errorf("invalid product scope %q", owner)
 	}
 	matched, docs := false, false
 	for _, path := range paths {
@@ -159,9 +172,8 @@ func agenticScope(product, scope string, paths []string) error {
 			continue
 		case strings.HasPrefix(path, ".github/workflows/"), path == "cliff.toml", path == "lychee.toml":
 			scopes = "ci actions"
-		case product == "pi-team" && (strings.HasPrefix(path, "agents/") ||
-			strings.HasPrefix(path, "coordinators/") || path == "ISSUE.md"):
-			// These Markdown files are installed profiles and workflow inputs.
+		case source && strings.HasSuffix(path, ".md") && !sourceDoc(path):
+			// Source packages can ship Markdown as executable instructions.
 			scopes = owner
 		case path == "README.md" || strings.HasSuffix(path, ".md"):
 			docs = true
@@ -183,7 +195,7 @@ func agenticScope(product, scope string, paths []string) error {
 		matched = true
 	}
 	if !matched && !(docs && (scope == "docs" || scope == "readme")) {
-		return fmt.Errorf("scope %q does not match %s paths", scope, product)
+		return fmt.Errorf("scope %q does not match %s paths", scope, owner)
 	}
 	return nil
 }
@@ -235,7 +247,7 @@ func pushBase(before, head string) (string, error) {
 		return "", fmt.Errorf("expected resolved base SHA for this checkout")
 	}
 	zero := strings.Trim(before, "0") == ""
-	if os.Getenv("EXPLICIT_COMPONENTS") == "true" || os.Getenv("AGENTIC_PRODUCT") != "" {
+	if os.Getenv("EXPLICIT_COMPONENTS") == "true" || os.Getenv("AGENTIC_PRODUCT") != "" || os.Getenv("SOURCE_COMPONENT") != "" {
 		if zero || exec.Command("git", "merge-base", "--is-ancestor", before, head).Run() != nil {
 			if os.Getenv("GITHUB_REF") == "refs/heads/main" {
 				return "", fmt.Errorf("cannot infer a safe validation base for rewritten main")
@@ -257,6 +269,15 @@ func main() {
 	tag := os.Getenv("TAG")
 	head := git("rev-parse", "HEAD")
 	product := os.Getenv("AGENTIC_PRODUCT")
+	source := os.Getenv("SOURCE_COMPONENT")
+	if source != "" {
+		if product != "" || !regexp.MustCompile(`^[a-z][a-z0-9-]*$`).MatchString(source) ||
+			head != os.Getenv("GITHUB_SHA") || os.Getenv("GITHUB_EVENT_NAME") != "push" ||
+			(tag != "" && os.Getenv("GITHUB_REF") != "refs/tags/"+tag) ||
+			(tag == "" && !strings.HasPrefix(os.Getenv("GITHUB_REF"), "refs/heads/")) {
+			log.Fatal("source push identity mismatch")
+		}
+	}
 	if product != "" {
 		if os.Getenv("GITHUB_REPOSITORY") != "tdesaules-agentic/"+product || head != os.Getenv("GITHUB_SHA") ||
 			os.Getenv("GITHUB_EVENT_NAME") != "push" ||
@@ -268,7 +289,7 @@ func main() {
 	commits := []string{head}
 	if tag == "" {
 		before := os.Getenv("BEFORE")
-		if product != "" && os.Getenv("GITHUB_REF") == "refs/heads/main" && before == strings.Repeat("0", len(head)) {
+		if (product != "" || source != "") && os.Getenv("GITHUB_REF") == "refs/heads/main" && before == strings.Repeat("0", len(head)) {
 			// The very first product push has no prior main history to exclude.
 			commits = strings.Fields(git("rev-list", "--no-merges", head))
 		} else {

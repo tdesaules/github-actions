@@ -5,9 +5,10 @@ Validate each non-merge commit in `before..HEAD` against its own changed paths.
 For a release, pass `tag` and check HEAD against the annotated version tag.
 Fetch full history and tags before running the action.
 
-Set `AGENTIC_PRODUCT` to `agentic-runtime`, `gondolin-image` or `pi-team` for
-the corresponding repository. Product changes use `runtime`, `guest` or `team`.
-Team profiles and `ISSUE.md` are product files even though they are Markdown.
+Set `AGENTIC_PRODUCT` to `agentic-runtime` or `gondolin-image` for the
+corresponding repository. Product changes use `runtime` or `guest`.
+For portable sources use `SOURCE_COMPONENT` and `SOURCE_SCOPE` instead.
+Markdown outside the documentation set is shipped product content.
 For tag pushes the target must be an annotated changelog-only commit on
 main with the preparation parent recorded in the annotation.
 
