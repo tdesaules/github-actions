@@ -1,17 +1,36 @@
 # Changelog
 
-## 1.22.0
+## 1.23.0
 
 ### Components
 
-- **composites/agentic/release** 1.0.0 → 1.1.0
-- **composites/qualify-source** new → 1.0.0
-- **steps/check/commit-messages** 1.1.1 → 1.2.0
-- **steps/check/workflow-components** 1.1.2 → 1.2.0
-- **steps/git/prepare-agentic** 1.0.2 → 1.1.0
-- **steps/release/evidence** 1.2.1 → 1.3.0
+- **composites/catalog/check** 1.1.1 → 1.1.2
+- **composites/check** new → 1.0.0
+- **composites/release** new → 1.0.0
+- **composites/release-prepare** new → 1.0.0
+- **steps/workflow/get-image-matrix** 1.2.3 → 1.2.4
+- **steps/workflow/new-publication-plan** 1.0.5 → 1.0.6
+- **steps/workflow/test-artifact-source** 1.0.5 → 1.0.6
 
 ### Changes
+
+- plan portable source qualification (b828fff)
+
+- prepare annotated source tags (c3ef10d)
+
+- reconcile qualified source releases (839ca38)
+
+- register shared source composites (912f8d1)
+
+- emit the verified native pair set (5b7ca88)
+
+- qualify all pairs during selector recovery (c311bfd)
+
+- use full native qualification on both catalog paths (05fbd5a)
+
+- integrate the verified-pair recovery before activation (2dca06d)
+
+## 1.22.0
 
 - validate pi-team profile ownership (02dbb12)
 

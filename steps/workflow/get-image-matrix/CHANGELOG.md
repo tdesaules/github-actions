@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.2.4 - 2026-12-31
+
+- emit the verified native pair set
+
 ## 1.2.3 - 2026-12-28
 
 - allow the runner to upload restored reports

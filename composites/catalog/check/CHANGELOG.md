@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.1.2 - 2026-12-31
+
+- qualify all pairs during selector recovery
+
 ## 1.1.1 - 2026-12-28
 
 - pin the 1.21.1 qualification planner
