@@ -585,9 +585,6 @@ func run() error {
 }
 
 func productOutputs(m matrix, mode, head string, paths []string, full, generated, branchOnly bool, verified map[string]bool) error {
-	var reused []string
-	products := map[string]any{}
-	publication := []map[string]any{}
 	components, err := catalog.Components()
 	if err != nil {
 		return err
@@ -595,6 +592,13 @@ func productOutputs(m matrix, mode, head string, paths []string, full, generated
 	if err = validateProducts(components); err != nil {
 		return err
 	}
+	return emitProducts(components, m, mode, head, paths, full, generated, branchOnly, verified)
+}
+
+func emitProducts(components []catalog.Component, m matrix, mode, head string, paths []string, full, generated, branchOnly bool, verified map[string]bool) error {
+	var reused []string
+	products := map[string]any{}
+	publication := []map[string]any{}
 	byImage := map[string][]job{}
 	for _, j := range m.Include {
 		j.Reasons = nil
@@ -608,13 +612,18 @@ func productOutputs(m matrix, mode, head string, paths []string, full, generated
 		if c.Image != "" {
 			rows := byImage[c.Image]
 			if len(rows) == 0 {
+				if verified[c.Image] {
+					return fmt.Errorf("missing verified pair: %s", c.Image)
+				}
 				continue
 			}
-			if !(branchOnly && mode == "development" && len(rows) == 1 && rows[0].Arch == "amd64") && (len(rows) != 2 || rows[0].Arch == rows[1].Arch) {
+			pair := len(rows) == 2 && ((rows[0].Arch == "amd64" && rows[1].Arch == "arm64") ||
+				(rows[0].Arch == "arm64" && rows[1].Arch == "amd64"))
+			if !(branchOnly && mode == "development" && len(rows) == 1 && rows[0].Arch == "amd64") && !pair {
 				return fmt.Errorf("incomplete native plan: %s", c.Image)
 			}
 			if verified[c.Image] {
-				if mode == "development" || rows[0].Rebuild || rows[1].Rebuild {
+				if !pair || (mode != "prepare" && mode != "release") || rows[0].Rebuild || rows[1].Rebuild {
 					return fmt.Errorf("invalid reuse for %s", c.Image)
 				}
 				reused = append(reused, c.Scope())
@@ -660,7 +669,17 @@ func productOutputs(m matrix, mode, head string, paths []string, full, generated
 			publication = append(publication, entry)
 		}
 	}
-	if err = workflow.Output("products", products); err != nil {
+	// The guards match complete |step-name| tokens. A nonempty sentinel for
+	// zero pairs would also try to upload a nonexistent restored report set.
+	marker := ""
+	if len(reused) > 0 {
+		sort.Strings(reused)
+		marker = "|" + strings.Join(reused, "|") + "|"
+	}
+	if err := workflow.Output("reused-products", marker); err != nil {
+		return err
+	}
+	if err := workflow.Output("products", products); err != nil {
 		return err
 	}
 	return workflow.Output("publication", map[string]any{"include": publication})

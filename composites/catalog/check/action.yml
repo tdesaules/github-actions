@@ -81,7 +81,9 @@ runs:
     env:
       EXPLICIT_COMPONENTS: 'true'
       ENABLE_ARM64: ${{ inputs.enable-arm64 }}
-      REUSE_QUALIFICATION: 'true'
+      # The current selector omits reused-products. Restore reuse only after
+      # publishing and pinning the corrected native pair (issue #47).
+      REUSE_QUALIFICATION: 'false'
   - name: Transfer verified native reports
     if: steps.images.outputs.reused-products != ''
     uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
