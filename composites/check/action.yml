@@ -1,0 +1,72 @@
+name: Check portable source
+description: Validate source identity and plan qualification
+outputs:
+  checks:
+    description: Lint input lists
+    value: ${{ steps.lint.outputs.checks }}
+  build:
+    description: Whether to qualify the source
+    value: ${{ steps.graph.outputs.build }}
+  tag:
+    description: Validated annotated version, empty on branches
+    value: ${{ steps.commits.outcome == 'success' && github.ref_type == 'tag' && github.ref_name || '' }}
+  lint:
+    description: Selected nonempty lint lists
+    value: ${{ steps.graph.outputs.lint }}
+runs:
+  using: composite
+  steps:
+  - name: Fetch complete history
+    uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+    with:
+      ref: ${{ github.sha }}
+      fetch-depth: 0
+      persist-credentials: false
+  - name: Validate each commit or annotated release
+    id: commits
+    uses: tdesaules/github-actions/steps/check/commit-messages@e326a8e48a9f7c1cedb4fe3ba413a26b9754c833
+    env:
+      SOURCE_COMPONENT: ${{ inputs.component }}
+      SOURCE_SCOPE: ${{ inputs.scope }}
+    with:
+      before: ${{ github.event.before }}
+      tag: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+  - name: Select product inputs from the net push
+    id: diff
+    uses: tdesaules/github-actions/steps/workflow/get-changed-files@e326a8e48a9f7c1cedb4fe3ba413a26b9754c833
+    with:
+      before: ${{ github.event.before }}
+      after: ${{ github.sha }}
+      full: ${{ github.ref_type == 'tag' }}
+  - name: Select all tracked checks on main and tags
+    id: lint
+    uses: tdesaules/github-actions/steps/workflow/get-changed-files@e326a8e48a9f7c1cedb4fe3ba413a26b9754c833
+    with:
+      before: ${{ github.event.before }}
+      after: ${{ github.sha }}
+      full: ${{ github.ref == 'refs/heads/main' || github.ref_type == 'tag' }}
+  - name: Check text and symlink integrity
+    uses: tdesaules/github-actions/steps/check/source@e326a8e48a9f7c1cedb4fe3ba413a26b9754c833
+    with:
+      before: ${{ steps.lint.outputs.full != 'true' && github.event.before || '' }}
+  - name: Verify the component graph and schedule qualification
+    id: graph
+    uses: tdesaules/github-actions/steps/check/workflow-components@e326a8e48a9f7c1cedb4fe3ba413a26b9754c833
+    env:
+      PUSH_FULL: ${{ steps.diff.outputs.full }}
+      PUSH_FILES: ${{ steps.diff.outputs.files }}
+      SOURCE_COMPONENT: ${{ inputs.component }}
+      PUSH_CHECKS: ${{ steps.lint.outputs.checks }}
+  - name: Check documentation links offline
+    uses: tdesaules/github-actions/steps/lint/lychee@e326a8e48a9f7c1cedb4fe3ba413a26b9754c833
+    with:
+      files: ${{ steps.lint.outputs.lychee-files }}
+      config: lychee.toml
+    if: ${{ steps.lint.outputs.lychee-changed == 'true' }}
+inputs:
+  component:
+    description: Portable component job ID
+    required: true
+  scope:
+    description: Product commit scope
+    required: true
