@@ -50,6 +50,17 @@ COPY steps/maintenance/update-dependencies/update-undici.cjs /update-undici.cjs
 RUN /usr/local/renovate/node /patch-braces.cjs \
     && /usr/local/renovate/node /update-undici.cjs
 
+FROM quay.io/fedora/fedora-minimal:45 AS mise
+ARG MISE_VERSION=v2026.12.23
+RUN case "$(uname -m)" in \
+      x86_64) arch=x64; sha=de056bf64d652e1c35b1454f1ac17f4eea1ca03338aa05ec25aaba031509291b ;; \
+      aarch64) arch=arm64; sha=48eadba755372e3598eda52a8069df946ac03ff7a443d2129690948baff5d197 ;; \
+      *) exit 1 ;; esac \
+    && curl -fsSL --retry 3 "https://github.com/jdx/mise/releases/download/${MISE_VERSION}/mise-${MISE_VERSION}-linux-${arch}" -o /mise \
+    && curl -fsSL --retry 3 "https://raw.githubusercontent.com/jdx/mise/${MISE_VERSION}/LICENSE" -o /mise.LICENSE \
+    && printf '%s  /mise\n%s  /mise.LICENSE\n' "$sha" 4d22d6f9222adef0a45ef895bfdd6f71d6394b1784b1001a4bebb4298b8ddc69 > /mise.sha256 \
+    && sha256sum -c /mise.sha256 && chmod 755 /mise
+
 FROM quay.io/fedora/fedora:45 AS final
 # Renovate needs a maintained Node, Git/HTTPS, shell and Go environment.
 # Retain the distro's runtime closure, RPM metadata, trust roots and licenses.
@@ -65,9 +76,12 @@ COPY --from=tool /usr/local/renovate/ /usr/local/renovate/
 COPY --from=dependencies /npm-runtime/node_modules/npm/ /usr/local/lib/node_modules/npm/
 COPY --from=build /entrypoint /entrypoint
 COPY --from=build /update-tool-checksums /usr/local/bin/update-tool-checksums
+COPY --from=mise /mise /usr/local/bin/mise
+COPY --from=mise /mise.LICENSE /usr/share/licenses/mise/LICENSE
 COPY renovate-tool-sources.json /etc/renovate/tool-sources.json
 ENV PATH=/usr/local/bin:/usr/bin:/bin HOME=/tmp GOCACHE=/tmp/go-cache GOPATH=/tmp/go SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt CGO_ENABLED=0 GOTOOLCHAIN=local
 USER 65532:65532
 WORKDIR /tmp
+RUN MISE_SAFE=1 mise version
 ENTRYPOINT ["/entrypoint"]
 LABEL org.opencontainers.image.title="maintenance-update-dependencies" org.opencontainers.image.source="https://github.com/tdesaules/github-actions" org.opencontainers.image.licenses="GPL-3.0-only AND AGPL-3.0-only"

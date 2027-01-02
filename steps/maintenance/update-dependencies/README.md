@@ -14,9 +14,15 @@ The App needs contents, pull request and workflow update permissions, plus issue
 write access for the Dependency Dashboard. Maintenance uses the App's granted
 permissions, while release preparation requests only contents write access.
 
-The scratch runtime includes Node, Git and Go for this repository's dependency
+The Fedora runtime includes Node, Git, Go and mise for the repository's dependency
 managers. Autodiscovery is disabled; an existing Renovate configuration is
 required. It has no host package manager or Docker socket dependency.
+
+Renovate's native mise manager uses the verified global binary to refresh
+`mise.lock` with `MISE_SAFE=1`. Keep `allowedUnsafeExecutions` empty. The
+image build checks both the platform-specific executable and its license.
+When updating mise, verify the Linux x64 and arm64 release digests and run
+the lockfile integration test with the candidate image.
 
 The upstream `braces` 3.0.3 AST walkers receive a depth guard for
 GHSA-vfj7-8cjw-p6xm. The build verifies the original source hashes and tests the
