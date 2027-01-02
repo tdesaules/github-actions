@@ -18,5 +18,8 @@ and maps it to Pi with rootless Podman. It verifies read/write access from
 the runtime before boot and restores ownership even on test failure.
 Local runs never change device ownership.
 It requires Podman, jq, zstd, tar and KVM. The guest scan uses
-the tested ext4 filesystem, including tools outside APK. The launcher emits the
+the tested ext4 filesystem, including tools outside APK or RPM. The launcher
+requires a nonempty distribution database and a Git executable resolving
+inside the extracted tree. `bash tests/inventory.sh` exercises both formats
+and rejects missing or out-of-tree evidence. The launcher emits the
 tested digest only after verifying both archives again.

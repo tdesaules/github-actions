@@ -96,16 +96,16 @@ if [[ $guest == . ]]; then
     subject=$(cut -d' ' -f1 "$tmp/$file.sha256")
     digest=sha256:$subject
     mv "$tmp/$file" qualified/
-    # Inventory the Alpine filesystem rather than the scratch transport.
+    # Inventory the extracted guest filesystem.
     # Failure to extract this scan-only copy is advisory.
     source=dir:guest-scan
-    # Gondolin adds tools outside the minirootfs APK inventory.
+    # Gondolin adds tools outside the distribution package database.
     # Rootless rdump cannot restore root ownership. Keep that per-file noise
     # out of the runner log; fail the inventory on actual extraction errors.
     ownership_noise='^(debugfs |(rdump|dump_file): Operation not permitted while changing ownership of guest-scan/)'
     if mkdir guest-scan && debugfs -R 'rdump / guest-scan' "$GUEST_DIR/rootfs.ext4" 2>"$tmp/rdump.log" &&
         ! grep -Evq "$ownership_noise" "$tmp/rdump.log" &&
-        [[ -s guest-scan/lib/apk/db/installed && -s guest-scan/usr/bin/git ]]; then
+        bash "$GITHUB_ACTION_PATH/inventory.sh" guest-scan; then
         echo 'Extracted the guest filesystem for Syft'
     else
         source=dir:missing-guest-inventory
